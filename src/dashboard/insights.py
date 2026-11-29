@@ -69,11 +69,17 @@ def evidence_titles(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, st
                                               f"– gấp {vn(ring[1] / ring[2], 1)} lần; {always}"}
 
     # BQ3: road distance vs straight line, per named place (fixed check of the distance used)
-    detour = run(f"""SELECT noi_den, APPROX_PERCENTILE(he_so_duong_vong, 0.5) FROM {ds('commute_listing')}
+    titles["tlcn-bq3"] = {}
+    detour = run(f"""SELECT noi_den, APPROX_PERCENTILE(he_so_duong_vong, 0.5) FROM {ds('commute_detour')}
         WHERE he_so_duong_vong IS NOT NULL GROUP BY 1 ORDER BY 2""")
     if detour:
-        titles["tlcn-bq3"] = {"bq3_detour_all": (f"(Cố định) Kiểm chứng: đường bộ dài hơn đường chim bay {vn(detour[0][1], 2)}–{vn(detour[-1][1], 2)} lần "
-                                                 "tùy nơi làm/học, nên BQ3 đo bằng đường bộ")}
+        titles["tlcn-bq3"]["bq3_detour_all"] = (f"(Cố định) Kiểm chứng: đường bộ dài hơn đường chim bay {vn(detour[0][1], 2)}–{vn(detour[-1][1], 2)} lần "
+                                                "tùy nơi làm/học, nên BQ3 đo bằng đường bộ")
+    # BQ3: share of listings near every amenity kind, by province (fixed check of the amenity flags)
+    cover = run(f"SELECT province_name, AVG(du_ca_ba) FROM {ds('amenity_cover')} GROUP BY 1 ORDER BY 2 DESC")
+    if cover:
+        shares = ", ".join(f"{'TP.HCM' if name == HCM else name} {pct(share)}" for name, share in cover)
+        titles["tlcn-bq3"]["bq3_cover"] = f"(Cố định) Kiểm chứng tiện ích OpenStreetMap: tin gần đủ chợ, trường, bệnh viện – {shares}"
 
     # data quality: label accuracy before/after the rule fix
     titles["tlcn-chat-luong"] = {"dq_g4": g4_title()}
@@ -111,7 +117,7 @@ def g4_title(validation: Path = ROOT / "docs/validation") -> str:
 
 
 def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, Any]]:
-    from src.dashboard.provision_superset import BQ1_DEFAULT, BQ2_DEFAULT, BQ3_DEFAULT, DATASETS, FAR_GAP_SQL, MIN_GROUP, RINGS_ENOUGH
+    from src.dashboard.provision_superset import BQ1_DEFAULT, BQ2_DEFAULT, BQ3_DEFAULT, DATASETS, MIN_EXTREME, MIN_GROUP, near_label
 
     out: dict[str, dict[str, Any]] = {}
     house_join = f"""FROM {G}.fact_listing f JOIN {G}.dim_location d ON d.location_key = f.location_key
@@ -143,7 +149,7 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         "facts": {"total": total, "hcm_share": hcm / total, "latest_crawl_date": str(latest), "hcm_ring": ring,
                   "hcm_red_districts": hcm_red, "hn_red_districts": hn_red, "house_median": medians},
         "markdown": header("Thị trường đang chào bán gì, ở đâu, giá bao nhiêu?",
-                           f"Dữ liệu crawl tới {latest:%d/%m/%Y}. Giá chào bán, không phải giá giao dịch. Bản đồ: mỗi chấm là một tin có tọa độ."),
+                           f"Dữ liệu crawl tới {latest:%d/%m/%Y}. Giá chào bán, không phải giá giao dịch. Bản đồ: mỗi chấm là một tọa độ; các tin trùng tọa độ và cùng mức giá gộp thành một chấm."),
         "titles": {
             "ov_map_hcm": f"TP.HCM: chấm đỏ (> 200 tr/m²) dày ở {', '.join(hcm_red)} – {pct(hcm_red_share)} tin nhà phố ở mức này",
             "ov_ring": f"Ra xa trung tâm, giá nhà phố giảm mạnh: {vn(ring.get('center'))} tr/m² (< 5 km) → {vn(ring.get('outer'))} tr/m² (≥ 15 km)",
@@ -159,7 +165,7 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         JOIN {G}.dim_property_category c ON c.property_category_key = t.property_category_key JOIN {G}.dim_price_band pb ON pb.band_key = t.price_band_key
         WHERE l.province_name = '{province}' AND c.model_category = 'nha_pho' AND pb.band_label = '{budget}'
         AND l.district_name IS NOT NULL AND l.district_name <> 'Unknown' AND t.n_listings >= {MIN_GROUP}"""
-    districts = run(f"SELECT l.district_name, t.median_area, t.n_listings {scope} AND t.n_listings >= 30 ORDER BY t.median_area DESC")
+    districts = run(f"SELECT l.district_name, t.median_area, t.n_listings {scope} AND t.n_listings >= {MIN_EXTREME} ORDER BY t.median_area DESC")
     slope, corr = run(f"SELECT regr_slope(t.median_area, t.median_distance_km), corr(t.median_area, t.median_distance_km) {scope}")[0]
     pareto = run(f"""SELECT AVG(CASE WHEN p.is_pareto_efficient THEN 1e0 ELSE 0e0 END) FROM {G}.fact_budget_pareto p
         JOIN {G}.dim_location l ON l.location_key = p.location_key JOIN {G}.dim_property_category c ON c.property_category_key = p.property_category_key
@@ -208,15 +214,21 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
     }
 
     # ---------------------------------------------------------------- BQ3
-    gaps = run(f"""SELECT noi_den, {FAR_GAP_SQL} FROM ({DATASETS['commute_listing']}) t
-        WHERE category_label = '{BQ3_DEFAULT["category_label"]}' AND area_band = '{BQ3_DEFAULT["area_band"]}'
-        GROUP BY 1 HAVING {RINGS_ENOUGH} ORDER BY 2 DESC""")
+    d = BQ3_DEFAULT
+    listings, worth, nearest_full = run(f"""SELECT COUNT(*), COUNT_IF(dang_xem), MIN(CASE WHEN so_tien_ich = 3 THEN road_km END)
+        FROM ({DATASETS['commute_listing']}) t WHERE noi_den = '{d["noi_den"]}' AND category_label = '{d["category_label"]}'
+        AND area_band = '{d["area_band"]}' AND ngan_sach = '{d["ngan_sach"]}'""")[0]
+    premium = run(f"""SELECT tien_ich, APPROX_PERCENTILE(chenh_pct, 0.5), COUNT_IF(chenh_pct > 0), COUNT(*) FROM ({DATASETS['amenity_premium']}) t
+        WHERE noi_den = '{d["noi_den"]}' AND category_label = '{d["category_label"]}' GROUP BY 1 ORDER BY 2 DESC""")
+    radii = f"{near_label('cho').lower()}, {near_label('truong').lower()}, {near_label('benh_vien').lower()}"
     out["tlcn-bq3"] = {
-        "facts": {"scenario": BQ3_DEFAULT, "far_gap_pct_by_place": gaps},
-        "markdown": header("Đi làm/học ở đây: ở cách bao xa thì vừa ngân sách, xa thêm thì rẻ hơn bao nhiêu?",
-                           "Chọn nơi làm/học, loại hình, diện tích, ngân sách ở thanh lọc. Quãng đường là km theo mạng đường bộ OpenStreetMap "
-                           "(OSRM) từ ô lưới khoảng 1 km quanh mỗi tin; phút là thời gian khi đường thông thoáng. Chi phí theo quận so trên cùng "
-                           "diện tích, là ước tính."),
+        "facts": {"scenario": d, "listings": listings, "worth_a_look": worth, "nearest_with_every_amenity_km": nearest_full,
+                  "price_premium_near_pct": premium},
+        "markdown": header("Làm/học ở đây thì nên chọn căn nào? Cân giá, quãng đường và tiện ích quanh nhà",
+                           f"Chọn nơi làm/học, loại hình, diện tích, ngân sách; lọc thêm tiện ích nếu cần ({radii}, đo đường chim bay). "
+                           "Quãng đường là km đường bộ theo bản đồ OpenStreetMap. Căn đáng xem: không căn nào cùng lựa chọn tốt hơn "
+                           "hoặc bằng ở cả giá, diện tích, quãng đường và tiện ích. Bấm vào một chấm trên bản đồ thì bảng căn đáng xem "
+                           "chỉ còn các tin trong ô nhỏ quanh chấm đó (phóng to bản đồ để chọn sát hơn; bấm lại để bỏ)."),
         "titles": {},
     }
 

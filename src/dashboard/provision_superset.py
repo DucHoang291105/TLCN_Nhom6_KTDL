@@ -25,6 +25,8 @@ from typing import Any
 
 import requests
 
+from src.gold.amenities import KIND_ORDER, KINDS
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 BASE = os.getenv("SUPERSET_URL", "http://localhost:8088")
 DB_NAME = "Lakehouse Gold (Trino)"
@@ -44,13 +46,13 @@ def env(name: str, default: str | None = None) -> str:
     return os.getenv(name) or values.get(name) or default
 
 
-# Impossible prices/areas are repaired or set to NULL in Silver (DQ14-DQ16).
-# What remains above 10x the peer median is mostly genuine (prime frontage,
-# beach land in a mixed peer group): kept, shown apart as extreme outliers and
-# left out of the "typical gap" KPIs so a few cases do not drive them.
 SUSPECT = "(price_ratio > 10)"
 # B1.4: a district group needs at least this many listings to be shown.
 MIN_GROUP = 5
+# BQ1 extremes (widest / narrowest district) compare only districts with at
+# least this many listings, in the KPI and in the finding card alike, so a
+# district with ten listings cannot set the headline ratio.
+MIN_EXTREME = 30
 OSM = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 VIEW_HCM = {"longitude": 106.68, "latitude": 10.80, "zoom": 10.4, "bearing": 0, "pitch": 0}
 # Maps show the core metro only: the 2025 provinces reach 70+ km (Bà Rịa,
@@ -74,23 +76,58 @@ PRICE_CLASS = """CASE WHEN f.price_per_m2 < 60e6 THEN '1. Dưới 60 tr/m²' WHE
 APE_PCT = "abs(m.residual_pct) / (1 + m.residual_pct) * 100"
 GAP_CLASS = """CASE WHEN m.residual_pct IS NULL THEN NULL WHEN m.residual_pct <= -0.3 THEN '1. Rao thấp hơn ước tính ≥ 30%'
                WHEN m.residual_pct < 0.3 THEN '2. Trong ±30% ước tính' ELSE '3. Rao cao hơn ước tính ≥ 30%' END"""
-# BQ3: one row per listing × named place of work/study, road distance from fact_listing_commute.
+# BQ3: one row per listing × named place of work/study, with the road distance
+# (fact_listing_commute), the amenities around the listing (fact_listing_amenity;
+# only listings inside the fetched OpenStreetMap area) and the choice frontier.
+def near_label(kind: str) -> str:
+    """'Chợ / siêu thị ≤ 500 m', from the radius used in Gold (src/gold/amenities.py)."""
+    radius = KINDS[kind]["radius_m"]
+    return f"{KINDS[kind]['label']} ≤ " + (f"{radius // 1000} km" if radius % 1000 == 0 else f"{radius} m")
+
+
+PLACE = "0. Nơi làm/học"
+AMENITY_CLASSES = {3: "1. Gần đủ chợ, trường, bệnh viện", 2: "2. Gần 2 trong 3 tiện ích", 1: "3. Gần 1 trong 3 tiện ích",
+                   0: "4. Không gần tiện ích nào"}
+NEAR_TEXT = {"cho": "chợ/siêu thị", "truong": "trường", "benh_vien": "bệnh viện"}
+PEER_POSITION = {"duoi_p25": "Dưới P25 nhóm (rẻ)", "p25_p75": "Trong P25–P75 nhóm", "tren_p75": "Trên P75 nhóm (đắt)"}
+_NEAR_COLUMNS = ", ".join(f"CASE WHEN a.gan_{k} THEN 'Có' ELSE 'Không' END AS gan_{k}" for k in KIND_ORDER)
+_NEAR_LIST = ", ".join(f"IF(a.gan_{k}, '{NEAR_TEXT[k]}')" for k in KIND_ORDER)
+_AMENITY_CLASS = " ".join(f"WHEN {n} THEN '{label}'" for n, label in AMENITY_CLASSES.items())
+_PEER = " ".join(f"WHEN '{code}' THEN '{label}'" for code, label in PEER_POSITION.items())
 COMMUTE_LISTING = f"""
-        SELECT r.destination_name AS noi_den, r.province_name, r.district_name, c.category_label, ab.band_label AS area_band,
-               pb.band_label AS ngan_sach, r.road_km, r.road_min, r.straight_km, r.ring AS vanh_dai,
+        SELECT r.destination_name AS noi_den, r.province_name, COALESCE(NULLIF(r.district_name, 'Unknown'), '(chưa rõ quận)') AS district_name,
+               c.category_label, ab.band_label AS area_band, pb.band_label AS ngan_sach, r.road_km, r.road_min, r.straight_km, r.ring AS vanh_dai,
                CASE WHEN r.straight_km >= 2 THEN r.road_km / r.straight_km END AS he_so_duong_vong,
-               r.price / 1e9 AS gia_ty, r.area, r.price_per_m2 / 1e6 AS gia_m2_tr, r.lat, r.lon, f.title, f.ad_url
+               r.price / 1e9 AS gia_ty, r.area, r.price_per_m2 / 1e6 AS gia_m2_tr, r.lat, r.lon, r.source_id,
+               r.is_choice_frontier AS dang_xem, a.so_tien_ich, a.cho_m, a.truong_m, a.benh_vien_m, {_NEAR_COLUMNS},
+               COALESCE(NULLIF(concat_ws(', ', {_NEAR_LIST}), ''), 'không có trong bán kính') AS tien_ich_gan,
+               CASE a.so_tien_ich {_AMENITY_CLASS} END AS muc_tien_ich
         FROM {G}.fact_listing_commute r
-        JOIN {G}.fact_listing f ON f.source_id = r.source_id
+        JOIN {G}.fact_listing_amenity a ON a.source_id = r.source_id AND a.is_covered
         JOIN {G}.dim_property_category c ON c.property_category_key = r.property_category_key
         JOIN {G}.dim_area_band ab ON ab.band_key = r.area_band_key
         JOIN {G}.dim_price_band pb ON pb.band_key = r.price_band_key"""
-ROAD_FRONTIER = "1. Đường biên: không quận nào vừa gần hơn vừa rẻ hơn"
-ROAD_BEATEN = "2. Có quận vừa gần hơn vừa rẻ hơn"
-# % lower median price/m² in the 10–15 km road ring than within 5 km (negative: farther is dearer).
-FAR_GAP_SQL = ("(1 - APPROX_PERCENTILE(CASE WHEN vanh_dai LIKE '3.%' THEN gia_m2_tr END, 0.5)"
-               " / APPROX_PERCENTILE(CASE WHEN vanh_dai LIKE '1.%' THEN gia_m2_tr END, 0.5)) * 100")
-RINGS_ENOUGH = "COUNT_IF(vanh_dai LIKE '1.%') >= 30 AND COUNT_IF(vanh_dai LIKE '3.%') >= 30"
+# Only the listing table needs the title, the link and the BQ2 position: joined there alone, so the
+# other BQ3 charts stay on a 5-table query (a page load runs about ten of them at once).
+# link_tin is an HTML link the table renders as "Mở tin" (Superset table: render HTML columns).
+COMMUTE_DETAIL = f"""
+        SELECT b.*, f.title, f.ad_url, CASE pa.price_position {_PEER} ELSE 'Chưa đủ nhóm so sánh' END AS so_voi_nhom,
+               CASE WHEN f.ad_url LIKE 'http%' THEN '<a href="' || replace(f.ad_url, '"', '%22') || '" target="_blank">Mở tin</a>' END AS link_tin
+        FROM ({COMMUTE_LISTING}) b
+        JOIN {G}.fact_listing f ON f.source_id = b.source_id
+        LEFT JOIN {G}.fact_listing_price_assessment pa ON pa.source_id = b.source_id"""
+# Every selection the BQ3 filters offer, from small tables only (named places have road distances):
+# the filter options, the card and the map's place dot read this instead of the 1M-row listing join.
+BQ3_PLACES = f"(SELECT DISTINCT destination_name AS noi_den, destination_lat, destination_lon FROM {G}.agg_commute_district WHERE road_km IS NOT NULL)"
+BQ3_CHOICES = f"""
+        SELECT p.noi_den, c.category_label, ab.band_label AS area_band, pb.band_label AS ngan_sach
+        FROM {BQ3_PLACES} p CROSS JOIN {G}.dim_property_category c CROSS JOIN {G}.dim_area_band ab CROSS JOIN {G}.dim_price_band pb
+        WHERE ab.band_key <> -1 AND pb.band_key <> -1"""
+# The BQ3 map shows the listings worth a look under 10 km by road (the first two road rings),
+# so the dots stay readable around the place; the type comparison keeps a daily commute
+# (the 10–15 km ring ends at 15 km).
+BQ3_MAP_KM = 10
+BQ3_TYPES_KM = 15
 DATASETS: dict[str, str] = {
     "market_overview": f"""
         SELECT o.province_name, c.category_label, o.n_listings,
@@ -173,31 +210,47 @@ DATASETS: dict[str, str] = {
         JOIN {G}.dim_location l ON l.location_key = p.location_key
         JOIN {G}.dim_property_category c ON c.property_category_key = p.property_category_key
         JOIN {G}.dim_price_band pb ON pb.band_key = p.price_band_key""",
-    # BQ3 by place of work/study, on the road network (OpenStreetMap / OSRM, see src/gold/commute_road.py).
+    # BQ3 by place of work/study: road network (OpenStreetMap / OSRM, src/gold/commute_road.py)
+    # and amenities around each listing (OpenStreetMap, src/gold/amenities.py).
     "commute_listing": COMMUTE_LISTING,
+    "commute_detail": COMMUTE_DETAIL,
+    # Only the listings worth a look, at their own coordinates; the place itself is a black dot,
+    # repeated for every filter value so it survives the filters.
     "commute_map": f"""
-        SELECT noi_den, category_label, area_band, ngan_sach, lat, lon, vanh_dai, 1e0 AS kich_thuoc FROM ({COMMUTE_LISTING}) r
+        SELECT noi_den, category_label, area_band, ngan_sach, {", ".join(f"gan_{k}" for k in KIND_ORDER)}, lat, lon, road_km, muc_tien_ich
+        FROM ({COMMUTE_LISTING}) r WHERE dang_xem
         UNION ALL
-        SELECT p.destination_name, k.category_label, k.area_band, b.band_label, p.destination_lat, p.destination_lon, '0. Nơi làm/học', 12e0
-        FROM (SELECT DISTINCT destination_name, destination_lat, destination_lon FROM {G}.agg_commute_district) p
-        JOIN (SELECT DISTINCT r.destination_name, c.category_label, ab.band_label AS area_band FROM {G}.fact_listing_commute r
-              JOIN {G}.dim_property_category c ON c.property_category_key = r.property_category_key
-              JOIN {G}.dim_area_band ab ON ab.band_key = r.area_band_key) k ON k.destination_name = p.destination_name
-        CROSS JOIN {G}.dim_price_band b""",
-    "commute_frontier": f"""
-        SELECT d.destination_name AS noi_den, l.district_name, c.category_label, ab.band_label AS area_band,
-               d.road_km, d.road_min, d.road_n_listings, d.n_listings, d.target_area,
-               d.estimated_cost_at_target_area / 1e9 AS chi_phi_ty,
-               CASE WHEN d.is_road_frontier THEN '{ROAD_FRONTIER}' ELSE '{ROAD_BEATEN}' END AS lua_chon
-        FROM {G}.agg_commute_district d
-        JOIN {G}.dim_location l ON l.location_key = d.location_key
-        JOIN {G}.dim_property_category c ON c.property_category_key = d.property_category_key
-        JOIN {G}.dim_area_band ab ON ab.band_key = d.area_band_key
-        WHERE d.road_km IS NOT NULL""",
+        SELECT t.noi_den, t.category_label, t.area_band, t.ngan_sach, {", ".join(f"y_{k}.v" for k in KIND_ORDER)},
+               p.destination_lat, p.destination_lon, 0e0, '{PLACE}'
+        FROM ({BQ3_CHOICES}) t JOIN {BQ3_PLACES} p ON p.noi_den = t.noi_den
+        {" ".join(f"CROSS JOIN (VALUES 'Có', 'Không') AS y_{k}(v)" for k in KIND_ORDER)}""",
+    # Options of the BQ3 filters (every selection × Có/Không for each amenity filter).
+    "bq3_filters": f"""
+        SELECT t.noi_den, t.category_label, t.area_band, t.ngan_sach, {", ".join(f"y.v AS gan_{k}" for k in KIND_ORDER)}
+        FROM ({BQ3_CHOICES}) t CROSS JOIN (VALUES 'Có', 'Không') AS y(v)""",
+    # Fixed check: road km / straight-line km per place (every listing × place pair, no join needed).
+    "commute_detour": f"""
+        SELECT destination_name AS noi_den, CASE WHEN straight_km >= 2 THEN road_km / straight_km END AS he_so_duong_vong
+        FROM {G}.fact_listing_commute""",
+    # Price per m² near vs not near each amenity, inside district × category × area band (>= 5 listings each side);
+    # joined to the places of the same province so the place filter picks the province.
+    "amenity_premium": f"""
+        SELECT d.destination_name AS noi_den, p.province_name, p.district_name, c.category_label, ab.band_label AS area_band,
+               CASE p.amenity_kind {" ".join(f"WHEN '{k}' THEN '{near_label(k)}'" for k in KIND_ORDER)} END AS tien_ich,
+               p.n_gan, p.n_xa, p.gia_m2_gan / 1e6 AS gia_m2_gan_tr, p.gia_m2_xa / 1e6 AS gia_m2_xa_tr, p.chenh_pct * 100 AS chenh_pct
+        FROM {G}.agg_amenity_premium p
+        JOIN (SELECT DISTINCT destination_name, province_name FROM {G}.fact_listing_commute) d ON d.province_name = p.province_name
+        JOIN {G}.dim_property_category c ON c.property_category_key = p.property_category_key
+        JOIN {G}.dim_area_band ab ON ab.band_key = p.area_band_key""",
+    # Fixed check: share of listings near each amenity kind, by province.
+    "amenity_cover": f"""
+        SELECT province_name, {", ".join(f"CASE WHEN gan_{k} THEN 1e0 ELSE 0e0 END AS {k}" for k in KIND_ORDER)},
+               CASE WHEN so_tien_ich = {len(KIND_ORDER)} THEN 1e0 ELSE 0e0 END AS du_ca_ba
+        FROM {G}.fact_listing_amenity WHERE is_covered""",
     "data_quality": f"""
         SELECT k.source, CASE k.source_type WHEN 'historical' THEN 'Lịch sử (nạp một lần)' ELSE 'Crawl định kỳ' END AS loai_nguon,
                k.bronze_rows, k.current_rows, k.representative_rows,
-               k.pass_rows, k.warn_rows, k.reject_rows, k.dup_suspect_rate,
+               k.pass_rows, k.warn_rows, k.reject_rows, k.dup_suspect_rate, k.dup_suspect_rows, k.fact_rows,
                k.coverage_price_known, k.coverage_area_known, k.coverage_rooms_known, k.coverage_province,
                k.coverage_coordinate, k.coverage_legal_known, CAST(f.ngay_moi_nhat AS varchar) AS ngay_moi_nhat
         FROM {G}.agg_dq_kpi k
@@ -230,6 +283,19 @@ def vnp(expr: str, digits: int = 0) -> str:
     return f"({vnf(f'({expr}) * 100', digits)} || '%')"
 
 
+# BQ3 card: the nearest listing first, then the cheaper, then the larger; source_id breaks
+# exact ties so the card is the same on every run.
+NEAR_FIRST = "ROW(road_km, gia_ty, -area, source_id)"
+
+
+def pick(prefix: str, where: str | None, key: str) -> str:
+    """District, km, minutes, price, area and nearby amenities of the first listing by ``key``."""
+    only = f" FILTER (WHERE {where})" if where else ""
+    fields = {"quan": "district_name", "km": "road_km", "phut": "road_min", "gia": "gia_ty", "dt": "area", "ti": "tien_ich_gan",
+              "sid": "source_id"}
+    return ", ".join(f"min_by({column}, {key}){only} AS {prefix}_{name}" for name, column in fields.items())
+
+
 DIST = "f.distance_to_center_km"
 CARD_DATASETS: dict[str, str] = {
     # Overview: price level and centre/outskirts gradient of the chosen province and type.
@@ -256,10 +322,10 @@ CARD_DATASETS: dict[str, str] = {
             WHERE l.district_name IS NOT NULL AND l.district_name <> 'Unknown' AND t.n_listings >= 5),
         s AS (
             SELECT province_name, category_label, ngan_sach, SUM(n_listings) AS n, COUNT(*) AS n_quan,
-                   max_by(district_name, CASE WHEN n_listings >= 30 THEN median_area END) AS rong_nhat,
-                   MAX(CASE WHEN n_listings >= 30 THEN median_area END) AS rong_m2,
-                   min_by(district_name, CASE WHEN n_listings >= 30 THEN median_area END) AS hep_nhat,
-                   MIN(CASE WHEN n_listings >= 30 THEN median_area END) AS hep_m2,
+                   max_by(district_name, CASE WHEN n_listings >= {MIN_EXTREME} THEN median_area END) AS rong_nhat,
+                   MAX(CASE WHEN n_listings >= {MIN_EXTREME} THEN median_area END) AS rong_m2,
+                   min_by(district_name, CASE WHEN n_listings >= {MIN_EXTREME} THEN median_area END) AS hep_nhat,
+                   MIN(CASE WHEN n_listings >= {MIN_EXTREME} THEN median_area END) AS hep_m2,
                    regr_slope(median_area, median_distance_km) AS slope, corr(median_area, median_distance_km) AS r,
                    COUNT(median_distance_km) AS n_dist
             FROM t GROUP BY 1, 2, 3),
@@ -310,36 +376,21 @@ CARD_DATASETS: dict[str, str] = {
                CAST(f.groups AS varchar) AS mt_so_nhom
         FROM z LEFT JOIN m ON m.province_name = z.province_name AND m.category_label = z.category_label
         LEFT JOIN f ON f.province_name = z.province_name AND f.category_label = z.category_label""",
-    # BQ3: for the chosen place, type, area and budget: nearest affordable listing by road,
-    # price per m² near vs 10–15 km away, and the districts on the road trade-off frontier.
+    # BQ3: for the chosen place, type, area and budget: how many listings are worth a look,
+    # the nearest of them and the nearest one near every amenity kind.
     "bq3_card": f"""
         WITH r AS ({COMMUTE_LISTING}),
-        k AS (SELECT DISTINCT noi_den, category_label, area_band FROM r),
-        b AS (SELECT DISTINCT band_label AS ngan_sach FROM {G}.dim_price_band),
-        nb AS (SELECT noi_den, category_label, area_band, ngan_sach, COUNT(*) AS n_ns, MIN(road_km) AS gan_km,
-                      min_by(road_min, road_km) AS gan_phut, min_by(district_name, road_km) AS gan_quan, COUNT_IF(road_km < 10) AS n_10km
-               FROM r GROUP BY 1, 2, 3, 4),
-        ring AS (SELECT noi_den, category_label, area_band,
-                        APPROX_PERCENTILE(CASE WHEN vanh_dai LIKE '1.%' THEN gia_m2_tr END, 0.5) AS m1, COUNT_IF(vanh_dai LIKE '1.%') AS n1,
-                        APPROX_PERCENTILE(CASE WHEN vanh_dai LIKE '3.%' THEN gia_m2_tr END, 0.5) AS m3, COUNT_IF(vanh_dai LIKE '3.%') AS n3
-                 FROM r GROUP BY 1, 2, 3),
-        fr AS (SELECT d.destination_name AS noi_den, c.category_label, ab.band_label AS area_band, COUNT(*) AS n_bien,
-                      array_join(slice(array_agg(l.district_name || ' ' || {vnf('d.road_km', 1)} || ' km – ' || {vnf('d.estimated_cost_at_target_area / 1e9', 1)}
-                                                  || ' tỷ' ORDER BY d.road_km), 1, 4), '; ') AS bien
-               FROM {G}.agg_commute_district d JOIN {G}.dim_location l ON l.location_key = d.location_key
-               JOIN {G}.dim_property_category c ON c.property_category_key = d.property_category_key
-               JOIN {G}.dim_area_band ab ON ab.band_key = d.area_band_key
-               WHERE d.is_road_frontier GROUP BY 1, 2, 3)
-        SELECT k.noi_den, k.category_label, k.area_band, b.ngan_sach,
-               COALESCE(nb.n_ns, 0) > 0 AS co_tin, {vnf('nb.n_ns')} AS so_tin, {vnf('nb.gan_km', 1)} AS gan_km, {vnf('nb.gan_phut')} AS gan_phut,
-               nb.gan_quan, {vnf('nb.n_10km')} AS n_10km,
-               COALESCE(ring.n1 >= 30 AND ring.n3 >= 30, false) AS co_vanh, {vnf('ring.m1')} AS m1, {vnf('ring.m3')} AS m3,
-               COALESCE(ring.m3 < ring.m1, false) AS re_hon, {vnp('abs(1 - ring.m3 / ring.m1)')} AS chenh,
-               COALESCE(fr.n_bien, 0) > 0 AS co_bien, fr.bien
-        FROM k CROSS JOIN b
-        LEFT JOIN nb ON nb.noi_den = k.noi_den AND nb.category_label = k.category_label AND nb.area_band = k.area_band AND nb.ngan_sach = b.ngan_sach
-        LEFT JOIN ring ON ring.noi_den = k.noi_den AND ring.category_label = k.category_label AND ring.area_band = k.area_band
-        LEFT JOIN fr ON fr.noi_den = k.noi_den AND fr.category_label = k.category_label AND fr.area_band = k.area_band""",
+        s AS (SELECT noi_den, category_label, area_band, ngan_sach, COUNT(*) AS n, COUNT_IF(dang_xem) AS n_xem,
+                     COUNT_IF(so_tien_ich = {len(KIND_ORDER)}) AS n_du,
+                     {pick("g", "dang_xem", NEAR_FIRST)}, {pick("d", f"so_tien_ich = {len(KIND_ORDER)}", NEAR_FIRST)}
+              FROM r GROUP BY 1, 2, 3, 4)
+        SELECT k.noi_den, k.category_label, k.area_band, k.ngan_sach,
+               COALESCE(s.n, 0) > 0 AS co_tin, {vnf('s.n')} AS so_tin, {vnf('s.n_xem')} AS so_xem,
+               s.g_quan, {vnf('s.g_km', 1)} AS g_km, {vnf('s.g_phut')} AS g_phut, {vnf('s.g_gia', 2)} AS g_gia, {vnf('s.g_dt')} AS g_dt, s.g_ti,
+               COALESCE(s.n_du, 0) > 0 AS co_du, COALESCE(s.d_sid = s.g_sid, false) AS trung,
+               s.d_quan, {vnf('s.d_km', 1)} AS d_km, {vnf('s.d_gia', 2)} AS d_gia, {vnf('s.d_dt')} AS d_dt
+        FROM ({BQ3_CHOICES}) k
+        LEFT JOIN s ON s.noi_den = k.noi_den AND s.category_label = k.category_label AND s.area_band = k.area_band AND s.ngan_sach = k.ngan_sach""",
 }
 
 # Superset sanitises <style>, so cards use plain HTML (bold, lists) only.
@@ -359,13 +410,13 @@ CARD_TEMPLATES = {
 {{#if co_mo_hinh}}<li>Giá ước tính lệch trung vị <b>{{sai_so}}</b> so với giá thật (MdAPE, tin mô hình chưa thấy). Vì vậy chỉ coi là rao cao/thấp bất thường khi lệch ≥ 30% so với ước tính. <b>{{rao_cao}}</b> tin rao cao hơn ước tính ≥ 30%, <b>{{rao_thap}}</b> thấp hơn ≥ 30%.</li>{{/if}}
 {{#if co_mat_tien}}<li>Mặt tiền: dữ liệu thô <b>+{{mt_tho}}%</b> giá/m², mô hình (toàn quốc) <b>+{{mt_mo_hinh}}%</b>; đắt hơn ở {{mt_nhom}} trong {{mt_so_nhom}} nhóm cùng quận–diện tích.</li>{{/if}}
 </ul></div>{{/each}}""",
-    "bq3_card": """{{#each data}}<div><b>Làm/học ở {{noi_den}}</b>, tìm {{category_label}} {{area_band}}, ngân sách <b>{{ngan_sach}}</b> (quãng đường theo đường bộ OpenStreetMap)<ul>
-{{#if co_tin}}<li>Tin vừa ngân sách gần nhất ở <b>{{gan_quan}}</b>, cách <b>{{gan_km}} km</b> đường bộ (khoảng {{gan_phut}} phút khi đường thông thoáng). Trong 10 km có <b>{{n_10km}}</b>/{{so_tin}} tin vừa ngân sách.</li>
-{{else}}<li>Chưa có tin nào ở mức ngân sách này có tọa độ để tính quãng đường; thử mức ngân sách hoặc diện tích khác.</li>{{/if}}
-{{#if co_vanh}}<li>Giá/m² trung vị (mọi mức ngân sách): trong 5 km <b>{{m1}} triệu</b>, vành 10–15 km <b>{{m3}} triệu</b> – {{#if re_hon}}xa thêm thì rẻ hơn <b>{{chenh}}</b>.{{else}}xa thêm lại <b>đắt hơn {{chenh}}</b>, ở gần nơi làm/học không phải trả thêm.{{/if}}</li>
-{{else}}<li>Chưa đủ tin (cần ≥ 30 tin mỗi vành) để so giá trong 5 km với vành 10–15 km.</li>{{/if}}
-{{#if co_bien}}<li>Đường biên đánh đổi theo quận (không quận nào vừa gần hơn vừa rẻ hơn, chi phí cho cùng diện tích): {{bien}}.</li>{{/if}}
-</ul></div>{{/each}}""",
+    "bq3_card": """{{#each data}}<div><b>Làm/học ở {{noi_den}}</b> · {{category_label}} {{area_band}} · ngân sách <b>{{ngan_sach}}</b><ul>
+{{#if co_tin}}<li>{{so_tin}} tin vừa ngân sách có tọa độ, chỉ <b>{{so_xem}} căn đáng xem</b>: mỗi tin còn lại đều có một căn khác tốt hơn hoặc bằng ở cả giá, diện tích, quãng đường và tiện ích.</li>
+<li>Căn đáng xem gần nhất: <b>{{g_quan}}</b>, <b>{{g_km}} km</b> đường bộ (khoảng {{g_phut}} phút khi đường thông thoáng), {{g_gia}} tỷ, {{g_dt}} m², gần: {{g_ti}}.</li>
+{{#if co_du}}{{#unless trung}}<li>Gần nhất mà có đủ chợ/siêu thị, trường, bệnh viện: <b>{{d_quan}}</b>, <b>{{d_km}} km</b>, {{d_gia}} tỷ, {{d_dt}} m².</li>{{/unless}}
+{{else}}<li>Không tin nào vừa ngân sách gần đủ cả chợ/siêu thị, trường và bệnh viện.</li>{{/if}}
+{{else}}<li>Chưa có tin nào ở mức ngân sách này có tọa độ; thử mức ngân sách hoặc diện tích khác.</li>{{/if}}
+</ul><div><small>Bộ lọc tiện ích không áp dụng cho thẻ này.</small></div></div>{{/each}}""",
 }
 DATASETS.update(CARD_DATASETS)
 
@@ -421,6 +472,11 @@ BQ1_GROUPS = f"""FROM {G}.agg_budget_tradeoff t JOIN {G}.dim_location l ON l.loc
 BQ2_MODEL = f"""FROM {G}.fact_listing_price_model m JOIN {G}.fact_listing_price_assessment a ON a.source_id = m.source_id
     JOIN {G}.dim_property_category c ON c.property_category_key = a.property_category_key JOIN {G}.dim_location l ON l.location_key = a.location_key
     WHERE c.category_label = '{HOUSE}' AND l.province_name = '{HCM}'"""
+BQ3_SCOPE = f"""FROM {G}.fact_listing_commute r JOIN {G}.fact_listing_amenity a ON a.source_id = r.source_id AND a.is_covered
+    JOIN {G}.dim_property_category c ON c.property_category_key = r.property_category_key JOIN {G}.dim_area_band ab ON ab.band_key = r.area_band_key
+    JOIN {G}.dim_price_band pb ON pb.band_key = r.price_band_key
+    WHERE r.destination_name = '{BQ3_DEFAULT["noi_den"]}' AND c.category_label = '{BQ3_DEFAULT["category_label"]}'
+    AND ab.band_label = '{BQ3_DEFAULT["area_band"]}' AND pb.band_label = '{BQ3_DEFAULT["ngan_sach"]}'"""
 OVER, UNDER = "chenh_uoc_tinh_pct >= 30", "chenh_uoc_tinh_pct <= -30"
 
 # Colours carry meaning: red = expensive / priced high / small, green = cheap /
@@ -429,8 +485,10 @@ LABEL_COLORS = {
     "1. Dưới 60 tr/m²": "#1a9850", "2. 60–100 tr/m²": "#d9ef8b", "3. 100–200 tr/m²": "#fc8d59", "4. Trên 200 tr/m²": "#d73027",
     "1. Rao thấp hơn ước tính ≥ 30%": "#1a9850", "2. Trong ±30% ước tính": "#bdbdbd", "3. Rao cao hơn ước tính ≥ 30%": "#d73027",
     "1. Dưới 50 m²": "#d73027", "2. 50–80 m²": "#fc8d59", "3. 80–150 m²": "#91cf60", "4. Trên 150 m²": "#1a9850",
-    "0. Nơi làm/học": "#2b2b2b", "1. Đáng cân nhắc": "#1a9850", "2. Có quận vừa gần hơn vừa rẻ hơn": "#bdbdbd",
-    ROAD_FRONTIER: "#1a9850",
+    # BQ3: black = the place of work/study; green = near every amenity, red = near none.
+    PLACE: "#2b2b2b", AMENITY_CLASSES[3]: "#1a9850", AMENITY_CLASSES[2]: "#91cf60", AMENITY_CLASSES[1]: "#fc8d59",
+    AMENITY_CLASSES[0]: "#d73027",
+    near_label("cho"): "#2c7fb8", near_label("truong"): "#fdae61", near_label("benh_vien"): "#d73027", "Đủ cả 3": "#1a9850",
     # BQ3 road rings: warm = close to the place of work/study, cool = far.
     "1. Dưới 5 km": "#d73027", "2. 5–10 km": "#fc8d59", "3. 10–15 km": "#fee08b", "4. 15–20 km": "#91cf60",
     "5. 20–30 km": "#1a9850", "6. Từ 30 km": "#4575b4",
@@ -459,7 +517,10 @@ CHARTS: list[dict[str, Any]] = [
                  " / APPROX_PERCENTILE(CASE WHEN vanh_dai IN ('4. 15–25 km', '5. Trên 25 km') THEN gia_m2_tr END, 0.5)", "lần"),
      "sub": "lần – giá/m² trong 5 km so với từ 15 km trở ra"},
     {"key": "ov_card", "name": "Kết luận cho lựa chọn hiện tại", "dataset": "ov_card", "viz": "card", "scenario": "tlcn-tong-quan"},
-    {"key": "ov_map", "name": "Giá/m² theo vị trí – mỗi chấm một tin có tọa độ (trong 30 km quanh trung tâm tỉnh)", "dataset": "map_price",
+    # deck.gl groups rows by (lat, lon, colour), so one dot is one coordinate:
+    # listings sharing a coordinate and a price class are drawn as one dot.
+    {"key": "ov_map", "name": "Giá/m² theo vị trí (trong 30 km quanh trung tâm tỉnh) – mỗi chấm là một tọa độ, tin trùng tọa độ và cùng mức giá gộp thành một chấm",
+     "dataset": "map_price",
      "viz": "map", "dimension": "muc_gia", "viewport": VIEW_HCM, "autozoom": True, "radius": 140, "scenario": "tlcn-tong-quan",
      "where": f"kc_trung_tam <= {MAP_RADIUS_KM}", "width": 7, "height": 100},
     {"key": "ov_ring", "name": "Median giá/m² theo khoảng cách tới trung tâm tỉnh (mỗi cột ≥ 30 tin)", "dataset": "map_price",
@@ -480,9 +541,9 @@ CHARTS: list[dict[str, Any]] = [
     {"key": "bq1_center", "name": "Quận trung tâm (< 5 km) được", "dataset": "budget_tradeoff", "viz": "kpi", "format": ",.0f",
      "scenario": "tlcn-bq1", "metric": m("APPROX_PERCENTILE(CASE WHEN median_distance_km < 5 THEN median_area END, 0.5)", "m²"),
      "where": f"n_listings >= {MIN_GROUP}", "sub": "m² – median diện tích nhận được"},
-    {"key": "bq1_spread", "name": "Quận rộng nhất / hẹp nhất", "dataset": "budget_tradeoff", "viz": "kpi", "format": ",.1f",
-     "scenario": "tlcn-bq1", "metric": m("MAX(median_area) / MIN(median_area)", "lần"), "where": f"n_listings >= {MIN_GROUP}",
-     "sub": "lần – median diện tích, cùng số tiền"},
+    {"key": "bq1_spread", "name": f"Quận rộng nhất / hẹp nhất (quận ≥ {MIN_EXTREME} tin)", "dataset": "budget_tradeoff", "viz": "kpi",
+     "format": ",.1f", "scenario": "tlcn-bq1", "metric": m("MAX(median_area) / MIN(median_area)", "lần"),
+     "where": f"n_listings >= {MIN_EXTREME}", "sub": "lần – median diện tích, cùng số tiền"},
     {"key": "bq1_dominated", "name": "Tin có lựa chọn tốt hơn cùng quận", "dataset": "budget_pareto", "viz": "kpi", "format": ".0%",
      "scenario": "tlcn-bq1", "metric": m("AVG(CASE WHEN is_pareto_efficient THEN 0e0 ELSE 1e0 END)", "Tỷ lệ"),
      "sub": "có tin rẻ hơn mà không kém – ví dụ thật bên dưới"},
@@ -551,47 +612,63 @@ CHARTS: list[dict[str, Any]] = [
      "columns": ["khu_vuc", "title", "gia_ty", "area", "gia_m2_tr", "uoc_tinh_tr", "chenh_uoc_tinh_pct", "p25_nhom_tr", "p75_nhom_tr", "ad_url"],
      "order": [["khu_vuc", True], ["gia_ty", True]], "row_limit": 1000,
      "where": "uoc_tinh_tr IS NOT NULL AND NOT is_outlier_trimmed AND ABS(chenh_uoc_tinh_pct) <= 200"},
-    # ---------------------------------------------------------- BQ3 (by place of work or study, road network)
-    {"key": "bq3_nearest", "name": "Tin vừa ngân sách gần nhất (km đường bộ)", "dataset": "commute_listing", "viz": "kpi",
-     "format": ",.1f", "metric": m("MIN(road_km)", "km"), "scenario": "tlcn-bq3", "sub": "quãng đường theo bản đồ OpenStreetMap"},
-    {"key": "bq3_within10", "name": "Tin vừa ngân sách trong 10 km đường bộ", "dataset": "commute_listing", "viz": "kpi",
-     "metric": m("COUNT_IF(road_km < 10)", "Tin"), "scenario": "tlcn-bq3", "sub": "đúng loại hình, diện tích, ngân sách đang chọn"},
-    {"key": "bq3_far_gap", "name": "Ra vành 10–15 km: giá/m² thấp hơn (%)", "dataset": "commute_listing", "viz": "kpi", "format": ",.0f",
-     "metric": m(FAR_GAP_SQL, "%"), "scenario": "tlcn-bq3", "sub": "so với trong 5 km; số âm: xa hơn lại đắt hơn"},
-    {"key": "bq3_detour", "name": "Đường bộ dài hơn đường chim bay (lần)", "dataset": "commute_listing", "viz": "kpi", "format": ",.2f",
-     "metric": m("APPROX_PERCENTILE(he_so_duong_vong, 0.5)", "Lần"), "scenario": "tlcn-bq3", "sub": "trung vị các tin quanh nơi làm/học này"},
+    # ---------------------------------------------------------- BQ3 (which listing to choose near a place of work or study)
+    {"key": "bq3_n", "name": "Tin vừa ngân sách (có tọa độ)", "dataset": "commute_listing", "viz": "kpi",
+     "metric": m("COUNT(*)", "Tin"), "scenario": "tlcn-bq3", "sub": "đúng nơi làm/học, loại hình, diện tích, ngân sách, tiện ích đang chọn",
+     "check_sql": f"SELECT COUNT(*) {BQ3_SCOPE}"},
+    {"key": "bq3_worth", "name": "Căn đáng xem", "dataset": "commute_listing", "viz": "kpi",
+     "metric": m("COUNT_IF(dang_xem)", "Căn"), "scenario": "tlcn-bq3",
+     "sub": "không căn nào vừa rẻ hơn, rộng hơn, gần hơn, gần nhiều tiện ích hơn", "check_sql": f"SELECT COUNT_IF(r.is_choice_frontier) {BQ3_SCOPE}"},
+    {"key": "bq3_full_share", "name": "Tin gần đủ chợ, trường, bệnh viện", "dataset": "commute_listing", "viz": "kpi", "format": ".0%",
+     "metric": m(f"AVG(CASE WHEN so_tien_ich = {len(KIND_ORDER)} THEN 1e0 ELSE 0e0 END)", "Tỷ lệ"), "scenario": "tlcn-bq3",
+     "sub": f"{near_label('cho').lower()}, {near_label('truong').lower()}, {near_label('benh_vien').lower()}",
+     "check_sql": f"SELECT AVG(CASE WHEN a.so_tien_ich = {len(KIND_ORDER)} THEN 1e0 ELSE 0e0 END) {BQ3_SCOPE}"},
     {"key": "bq3_card", "name": "Kết luận cho lựa chọn hiện tại", "dataset": "bq3_card", "viz": "card", "scenario": "tlcn-bq3"},
-    {"key": "bq3_geo", "name": "Tin vừa ngân sách quanh nơi làm/học, tô màu theo vành đai quãng đường đường bộ (đen: nơi làm/học)",
-     "dataset": "commute_map", "viz": "map", "dimension": "vanh_dai", "radius_metric": m("MAX(kich_thuoc)", "Kích thước"),
-     "multiplier": 80, "autozoom": True, "viewport": VIEW_HCM, "scenario": "tlcn-bq3", "width": 7, "height": 105},
+    # Each dot is one listing coordinate drawn 6 pixels wide at every zoom (radius clamped in pixels),
+    # so zooming in shows the exact position, not an area. Clicking a dot cross-filters the listing
+    # table (dashboard "cross_filter" below): Superset filters lat/lon to a small box around the click
+    # (about ±0.3/2^(zoom/2) degrees, ~400 m at the default zoom), so the table shows that listing and its link.
+    {"key": "bq3_geo", "name": f"Căn đáng xem cách nơi làm/học (chấm đen) dưới {BQ3_MAP_KM} km đường bộ, tô màu theo số tiện ích gần nhà – bấm vào chấm để xem tin ở bảng bên dưới",
+     "dataset": "commute_map", "viz": "map", "dimension": "muc_tien_ich", "radius": 1, "min_px": 6, "max_px": 6,
+     "autozoom": True, "viewport": VIEW_HCM, "scenario": "tlcn-bq3", "where": f"road_km < {BQ3_MAP_KM}",
+     "width": 7, "height": 105},
     {"key": "bq3_rings", "name": "Giá/m² trung vị theo vành đai quãng đường đường bộ (triệu đồng/m², mọi mức ngân sách)",
      "dataset": "commute_listing", "viz": "bar", "x": "vanh_dai", "metric": m("APPROX_PERCENTILE(gia_m2_tr, 0.5)", "Triệu/m²"),
-     "format": ",.0f", "show_value": True, "sort_x": True, "having": "COUNT(*) >= 30", "scenario": "tlcn-bq3", "width": 5, "height": 105},
-    {"key": "bq3_tradeoff", "name": "Đánh đổi theo quận: km đường bộ (ngang) và chi phí cho cùng diện tích (dọc); xanh: đường biên, bong bóng: số tin",
-     "dataset": "commute_frontier", "viz": "bubble", "entity": "district_name", "series": "lua_chon",
-     "x_metric": m("MAX(road_km)", "Km đường bộ tới nơi làm/học"), "y_metric": m("MAX(chi_phi_ty)", "Tỷ đồng cho cùng diện tích"),
-     "size_metric": m("MAX(n_listings)", "Số tin"), "scenario": "tlcn-bq3", "width": 7, "height": 95},
-    {"key": "bq3_frontier", "name": "Các quận trên đường biên đánh đổi: không quận nào vừa gần hơn vừa rẻ hơn",
-     "dataset": "commute_frontier", "viz": "table", "columns": ["district_name", "road_km", "road_min", "chi_phi_ty", "n_listings"],
-     "where": "lua_chon LIKE '1.%'", "order": [["road_km", True]], "row_limit": 30, "scenario": "tlcn-bq3", "width": 5, "height": 95},
-    {"key": "bq3_all_places", "name": "Mọi nơi làm/học: ra vành 10–15 km đường bộ thì giá/m² thấp hơn bao nhiêu % so với trong 5 km",
-     "dataset": "commute_listing", "viz": "hbar", "x": "noi_den", "metric": m(FAR_GAP_SQL, "% thấp hơn"), "format": ",.0f",
-     "show_value": True, "having": RINGS_ENOUGH, "scenario": "tlcn-bq3", "width": 7, "height": 90},
+     "format": ",.0f", "show_value": True, "sort_x": True, "having": "COUNT(*) >= 30", "rotate": 45, "scenario": "tlcn-bq3",
+     "width": 5, "height": 105},
+    # Same place and budget, every type and size within a daily commute: what each property type gets.
+    {"key": "bq3_types", "name": f"Cùng ngân sách, trong {BQ3_TYPES_KM} km đường bộ quanh nơi làm/học: mỗi loại BĐS được gì? (mọi diện tích; loại hình ≥ 10 tin)",
+     "dataset": "commute_listing", "viz": "table", "groupby": ["category_label"], "row_limit": 10, "having": "COUNT(*) >= 10",
+     "where": f"road_km < {BQ3_TYPES_KM} AND category_label IN ('{HOUSE}', '{APARTMENT}', 'Đất', 'Biệt thự / liền kề / shophouse')",
+     "metrics": [m("COUNT(*)", "Tin vừa ngân sách"), m("APPROX_PERCENTILE(area, 0.5)", "Diện tích trung vị (m²)"),
+                 m("APPROX_PERCENTILE(road_km, 0.5)", "Quãng đường trung vị (km)"),
+                 m(f"AVG(CASE WHEN so_tien_ich = {len(KIND_ORDER)} THEN 1e0 ELSE 0e0 END)", "Gần đủ 3 tiện ích"),
+                 m("COUNT_IF(dang_xem)", "Căn đáng xem")],
+     "formats": {"Quãng đường trung vị (km)": ",.1f", "Gần đủ 3 tiện ích": ".0%"}, "scenario": "tlcn-bq3", "width": 7, "height": 50},
+    {"key": "bq3_listings", "name": "Căn đáng xem, gần nơi làm/học nhất trước (không căn nào cùng lựa chọn vừa rẻ hơn, rộng hơn, gần hơn, gần nhiều tiện ích hơn)",
+     "dataset": "commute_detail", "viz": "table",
+     "columns": ["district_name", "road_km", "road_min", "gia_ty", "area", "tien_ich_gan", "so_voi_nhom", "title", "link_tin"],
+     "where": "dang_xem", "order": [["road_km", True], ["gia_ty", True]], "row_limit": 300, "scenario": "tlcn-bq3"},
+    {"key": "bq3_premium", "name": "Gần tiện ích thì giá/m² cao hơn bao nhiêu? So với tin cùng quận, cùng loại hình, cùng diện tích ở xa (%, trung vị các nhóm, tỉnh của nơi làm/học)",
+     "dataset": "amenity_premium", "viz": "hbar", "x": "tien_ich", "metric": m("APPROX_PERCENTILE(chenh_pct, 0.5)", "Chênh giá/m² (%)"),
+     "format": ",.1f", "show_value": True, "scenario": "tlcn-bq3", "width": 5, "height": 50},
+    {"key": "bq3_cover", "name": "(Cố định) Kiểm chứng tiện ích: tỷ lệ tin gần từng loại theo tỉnh", "title_from_insights": True,
+     "dataset": "amenity_cover", "viz": "hbar", "x": "province_name", "format": ".0%", "show_value": True,
+     "metrics": [*[m(f"AVG({k})", near_label(k)) for k in KIND_ORDER], m("AVG(du_ca_ba)", "Đủ cả 3")], "width": 6, "height": 80},
     {"key": "bq3_detour_all", "name": "(Cố định) Kiểm chứng quãng đường: đường bộ dài hơn đường chim bay bao nhiêu lần", "title_from_insights": True,
-     "dataset": "commute_listing", "viz": "hbar", "x": "noi_den", "metric": m("APPROX_PERCENTILE(he_so_duong_vong, 0.5)", "Lần"),
-     "format": ",.2f", "show_value": True, "width": 5, "height": 90},
-    {"key": "bq3_listings", "name": "Tin vừa ngân sách gần nơi làm/học nhất (km đường bộ; phút khi đường thông thoáng)",
-     "dataset": "commute_listing", "viz": "table",
-     "columns": ["district_name", "road_km", "road_min", "title", "gia_ty", "area", "gia_m2_tr", "ad_url"],
-     "order": [["road_km", True], ["gia_ty", True]], "row_limit": 100, "scenario": "tlcn-bq3"},
+     "dataset": "commute_detour", "viz": "hbar", "x": "noi_den", "metric": m("APPROX_PERCENTILE(he_so_duong_vong, 0.5)", "Lần"),
+     "format": ",.2f", "show_value": True, "width": 6, "height": 80},
     # ---------------------------------------------------------- data quality
     {"key": "dq_pass", "name": "Bản ghi đạt PASS", "dataset": "data_quality", "viz": "kpi", "format": ".1%",
      "metric": m("SUM(pass_rows) * 1e0 / SUM(pass_rows + warn_rows)", "PASS"), "sub": "còn lại là WARN: thiếu/đã sửa một trường",
      "check_sql": f"SELECT SUM(pass_rows) * 1e0 / SUM(pass_rows + warn_rows) FROM {G}.agg_dq_kpi"},
     {"key": "dq_reject", "name": "Bản ghi bị loại", "dataset": "data_quality", "viz": "kpi",
      "metric": m("SUM(reject_rows)", "Dòng"), "sub": "không vào phân tích"},
+    # Share of SALE listings (fact_rows) flagged as cross-source suspects. Weighting
+    # the per-source rate by current_rows would count rent listings (Mogi) too.
     {"key": "dq_dup", "name": "Tin nghi trùng giữa nguồn", "dataset": "data_quality", "viz": "kpi", "format": ".1%",
-     "metric": m("SUM(dup_suspect_rate * current_rows) / SUM(current_rows)", "Tỷ lệ"), "sub": "chỉ giữ một tin đại diện"},
+     "metric": m("SUM(dup_suspect_rows) * 1e0 / SUM(fact_rows)", "Tỷ lệ"), "sub": "trên tin bán; chỉ giữ một tin đại diện",
+     "check_sql": f"SELECT SUM(dup_suspect_rows) * 1e0 / SUM(fact_rows) FROM {G}.agg_dq_kpi"},
     {"key": "dq_g4", "name": "Độ chính xác đọc đặc điểm từ tiêu đề, trước và sau khi sửa luật bằng nhãn thủ công (tập test)", "title_from_insights": True,
      "dataset": "label_accuracy", "viz": "hbar", "x": "chi_so", "format": ".0%", "show_value": True,
      "metrics": [m("MAX(truoc)", "Luật cũ (v4)"), m("MAX(sau)", "Luật mới (v5)")], "bounds": [0, 1.12], "width": 6, "height": 70},
@@ -621,17 +698,21 @@ DASHBOARDS = [
     {"slug": "tlcn-bq2", "title": "BQ2 – Tin này đắt hay rẻ so với căn tương đồng?",
      "rows": [["md"], ["bq2_h1", "bq2_front", "bq2_error", "bq2_over"], ["bq2_card"], ["bq2_reprice", "bq2_calib"], ["bq2_flags"],
               ["bq2_map", "bq2_district"], ["bq2_cuts"], ["bq2_table"]]},
-    {"slug": "tlcn-bq3", "title": "BQ3 – Đi làm/học ở đây: ở cách bao xa thì vừa ngân sách, xa thêm thì rẻ hơn bao nhiêu?",
-     "rows": [["md"], ["bq3_nearest", "bq3_within10", "bq3_far_gap", "bq3_detour"], ["bq3_card"], ["bq3_geo", "bq3_rings"],
-              ["bq3_tradeoff", "bq3_frontier"], ["bq3_all_places", "bq3_detour_all"], ["bq3_listings"]]},
+    {"slug": "tlcn-bq3", "title": "BQ3 – Làm/học ở đây thì nên chọn căn nào? Giá, quãng đường và tiện ích quanh nhà",
+     "rows": [["md"], ["bq3_n", "bq3_worth", "bq3_full_share"], ["bq3_card"], ["bq3_geo", "bq3_rings"], ["bq3_types", "bq3_premium"],
+              ["bq3_listings"], ["bq3_cover", "bq3_detour_all"]],
+     # Clicking a map dot filters only the listing table (to a small box around the dot); clicks on other charts filter nothing.
+     "cross_filter": {"from": "bq3_geo", "to": ["bq3_listings"]}},
     {"slug": "tlcn-chat-luong", "title": "Chất lượng dữ liệu – số liệu trên dashboard đáng tin đến đâu?",
      "rows": [["md"], ["dq_pass", "dq_reject", "dq_dup"], ["dq_g4", "dq_status"], ["dq_coverage", "dq_funnel"], ["dq_sources"]]},
 ]
 # Overview charts that follow the province / type filters (the others are fixed comparisons).
 OV_FILTERED = ["ov_listings", "ov_median_m2", "ov_gradient", "ov_card", "ov_map", "ov_ring"]
-# BQ3 charts about the chosen place (bq3_all_places compares every place; bq3_detour_all is a fixed check).
-BQ3_PLACE_CHARTS = ["bq3_nearest", "bq3_within10", "bq3_far_gap", "bq3_detour", "bq3_card", "bq3_geo", "bq3_rings",
-                    "bq3_tradeoff", "bq3_frontier", "bq3_listings"]
+# BQ3 filter scopes. Listing charts follow every filter; bq3_types compares every type and
+# size for the chosen place and budget; bq3_rings spans every budget; bq3_premium is by
+# province (of the place) and type; the card ignores the amenity filters; bq3_cover and
+# bq3_detour_all are fixed checks.
+BQ3_LISTING = ["bq3_n", "bq3_worth", "bq3_full_share", "bq3_geo", "bq3_listings"]
 NATIVE_FILTERS = {
     "tlcn-tong-quan": [
         {"label": "Tỉnh/thành", "column": "province_name", "dataset": "market_overview", "default": HCM, "charts": OV_FILTERED},
@@ -648,14 +729,16 @@ NATIVE_FILTERS = {
         {"label": "Quận/huyện", "column": "district_name", "dataset": "price_check", "parent": "province_name"},
     ],
     "tlcn-bq3": [
-        {"label": "Nơi làm/học", "column": "noi_den", "dataset": "commute_listing", "default": BQ3_DEFAULT["noi_den"],
-         "charts": BQ3_PLACE_CHARTS},
-        {"label": "Loại hình", "column": "category_label", "dataset": "commute_listing", "default": BQ3_DEFAULT["category_label"],
-         "charts": BQ3_PLACE_CHARTS + ["bq3_all_places"]},
-        {"label": "Diện tích", "column": "area_band", "dataset": "commute_listing", "default": BQ3_DEFAULT["area_band"],
-         "charts": BQ3_PLACE_CHARTS + ["bq3_all_places"]},
-        {"label": "Ngân sách", "column": "ngan_sach", "dataset": "commute_listing", "default": BQ3_DEFAULT["ngan_sach"],
-         "charts": ["bq3_nearest", "bq3_within10", "bq3_card", "bq3_geo", "bq3_listings"]},
+        {"label": "Nơi làm/học", "column": "noi_den", "dataset": "bq3_filters", "default": BQ3_DEFAULT["noi_den"],
+         "charts": BQ3_LISTING + ["bq3_card", "bq3_rings", "bq3_types", "bq3_premium"]},
+        {"label": "Loại hình", "column": "category_label", "dataset": "bq3_filters", "default": BQ3_DEFAULT["category_label"],
+         "charts": BQ3_LISTING + ["bq3_card", "bq3_rings", "bq3_premium"]},
+        {"label": "Diện tích", "column": "area_band", "dataset": "bq3_filters", "default": BQ3_DEFAULT["area_band"],
+         "charts": BQ3_LISTING + ["bq3_card", "bq3_rings"]},
+        {"label": "Ngân sách", "column": "ngan_sach", "dataset": "bq3_filters", "default": BQ3_DEFAULT["ngan_sach"],
+         "charts": BQ3_LISTING + ["bq3_card", "bq3_types"]},
+        *[{"label": f"Gần {near_label(k)[0].lower()}{near_label(k)[1:]}", "column": f"gan_{k}", "dataset": "bq3_filters",
+           "charts": BQ3_LISTING + ["bq3_rings", "bq3_types"]} for k in KIND_ORDER],
     ],
     "tlcn-chat-luong": [("Nguồn", "source")],
 }
@@ -704,6 +787,9 @@ COLUMN_LABELS = {
     "quan_thay_the": "Quận thay thế", "quang_duong_km": "Quãng đường (km)",
     "road_km": "Đường bộ (km)", "road_min": "Phút (đường thông thoáng)", "chi_phi_ty": "Chi phí cùng diện tích (tỷ)",
     "n_listings": "Số tin", "noi_den": "Nơi làm/học", "vanh_dai": "Vành đai", "he_so_duong_vong": "Đường bộ / chim bay",
+    "category_label": "Loại hình", "tien_ich_gan": "Gần (chợ, trường ≤ 500 m; BV ≤ 1 km)", "cho_m": "Chợ/siêu thị gần nhất (m)",
+    "truong_m": "Trường gần nhất (m)", "benh_vien_m": "Bệnh viện gần nhất (m)", "so_voi_nhom": "Giá/m² so với nhóm tương đồng (BQ2)",
+    "link_tin": "Link tin",
     "source": "Nguồn", "loai_nguon": "Loại nguồn", "ngay_moi_nhat": "Ngày quan sát mới nhất",
     "current_rows": "Tin current", "representative_rows": "Tin đại diện",
 }
@@ -725,7 +811,16 @@ def chart_params(spec: dict, dataset_id: int) -> tuple[dict, dict]:
     extras = {k: v for k, v in (("where", spec.get("where")), ("having", spec.get("having"))) if v}
     base = {"datasource": f"{dataset_id}__table", "viz_type": viz, "adhoc_filters": adhoc}
     fmt = spec.get("format", "SMART_NUMBER")
-    if spec["viz"] == "table":
+    if spec["viz"] == "table" and spec.get("groupby"):
+        # One row per group, one column per metric (formats by metric label).
+        metrics = spec["metrics"]
+        config = {mt["label"]: {"d3NumberFormat": spec.get("formats", {}).get(mt["label"], ",.0f")} for mt in metrics}
+        params = {**base, "query_mode": "aggregate", "groupby": spec["groupby"], "metrics": metrics, "all_columns": [],
+                  "percent_metrics": [], "timeseries_limit_metric": metrics[0], "order_desc": True, "row_limit": spec["row_limit"],
+                  "column_config": config, "server_pagination": False, "include_search": False, "show_cell_bars": False}
+        query = {"columns": spec["groupby"], "metrics": metrics, "orderby": [[metrics[0], False]], "row_limit": spec["row_limit"],
+                 "extras": extras}
+    elif spec["viz"] == "table":
         config = {}
         for column in spec["columns"]:
             if column in ("gia_ty", "gia_m2_tr", "median_nhom_tr", "price_ratio", "chenh_chi_phi_ty", "distance_diff_km", "feature_similarity",
@@ -736,13 +831,15 @@ def chart_params(spec: dict, dataset_id: int) -> tuple[dict, dict]:
                 config[column] = {"d3NumberFormat": ",.1f"}
             elif column in ("road_min", "n_listings"):
                 config[column] = {"d3NumberFormat": ",.0f"}
-            elif column in ("re_hon_pct", "chenh_uoc_tinh_pct", "thay_doi_pct", "vuot_p75_luc_dang_pct", "dt_a", "dt_b", "area"):
+            elif column in ("re_hon_pct", "chenh_uoc_tinh_pct", "thay_doi_pct", "vuot_p75_luc_dang_pct", "dt_a", "dt_b", "area",
+                            "cho_m", "truong_m", "benh_vien_m"):
                 config[column] = {"d3NumberFormat": ",.0f"}
             elif column in ("khoang_cach_km",):
                 config[column] = {"d3NumberFormat": ",.1f"}
         params = {**base, "query_mode": "raw", "all_columns": spec["columns"], "column_config": config,
                   "order_by_cols": [json.dumps(o) for o in spec.get("order", [])], "row_limit": spec["row_limit"],
-                  "server_pagination": False, "include_search": True, "page_length": 10, "show_cell_bars": False}
+                  "server_pagination": False, "include_search": True, "page_length": 10, "show_cell_bars": False,
+                  "allow_render_html": True}
         query = {"columns": spec["columns"], "orderby": spec.get("order", []), "row_limit": spec["row_limit"], "extras": extras}
     elif spec["viz"] == "card":
         columns = sorted(DATASET_COLUMNS[spec["dataset"]])
@@ -757,7 +854,8 @@ def chart_params(spec: dict, dataset_id: int) -> tuple[dict, dict]:
                   else {"type": "fix", "value": spec.get("radius", 150)})
         params = {**base, "spatial": {"type": "latlong", "latCol": "lat", "lonCol": "lon"}, "row_limit": 50000, "filter_nulls": True,
                   "mapbox_style": OSM, "viewport": spec["viewport"], "autozoom": spec.get("autozoom", False),
-                  "point_radius_fixed": radius, "point_unit": "radius_m", "min_radius": 2, "max_radius": 60,
+                  "point_radius_fixed": radius, "point_unit": "radius_m",
+                  "min_radius": spec.get("min_px", 2), "max_radius": spec.get("max_px", 60),
                   "multiplier": spec.get("multiplier", 1), "dimension": spec["dimension"], "color_scheme": "supersetColors",
                   "legend_position": "tr", "js_columns": []}
         query = {"columns": ["lat", "lon", spec["dimension"]], "metrics": [spec["radius_metric"]] if spec.get("radius_metric") else [],
@@ -793,6 +891,7 @@ def chart_params(spec: dict, dataset_id: int) -> tuple[dict, dict]:
                   "sort_series_type": "name", "sort_series_ascending": True,
                   "y_axis_format": fmt, "truncateXAxis": True, "x_axis_title": "", "y_axis_title": "",
                   "zoomable": False, "minorTicks": False, "markerEnabled": True, "markerSize": 7,
+                  "xAxisLabelRotation": spec.get("rotate", 0),
                   "y_axis_bounds": spec.get("bounds", [None, None])}
         query = {"columns": [spec["x"], *spec.get("groupby", [])], "metrics": metrics, "row_limit": spec.get("limit", 1000),
                  "orderby": [[metrics[0], False]] if sort_metric else [[spec["x"], True]], "extras": extras}
@@ -874,6 +973,19 @@ def native_filters(slug: str, dataset_ids: dict[str, int], chart_ids: list[int],
             "description": "",
         })
     return configs
+
+
+def cross_filter_metadata(chart_ids: list[int], source: int, targets: list[int]) -> dict:
+    """Dashboard cross-filtering limited to one chart: a click on ``source`` filters only ``targets``.
+
+    Every other chart gets an empty scope, so a click on a bar or a table row filters nothing.
+    """
+
+    def scope(in_scope: list[int]) -> dict:
+        return {"scope": {"rootPath": ["ROOT_ID"], "excluded": [c for c in chart_ids if c not in in_scope]}, "chartsInScope": in_scope}
+
+    return {"cross_filters_enabled": True, "global_chart_configuration": scope([]),
+            "chart_configuration": {str(c): {"id": c, "crossFilters": scope(targets if c == source else [])} for c in chart_ids}}
 
 
 def trino_rows(sql: str) -> list[tuple]:
@@ -960,6 +1072,9 @@ def main() -> None:
         ids = [cid for row in rows for cid in row if cid != "md"]
         metadata = {"native_filter_configuration": native_filters(dash["slug"], dataset_ids, ids, dataset_of_chart, chart_ids),
                     "color_scheme": "supersetColors", "label_colors": LABEL_COLORS, "refresh_frequency": 0, "cross_filters_enabled": False}
+        if dash.get("cross_filter"):
+            metadata.update(cross_filter_metadata(ids, chart_ids[dash["cross_filter"]["from"]],
+                                                  [chart_ids[k] for k in dash["cross_filter"]["to"]]))
         dash_id = api.call("POST", "dashboard/", json={
             "dashboard_title": dash["title"], "slug": dash["slug"], "published": True,
             "position_json": json.dumps(position_json(rows, specs_by_id, insights[dash["slug"]]["markdown"])),
