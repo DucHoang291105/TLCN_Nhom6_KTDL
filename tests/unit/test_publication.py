@@ -167,3 +167,23 @@ def test_source_change_between_stages_stops_before_next_spark_job(build, monkeyp
     with pytest.raises(RuntimeError, match='between pipeline stages'):
         gate.begin_job(jobs[-1], 'run1', root)
     assert gate.load(root)['status'] == 'FAILED'
+
+
+def test_historical_bootstrap_does_not_block_subsequent_airflow_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(gate, 'identity', lambda root=tmp_path: 'same-bytes')
+    monkeypatch.setattr(gate.subprocess, 'run', lambda *a, **kw: SimpleNamespace(returncode=0))
+    assert gate.run_job('src/bronze/ingest_bronze.py', owner='manual', root=tmp_path) == 0
+    assert gate.load(tmp_path)['status'] == 'UNVERIFIED'
+    state = gate.begin_job('src/bronze/ingest_snapshots_bronze.py', 'manual__20261205_120000', tmp_path)
+    assert state['status'] == 'BUILDING' and state['owner'] == 'manual__20261205_120000'
+
+
+def test_historical_bootstrap_still_respects_read_window_and_active_owner(build, monkeypatch):
+    root, state, _ = build
+    monkeypatch.setattr(gate.subprocess, 'run', lambda *a, **kw: SimpleNamespace(returncode=0))
+    with pytest.raises(RuntimeError, match='Another pipeline'):
+        gate.run_job('src/bronze/ingest_bronze.py', owner='manual', root=root)
+    state['mode'] = 'read'
+    gate.save(state, root)
+    with pytest.raises(RuntimeError, match='Query window'):
+        gate.run_job('src/bronze/ingest_bronze.py', owner='run1', root=root)

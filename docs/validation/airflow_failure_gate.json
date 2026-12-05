@@ -1,219 +1,219 @@
 {
   "dag_id": "lakehouse_pipeline",
-  "run_id": "official_integrated_20261125_r4_failure_gate",
+  "run_id": "official_local_20261205_r1_failure_gate",
   "state": "failed",
   "batch_id": "20000101",
   "history_mode": "incremental",
-  "start_date": "2026-11-25T14:03:31.076097Z",
-  "end_date": "2026-11-25T14:03:56.034330Z",
+  "start_date": "2026-12-05T07:51:46.381555Z",
+  "end_date": "2026-12-05T07:52:10.704013Z",
   "schedule": "0 22 * * 2,5",
   "timezone": "Asia/Ho_Chi_Minh",
   "tasks": [
     {
       "task_id": "acquisition.prepare_guland",
       "state": "failed",
-      "start_date": "2026-11-25T14:03:31.723637Z",
-      "end_date": "2026-11-25T14:03:32.860225Z",
-      "duration": 1.136588,
+      "start_date": "2026-12-05T07:51:46.444157Z",
+      "end_date": "2026-12-05T07:51:46.763014Z",
+      "duration": 0.318857,
       "try_number": 1
     },
     {
       "task_id": "acquisition.prepare_nhadatvui",
       "state": "failed",
-      "start_date": "2026-11-25T14:03:33.639344Z",
-      "end_date": "2026-11-25T14:03:33.828183Z",
-      "duration": 0.188839,
+      "start_date": "2026-12-05T07:51:47.582093Z",
+      "end_date": "2026-12-05T07:51:47.789774Z",
+      "duration": 0.207681,
       "try_number": 1
     },
     {
       "task_id": "acquisition.wait_batdongsan_csv",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:33.592875Z",
-      "end_date": "2026-11-25T14:03:33.592875Z",
+      "start_date": "2026-12-05T07:51:47.541619Z",
+      "end_date": "2026-12-05T07:51:47.541619Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "acquisition.validate_snapshot_manifest",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:33.676851Z",
-      "end_date": "2026-11-25T14:03:33.676851Z",
+      "start_date": "2026-12-05T07:51:47.623012Z",
+      "end_date": "2026-12-05T07:51:47.623012Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "bronze.ingest_snapshots",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:34.731079Z",
-      "end_date": "2026-11-25T14:03:34.731079Z",
+      "start_date": "2026-12-05T07:51:48.709768Z",
+      "end_date": "2026-12-05T07:51:48.709768Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "bronze.audit_bronze",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:35.819868Z",
-      "end_date": "2026-11-25T14:03:35.819868Z",
+      "start_date": "2026-12-05T07:51:49.790754Z",
+      "end_date": "2026-12-05T07:51:49.790754Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "silver.iceberg_smoke",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:35.917872Z",
-      "end_date": "2026-11-25T14:03:35.917872Z",
+      "start_date": "2026-12-05T07:51:50.846652Z",
+      "end_date": "2026-12-05T07:51:50.846652Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "silver.listing_core",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:36.979433Z",
-      "end_date": "2026-11-25T14:03:36.979433Z",
+      "start_date": "2026-12-05T07:51:51.887022Z",
+      "end_date": "2026-12-05T07:51:51.887022Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "silver.listing_history",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:38.053770Z",
-      "end_date": "2026-11-25T14:03:38.053770Z",
+      "start_date": "2026-12-05T07:51:52.213244Z",
+      "end_date": "2026-12-05T07:51:52.213244Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "silver.location",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:39.121173Z",
-      "end_date": "2026-11-25T14:03:39.121173Z",
+      "start_date": "2026-12-05T07:51:53.260418Z",
+      "end_date": "2026-12-05T07:51:53.260418Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "silver.feature",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:40.190619Z",
-      "end_date": "2026-11-25T14:03:40.190619Z",
+      "start_date": "2026-12-05T07:51:54.301977Z",
+      "end_date": "2026-12-05T07:51:54.301977Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "silver.verify_silver",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:41.253366Z",
-      "end_date": "2026-11-25T14:03:41.253366Z",
+      "start_date": "2026-12-05T07:51:55.342047Z",
+      "end_date": "2026-12-05T07:51:55.342047Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.dimensions",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:42.325039Z",
-      "end_date": "2026-11-25T14:03:42.325039Z",
+      "start_date": "2026-12-05T07:51:56.389881Z",
+      "end_date": "2026-12-05T07:51:56.389881Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.fact_listing",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:43.400200Z",
-      "end_date": "2026-11-25T14:03:43.400200Z",
+      "start_date": "2026-12-05T07:51:57.022455Z",
+      "end_date": "2026-12-05T07:51:57.022455Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.price_benchmark",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:44.466264Z",
-      "end_date": "2026-11-25T14:03:44.466264Z",
+      "start_date": "2026-12-05T07:51:58.113311Z",
+      "end_date": "2026-12-05T07:51:58.113311Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.price_model",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:45.522134Z",
-      "end_date": "2026-11-25T14:03:45.522134Z",
+      "start_date": "2026-12-05T07:51:59.179814Z",
+      "end_date": "2026-12-05T07:51:59.179814Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.budget_tradeoff",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:45.971732Z",
-      "end_date": "2026-11-25T14:03:45.971732Z",
+      "start_date": "2026-12-05T07:52:00.234703Z",
+      "end_date": "2026-12-05T07:52:00.234703Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.area_substitution",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:47.036740Z",
-      "end_date": "2026-11-25T14:03:47.036740Z",
+      "start_date": "2026-12-05T07:52:01.300052Z",
+      "end_date": "2026-12-05T07:52:01.300052Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.commute_choice",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:48.092939Z",
-      "end_date": "2026-11-25T14:03:48.092939Z",
+      "start_date": "2026-12-05T07:52:02.264772Z",
+      "end_date": "2026-12-05T07:52:02.264772Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.data_quality",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:49.153237Z",
-      "end_date": "2026-11-25T14:03:49.153237Z",
+      "start_date": "2026-12-05T07:52:03.333570Z",
+      "end_date": "2026-12-05T07:52:03.333570Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.repricing",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:49.817904Z",
-      "end_date": "2026-11-25T14:03:49.817904Z",
+      "start_date": "2026-12-05T07:52:04.401006Z",
+      "end_date": "2026-12-05T07:52:04.401006Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.market_overview",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:50.881311Z",
-      "end_date": "2026-11-25T14:03:50.881311Z",
+      "start_date": "2026-12-05T07:52:05.456812Z",
+      "end_date": "2026-12-05T07:52:05.456812Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.listing_lifecycle",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:51.943076Z",
-      "end_date": "2026-11-25T14:03:51.943076Z",
+      "start_date": "2026-12-05T07:52:06.500501Z",
+      "end_date": "2026-12-05T07:52:06.500501Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.bq_evidence",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:53.011411Z",
-      "end_date": "2026-11-25T14:03:53.011411Z",
+      "start_date": "2026-12-05T07:52:07.548593Z",
+      "end_date": "2026-12-05T07:52:07.548593Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "gold.verify_gold",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:54.068539Z",
-      "end_date": "2026-11-25T14:03:54.068539Z",
+      "start_date": "2026-12-05T07:52:08.612548Z",
+      "end_date": "2026-12-05T07:52:08.612548Z",
       "duration": 0.0,
       "try_number": 0
     },
     {
       "task_id": "publish_evidence",
       "state": "upstream_failed",
-      "start_date": "2026-11-25T14:03:55.132528Z",
-      "end_date": "2026-11-25T14:03:55.132528Z",
+      "start_date": "2026-12-05T07:52:09.666416Z",
+      "end_date": "2026-12-05T07:52:09.666416Z",
       "duration": 0.0,
       "try_number": 0
     }

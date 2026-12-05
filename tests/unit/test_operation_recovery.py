@@ -38,3 +38,17 @@ def test_busy_writer_prevents_catalog_restart(monkeypatch, tmp_path):
     with pytest.raises(RuntimeError, match='Pipeline still active'):
         environment.switch('write')
     run.assert_not_called()
+
+
+def test_recover_clears_completed_stages_so_full_rerun_is_required(monkeypatch, tmp_path):
+    from src.orchestration import publication as gate
+    monkeypatch.setattr(environment, 'ROOT', tmp_path)
+    monkeypatch.setattr(environment, 'active_work', lambda: {'spark_apps': [], 'airflow_runs': []})
+    gate.save({
+        'status': 'BUILDING', 'mode': 'write', 'owner': 'run1',
+        'identity': 'same', 'completed': ['src/bronze/ingest_snapshots_bronze.py'],
+    }, tmp_path)
+    environment.switch('recover')
+    recovered = gate.load(tmp_path)
+    assert recovered['status'] == 'FAILED'
+    assert recovered['completed'] == []

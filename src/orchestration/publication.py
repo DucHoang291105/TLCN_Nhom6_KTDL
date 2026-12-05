@@ -165,13 +165,19 @@ def require_published(root=ROOT):
 def run_job(app, args=(), owner='manual', root=ROOT):
     from src.orchestration.pipeline import spark_command
 
-
     diagnostic = (app.startswith('src/quality/') or app.endswith('table_fingerprints.py')
                   or app == 'src/bronze/compare_snapshot_batches.py')
+    bootstrap = app == 'src/bronze/ingest_bronze.py'
     with catalog_lock(root):
-        state = None if diagnostic else begin_job(app, owner, root)
-        if diagnostic and load(root).get('mode') == 'read':
-            raise RuntimeError('Query window is open; switch environment to write before Spark')
+        if diagnostic or bootstrap:
+            current = load(root)
+            if current.get('mode') == 'read':
+                raise RuntimeError('Query window is open; switch environment to write before Spark')
+            if bootstrap and current.get('status') == 'BUILDING' and current.get('owner') != owner:
+                raise RuntimeError(f'Another pipeline owns this build: {current.get("owner")}')
+            state = None
+        else:
+            state = begin_job(app, owner, root)
         try:
             result = subprocess.run(spark_command(app, args), check=False)
             if state is not None:

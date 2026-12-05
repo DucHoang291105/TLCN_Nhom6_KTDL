@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-11-25T14:50:37.059828+00:00",
-  "finished_at": "2026-11-25T14:50:53.589195+00:00",
+  "started_at": "2026-12-05T08:49:49.348425+00:00",
+  "finished_at": "2026-12-05T08:50:31.053887+00:00",
   "distance": "straight-line (haversine) km from the district centroid to the destination",
   "min_centroid_listings": 10,
   "commute_tolerance_km": 2.0,
@@ -21,8 +21,8 @@
     "rings": {
       "1. Dưới 5 km": 37814,
       "3. 10–15 km": 88139,
-      "2. 5–10 km": 96072,
       "5. 20–30 km": 60517,
+      "2. 5–10 km": 96072,
       "6. Từ 30 km": 32777,
       "4. 15–20 km": 60979
     },
@@ -36,6 +36,58 @@
     ],
     "district_rows_with_road": 4502,
     "road_frontier_rows": 1578
+  },
+  "amenities": {
+    "source": "OpenStreetMap via Overpass API; map data © OpenStreetMap contributors (ODbL)",
+    "kinds": {
+      "cho": {
+        "label": "Chợ / siêu thị",
+        "near_radius_m": 500
+      },
+      "truong": {
+        "label": "Trường học",
+        "near_radius_m": 500
+      },
+      "benh_vien": {
+        "label": "Bệnh viện",
+        "near_radius_m": 1000
+      }
+    },
+    "search_radius_m": 3000,
+    "places": {
+      "cho": 1669,
+      "benh_vien": 682,
+      "truong": 5831
+    },
+    "listings": 46181,
+    "covered_listings": 46135,
+    "near_share_by_province": {
+      "Hồ Chí Minh": {
+        "cho": 0.5774,
+        "truong": 0.7692,
+        "benh_vien": 0.5149,
+        "all": 0.362
+      },
+      "Đà Nẵng": {
+        "cho": 0.2604,
+        "truong": 0.3217,
+        "benh_vien": 0.3494,
+        "all": 0.1741
+      },
+      "Hà Nội": {
+        "cho": 0.6638,
+        "truong": 0.9301,
+        "benh_vien": 0.7144,
+        "all": 0.5719
+      }
+    },
+    "choice_rows": 375888,
+    "choice_frontier_rows": 32900,
+    "premium_groups": {
+      "cho": 218,
+      "benh_vien": 206,
+      "truong": 147
+    }
   },
   "substitution_pairs": 11996,
   "origins_with_alternative": 3564,

@@ -159,7 +159,7 @@ Spark mặc định 16 shuffle partition cho cụm local 2 core; có thể đổ
 Các bảng benchmark/fixture ở namespace `lakehouse.smoke_test`; không union
 dữ liệu tổng hợp vào Silver/Gold production.
 
-`deterministic_rebuild.json` đối chiếu đủ 38 bảng. Fingerprint v2 là SHA256 trên multiset full row SHA256 đã sắp thứ tự. Chỉ bỏ cột thời điểm build, không bỏ cột nghiệp vụ để ép kết quả giống nhau. Benchmark checksum hiện hành nằm ở `identity_benchmark.json`.
+`deterministic_rebuild.json` đối chiếu đủ 42 bảng (9 Silver + 33 Gold). Fingerprint v2 là SHA256 trên multiset full row SHA256 đã sắp thứ tự. Chỉ bỏ cột thời điểm build, không bỏ cột nghiệp vụ để ép kết quả giống nhau. Benchmark checksum hiện hành nằm ở `identity_benchmark.json`.
 
 Tham khảo kỹ thuật: [Iceberg Spark writes](https://iceberg.apache.org/docs/latest/spark-writes/),
 [Spark DDL](https://iceberg.apache.org/docs/latest/spark-ddl/),

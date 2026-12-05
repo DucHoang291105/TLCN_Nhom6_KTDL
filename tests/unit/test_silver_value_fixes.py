@@ -160,6 +160,12 @@ def test_title_price_str_without_defect_keeps_shipped():
     ("11 triệu 500 nghìn", 11.5e6),
     ("2tr700", 2.7e6),
     ("33,399 triệu", 33.399e6),   # comma is a decimal separator
+    ("15 triệu/tháng", 15e6),     # monthly rent remains parseable when is_rent=True
 ])
 def test_million_forms(text, expected):
     assert parse_vietnamese_price(text) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("text", ["55 triệu/m²", "55 triệu/m2", "120 tr/m2", "200 triệu / m²"])
+def test_per_area_price_is_not_parsed_as_total_price(text):
+    assert parse_vietnamese_price(text) is None

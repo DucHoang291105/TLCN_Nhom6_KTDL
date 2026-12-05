@@ -115,14 +115,9 @@ for source_name, file_name in SOURCE_FILES.items():
             )
 
         if is_lfs_pointer:
-            print(f"[SKIP] {source_name} - {batch_id}: Git LFS pointer, chua co CSV that")
-            summary["skipped_lfs_files"].append(str(input_path))
-            summary["sources"][source_name][batch_id] = {
-                "file": file_name,
-                "input_path": str(input_path),
-                "status": "SKIPPED_LFS_POINTER",
-            }
-            continue
+            raise RuntimeError(
+                f"Git LFS pointer detected (run git lfs pull): {source_name}/{batch_id} ({input_path})"
+            )
 
         if args.skip_existing:
             digest = hashlib.sha256()

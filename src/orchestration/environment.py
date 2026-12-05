@@ -64,7 +64,7 @@ def _switch(mode):
         current = load(ROOT)
         if current.get('mode') == 'read':
             raise RuntimeError('Close the read window before abandoning an incomplete build')
-        current.update(status='FAILED', error='Incomplete build explicitly abandoned after idle checks')
+        current.update(status='FAILED', completed=[], error='Incomplete build explicitly abandoned after idle checks')
         save(current, ROOT)
         print('Incomplete build abandoned; a full pipeline rerun is required before publication')
         return

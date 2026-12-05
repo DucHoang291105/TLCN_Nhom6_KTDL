@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-25T14:54:56.957181+00:00",
+  "generated_at": "2026-12-05T08:55:35.250345+00:00",
   "namespace": "lakehouse.gold",
   "table_counts": {
     "dim_source": 10,
@@ -26,6 +26,9 @@
     "agg_commute_district": 5145,
     "fact_listing_commute": 376298,
     "agg_commute_substitution": 11996,
+    "dim_amenity": 8182,
+    "fact_listing_amenity": 46181,
+    "agg_amenity_premium": 571,
     "ev_budget_curve": 129044,
     "ev_budget_pairs": 172,
     "ev_reprice": 63274,
@@ -108,6 +111,12 @@
     "fact_listing_commute_fk_valid": true,
     "agg_commute_substitution_grain_unique": true,
     "agg_commute_substitution_fk_valid": true,
+    "dim_amenity_grain_unique": true,
+    "dim_amenity_fk_valid": true,
+    "fact_listing_amenity_grain_unique": true,
+    "fact_listing_amenity_fk_valid": true,
+    "agg_amenity_premium_grain_unique": true,
+    "agg_amenity_premium_fk_valid": true,
     "ev_budget_curve_grain_unique": true,
     "ev_budget_curve_fk_valid": true,
     "ev_budget_pairs_grain_unique": true,
@@ -177,7 +186,14 @@
     "price_model_references_are_zero": true,
     "price_model_premium_consistent": true,
     "price_model_flag_errors_present": true,
-    "price_model_summary_matches_table": true
+    "price_model_summary_matches_table": true,
+    "amenity_dim_matches_config": true,
+    "amenity_covers_listings": true,
+    "amenity_uncovered_unknown": true,
+    "amenity_flags_match_counts": true,
+    "amenity_nearest_recomputed_sample": true,
+    "choice_frontier_recomputed": true,
+    "amenity_premium_groups_min_size": true
   },
   "metrics": {
     "source_key_unknown": 0,
@@ -227,7 +243,15 @@
     "price_model_blend_weight_mismatch": 0,
     "price_model_blend_outside_model_baseline_range": 0,
     "price_model_blend_baseline_only_mismatch": 0,
-    "price_model_test_share": 0.200358
+    "price_model_test_share": 0.200358,
+    "amenity_listings": 46181,
+    "amenity_covered_listings": 46135,
+    "amenity_flag_inconsistencies": 0,
+    "amenity_sample_listings": 2256,
+    "amenity_sample_mismatches": 0,
+    "choice_groups": 3074,
+    "choice_label_mismatch": 0,
+    "amenity_premium_groups": 571
   },
   "table_locations": {
     "dim_source": "s3://lakehouse-gold/real_estate/dim_source",
@@ -254,6 +278,9 @@
     "agg_commute_district": "s3://lakehouse-gold/real_estate/agg_commute_district",
     "fact_listing_commute": "s3://lakehouse-gold/real_estate/fact_listing_commute",
     "agg_commute_substitution": "s3://lakehouse-gold/real_estate/agg_commute_substitution",
+    "dim_amenity": "s3://lakehouse-gold/real_estate/dim_amenity",
+    "fact_listing_amenity": "s3://lakehouse-gold/real_estate/fact_listing_amenity",
+    "agg_amenity_premium": "s3://lakehouse-gold/real_estate/agg_amenity_premium",
     "ev_budget_curve": "s3://lakehouse-gold/real_estate/ev_budget_curve",
     "ev_budget_pairs": "s3://lakehouse-gold/real_estate/ev_budget_pairs",
     "ev_reprice": "s3://lakehouse-gold/real_estate/ev_reprice",

@@ -1,9 +1,21 @@
 {
-  "generated_at": "2026-11-25T14:56:09.620110+00:00",
+  "generated_at": "2026-12-05T08:57:09.869513+00:00",
   "method": "Compare two materialized Silver/Gold states: row count, distinct grain keys and full multiset SHA256; build-time columns excluded. Both files must use the same fingerprint version.",
   "fingerprint_version": "sha256_multiset_v2",
-  "tables_compared": 39,
+  "tables_compared": 42,
   "tables": [
+    {
+      "table": "gold.agg_amenity_premium",
+      "rows_run1": 571,
+      "rows_run2": 571,
+      "rows_equal": true,
+      "keys_equal": true,
+      "grain_unique": true,
+      "grain_uniqueness_required": true,
+      "schema_equal": true,
+      "content_equal": true,
+      "excluded_columns": []
+    },
     {
       "table": "gold.agg_area_substitution",
       "rows_run1": 2735,
@@ -92,6 +104,18 @@
       "table": "gold.agg_price_model_coefficient",
       "rows_run1": 972,
       "rows_run2": 972,
+      "rows_equal": true,
+      "keys_equal": true,
+      "grain_unique": true,
+      "grain_uniqueness_required": true,
+      "schema_equal": true,
+      "content_equal": true,
+      "excluded_columns": []
+    },
+    {
+      "table": "gold.dim_amenity",
+      "rows_run1": 8182,
+      "rows_run2": 8182,
       "rows_equal": true,
       "keys_equal": true,
       "grain_unique": true,
@@ -296,6 +320,18 @@
       "table": "gold.fact_listing",
       "rows_run1": 136383,
       "rows_run2": 136383,
+      "rows_equal": true,
+      "keys_equal": true,
+      "grain_unique": true,
+      "grain_uniqueness_required": true,
+      "schema_equal": true,
+      "content_equal": true,
+      "excluded_columns": []
+    },
+    {
+      "table": "gold.fact_listing_amenity",
+      "rows_run1": 46181,
+      "rows_run2": 46181,
       "rows_equal": true,
       "keys_equal": true,
       "grain_unique": true,

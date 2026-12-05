@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import os
 import shutil
 import tempfile
@@ -11,6 +12,27 @@ from zoneinfo import ZoneInfo
 from src.orchestration.pipeline import PROJECT_ROOT, SOURCES, validate_batch
 from src.orchestration.snapshot_manifest import file_checksum
 from src.quality.crawl_coverage import scan_csv
+
+SOURCE_FORBIDDEN_COLUMNS = {
+    "batdongsan": {"location_rows", "raw_card_html", "product_slug", "public_date_ms"},
+    "guland": {"location_text", "page_number_attr", "product_slug", "public_date_ms"},
+    "nhadatvui": {"location_rows", "raw_card_html", "location_text", "page_number_attr"},
+}
+
+
+def _validate_source_match(exported_file: Path, source: str) -> None:
+    csv.field_size_limit(2**31 - 1)
+    with exported_file.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        columns = set(reader.fieldnames or [])
+        wrong = sorted(columns & SOURCE_FORBIDDEN_COLUMNS[source])
+        if wrong:
+            raise ValueError(f"CSV columns do not match --source {source}: {', '.join(wrong)}")
+        if "_source" in columns:
+            for row in reader:
+                declared = (row.get("_source") or "").strip().lower()
+                if declared and declared != source:
+                    raise ValueError(f"CSV _source '{declared}' does not match --source {source}")
 
 
 def receive(root, source, batch, exported_file, apply=False, today=None):
@@ -24,6 +46,7 @@ def receive(root, source, batch, exported_file, apply=False, today=None):
     profile, ids = scan_csv(exported_file)
     if not ids:
         raise ValueError("No non-empty listing IDs")
+    _validate_source_match(exported_file, source)
     target = Path(root) / "data/incoming/snapshots" / source / batch / f"{source}_raw.csv"
     result = {"source": source, "batch_id": batch, "target": str(target), **profile}
     if target.exists():
