@@ -23,7 +23,13 @@ lưu SHA256/size/schema/count; bootstrap đối chiếu toàn bộ multiset dòn
 Bronze bằng EXCEPT ALL hai chiều. Batch historical đã có không bị overwrite.
 Bốn ngày thiếu đã khai báo trong source_gaps; không tạo dữ liệu thay thế. Quyết
 định sửa ngày Guland trước ingest và giới hạn xác minh ngày nằm trong
-`input_date_review.json`.
+`input_date_review.json`. Lưu ý phạm vi DQ: sáu nguồn historical (30.317 dòng) đã qua bước
+tiền chuẩn hóa 27 cột nên nhánh historical ở Silver Core hiện chỉ kiểm tra `DQ01`, `DQ04`,
+`DQ05`, `DQ14`–`DQ16` (chưa áp dụng `DQ06`–`DQ09` cho 12.944 dòng thiếu/ghi `"NA"` tọa độ ở
+`mogi`/`chotot`/`homedy` và 883 dòng `luachonnhadat` thiếu `category_id`; 21.282 dòng ở bốn
+nguồn historical còn lưu chuỗi `"NA"` ở cột `district_id` và `image`). Khác biệt này chỉ ảnh
+hưởng chỉ số mô tả `PASS`/`WARN` và `completeness_score` của nhóm historical, không làm thay
+đổi số dòng `fact_listing`, giá/diện tích/tọa độ số hay kết quả BQ1–BQ3.
 
 ## Thu thập và điều phối
 
@@ -77,7 +83,7 @@ Chạy `python -m src.orchestration.status` để xác nhận code/input hiện 
 Không dùng con số từ tag cũ như kết quả của code mới.
 
 Suite chạy pytest, compileall, Compose; lỗi acquisition và downstream; DAG thật;
-hai rebuild trên đủ 38 bảng; fixture SCD2/lifecycle/Iceberg; commit sandbox rồi
+hai rebuild trên đủ 42 bảng; fixture SCD2/lifecycle/Iceberg; commit sandbox rồi
 thử chặn đọc sau lỗi; Trino/Superset/49 chart/bộ lọc. Sau Gold, chạy lại backtest,
 tái tạo mô hình và repost check của B. CV mới được lưu thành candidate, không
 đổi cấu hình production của B. Kết quả chi tiết và thời gian nằm trong JSON/log.

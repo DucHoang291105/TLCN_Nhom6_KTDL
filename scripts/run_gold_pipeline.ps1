@@ -19,9 +19,10 @@ $jobs = @(
 
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
+    $python = if (Test-Path .venv/Scripts/python.exe) { ".venv/Scripts/python.exe" } else { "python" }
     Invoke-Native { docker compose up -d minio minio-init iceberg-rest spark-master spark-worker } "Cannot start core Docker services"
     Invoke-SparkJobs $jobs "Gold"
-    Invoke-Native { python -m pytest -q } "Unit tests failed"
+    Invoke-Native { & $python -m pytest -q } "Unit tests failed"
 } finally {
     Pop-Location
 }

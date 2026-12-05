@@ -64,3 +64,15 @@ def test_competing_writer_is_never_overwritten(tmp_path, monkeypatch):
     target = tmp_path / 'data/incoming/snapshots/guland/20261113/guland_raw.csv'
     assert target.read_bytes() == b'OTHER_WRITER'
     assert not list(target.parent.glob('*.tmp'))
+
+
+def test_mismatched_source_columns_or_source_marker_is_rejected(tmp_path):
+    guland_csv = tmp_path / 'guland_export.csv'
+    guland_csv.write_text('listing_id,title,location_rows\n1,test,["Q1"]\n', encoding='utf-8')
+    with pytest.raises(ValueError, match='columns do not match'):
+        receive(tmp_path, 'batdongsan', '20261113', guland_csv, today='20261117')
+
+    marked_csv = tmp_path / 'marked.csv'
+    marked_csv.write_text('_source,listing_id,title\nguland,1,test\n', encoding='utf-8')
+    with pytest.raises(ValueError, match='_source'):
+        receive(tmp_path, 'batdongsan', '20261113', marked_csv, today='20261117')

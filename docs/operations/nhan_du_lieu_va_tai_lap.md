@@ -71,9 +71,13 @@ Preflight PASS chỉ xác nhận điều kiện ban đầu.
 
 Tiếp theo dùng README để mở write mode, ingest historical lần đầu và chạy
 DAG trên batch đủ ba nguồn; đây là bước chạy thực tế A3, không được thay
-bằng JSON mẫu. Đợi run SUCCESS rồi:
+bằng JSON mẫu. Đợi run SUCCESS, export trạng thái run sang `integration_airflow_run.json`
+(vì task `publish_evidence` trong DAG ghi `airflow_pipeline_run.json`, còn công cụ kiểm tra
+dashboard đọc `integration_airflow_run.json`) rồi mới chạy phase Dashboard:
 
 ```powershell
+# Thay RUN_ID bằng run thực tế vừa chạy thành công:
+docker exec tlcn_airflow python -m src.orchestration.airflow_run export --run-id RUN_ID --output integration_airflow_run.json
 .\scripts\reproduce_environment.ps1 -Phase Dashboard
 ```
 

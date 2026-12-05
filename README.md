@@ -116,7 +116,7 @@ Dữ liệu historical đặt trong `data/incoming/historical/<nguồn>/`, theo 
 
 ## Kết quả kiểm định hiện hành
 
-Bản tích hợp đã nghiệm thu với run `official_integrated_20261125_r4`, batch `20261120`: **95/95 điều kiện PASS**, **627/627 unit test PASS**, DAG **26/26 SUCCESS**. Kiểm chứng được chạy lại sau khi ghép cập nhật và dọn mã nguồn, với dữ liệu chốt ở đợt 20/11 (khai báo bằng `-AsOf 20261120`) và gắn tag `v1.1.2-bao-ve`.
+Bản tích hợp đã nghiệm thu với run `official_local_20261205_r1`, batch `20261120`: **98/98 điều kiện PASS**, **662/662 unit test PASS**, DAG **26/26 SUCCESS**. Kiểm chứng được chạy lại sau khi ghép cập nhật BQ3 tiện ích và bản sửa tái lập phần A (2A), với dữ liệu chốt ở đợt 20/11 (khai báo bằng `-AsOf 20261120`).
 
 Nguồn số liệu chính thức là [defense_verification.json](docs/validation/defense_verification.json):
 run, batch, số điều kiện PASS, hash code/input và số dòng Silver/Gold. Kiểm tra
@@ -132,7 +132,7 @@ và 6 historical CSV (30.317 dòng). Số dòng đầu ra phải đọc từ lư
 hiện hành, vì còn phụ thuộc DQ và dedup.
 
 Suite chạy DAG 26 task; hai rebuild so schema, grain và multiset SHA256 trên
-38 bảng; SCD2, lifecycle, Iceberg, truy vấn Trino, 49 chart/5 dashboard và bộ lọc.
+42 bảng; SCD2, lifecycle, Iceberg, truy vấn Trino, 49 chart/5 dashboard và bộ lọc.
 Backtest, tái tạo mô hình và kiểm tra repost dùng Gold vừa dựng. Đề xuất chọn
 trọng số trên dữ liệu mới được lưu riêng, không tự đổi cấu hình mô hình.
 Kết quả kỹ thuật không thay thế nghiệm thu BQ hoặc nhãn thủ công G4.
@@ -163,7 +163,7 @@ Bảng này được xuất từ JSON của batch 20/11 sau hai rebuild trên b�
 | Gold `fact_listing_price_model` | 127,961 |
 | Gold `agg_price_model_coefficient` | 972 |
 
-Silver **30/30 PASS**; Gold **144/144 PASS**. Hai rebuild **38/38 bảng** giống schema, grain và SHA256 nội dung.
+Silver **30/30 PASS**; Gold **157/157 PASS**. Hai rebuild **42/42 bảng** giống schema, grain và SHA256 nội dung (số liệu kiểm định mới nhất luôn đọc từ `defense_verification.json` sau mỗi lần chạy lại suite).
 
 Kết quả chỉ áp dụng cho code và input đã kiểm chứng. Sau thay đổi phải chạy lại nghiệm thu; dữ liệu thô không phải số dòng sau DQ/dedup.
 
@@ -173,7 +173,7 @@ Kết quả chỉ áp dụng cho code và input đã kiểm chứng. Sau thay đ
 - History chỉ MERGE các dòng thực sự đổi; có khóa writer local, kiểm tra location/schema, checkpoint phục hồi và fast path cho snapshot đã xác minh không đổi. Dùng `--force-verify` để bỏ fast path.
 - Manifest, summary history và công cụ kiểm chứng ghi JSON nguyên tử, đọc được giữa UID Airflow/Spark. Runner không xóa thư mục app đang chạy.
 - Giới hạn container master 1536 MiB để chừa bộ nhớ ngoài heap driver; Ivy cache nằm đúng named volume, có init quyền cho lần tạo volume đầu.
-- Bộ kiểm chứng hiện hành đối chiếu đủ 38 bảng qua hai rebuild, gồm schema, grain và hash toàn bộ nội dung. Benchmark checksum một/bốn worker được lưu trong `identity_benchmark.json`; không dùng thời gian của bộ dữ liệu cũ để cam kết hiệu năng cho batch mới.
+- Bộ kiểm chứng hiện hành đối chiếu đủ 42 bảng qua hai rebuild, gồm schema, grain và hash toàn bộ nội dung. Benchmark checksum một/bốn worker được lưu trong `identity_benchmark.json`; không dùng thời gian của bộ dữ liệu cũ để cam kết hiệu năng cho batch mới.
 
 Kết quả kỹ thuật: [hai rebuild](docs/validation/deterministic_rebuild.json),
 [history và retry](docs/validation/history_incremental_verification.json),
@@ -313,7 +313,7 @@ Chạy lại file giống hệt được tái sử dụng, file khác nội dung
 
 DAG `lakehouse_pipeline` có lịch **22:00 thứ 3 và thứ 6**, múi giờ `Asia/Ho_Chi_Minh`, không backfill tự động và chỉ chạy một run/task đồng thời. Có thể theo dõi Graph/Grid và log từng task tại Airflow.
 
-`BatchId` xác định batch bắt buộc có ở đầu vào; pipeline vẫn xử lý toàn bộ snapshot đang lưu. Cần chuẩn bị CSV Batdongsan trước giờ chạy. Phạm vi crawler được cấu hình bằng `GULAND_CRAWL_PAGES` và `NHADATVUI_CRAWL_PAGES` trong `.env`, mặc định 200 trang mỗi nguồn.
+`BatchId` xác định batch bắt buộc có ở đầu vào; pipeline vẫn xử lý toàn bộ snapshot đang lưu. Cần chuẩn bị CSV Batdongsan trước giờ chạy. Phạm vi crawler được cấu hình bằng `GULAND_CRAWL_PAGES` và `NHADATVUI_CRAWL_PAGES` trong `.env`, mặc định Guland 20 trang, Nhadatvui 200 trang.
 
 Chạy Silver/Gold trực tiếp:
 
@@ -353,7 +353,7 @@ provision sau batch mới để cập nhật cấu hình và tiêu đề nhận 
 nhận cho batch mới. Khi kiểm chứng một run mới cần export lại trạng thái Airflow,
 chạy lại kiểm định và provision trước khi đọc kết quả này.
 
-Dùng [kiểm định tích hợp hiện hành](docs/validation/pipeline_dashboard_integration.json) để đối chiếu 38 bảng Spark–Trino, biểu đồ và bộ lọc.
+Dùng [kiểm định tích hợp hiện hành](docs/validation/pipeline_dashboard_integration.json) để đối chiếu 42 bảng Spark–Trino, biểu đồ và bộ lọc.
 
 DAG được giữ paused trong cửa sổ đọc để tránh writer tự động trùng lúc Trino hoạt động. Khi có batch mới, chuyển write mode rồi nộp run theo hướng dẫn ở trên. Một tag version mới chỉ tạo sau nghiệm thu dữ liệu chốt và CI trên đúng commit; mọi tag cũ được giữ nguyên.
 

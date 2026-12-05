@@ -40,7 +40,7 @@ ghi trong `config/source_gaps.json` và `docs/validation/crawl_inventory.json`.
 ## Tái lập và bản chốt
 
 `scripts/validate_defense.ps1` chạy toàn bộ suite, lưu log riêng trong
-`outputs/defense/<run_id>/`, kiểm tra đủ 38 bảng qua hai rebuild và xuất
+`outputs/defense/<run_id>/`, kiểm tra đủ 42 bảng qua hai rebuild và xuất
 `docs/validation/defense_verification.json`. File này gắn kết quả với checksum
 code/config, toàn bộ input và các JSON minh chứng của đúng lần chạy.
 
