@@ -9,7 +9,9 @@ def verify_price_model(spark, gold):
 
     from src.gold.build_price_model import split_expression
     from src.gold.gold_rules import UNKNOWN_KEY
-    from src.gold.price_model_rules import INTERCEPT, INTERVAL_COVERAGE, MODEL_CATEGORY_KEYS, MODEL_VERSION, RELIABILITY_LEVELS, load_blend_config
+    from src.gold.price_model_rules import (
+        INTERCEPT, INTERVAL_COVERAGE, MODEL_CATEGORY_KEYS, MODEL_VERSION, RELIABILITY_LEVELS, WEAK_COMPARISON_LEVELS, load_blend_config,
+    )
 
     model = spark.table(f"{gold}.fact_listing_price_model")
     coefficients = spark.table(f"{gold}.agg_price_model_coefficient")
@@ -97,6 +99,9 @@ def verify_price_model(spark, gold):
     checks["price_model_segment_reliability_valid"] = model.filter(
         ~F.col("segment_reliability").isin(*RELIABILITY_LEVELS) | F.col("segment_reliability").isNull()
     ).count() == 0
+    weak_not_low = model.filter(F.col("baseline_level").isin(*WEAK_COMPARISON_LEVELS) & (F.col("segment_reliability") != "LOW")).count()
+    metrics["price_model_weak_comparison_not_low"] = weak_not_low
+    checks["price_model_weak_comparison_is_low"] = weak_not_low == 0
     contributions = F.col("shap_contributions")
     additivity_gap = F.abs(
         F.col("shap_base_value") + F.aggregate(contributions, F.lit(0.0), lambda total, item: total + item["contribution"])
@@ -120,4 +125,8 @@ def verify_price_model(spark, gold):
     coverage = summary.get("interval_80", {}).get("coverage_overall", {}).get("coverage")
     metrics["price_model_interval_80_coverage"] = coverage
     checks["price_model_interval_80_coverage_near_nominal"] = coverage is not None and abs(coverage - INTERVAL_COVERAGE) <= 0.05
+    segment_coverage = summary.get("interval_80", {}).get("coverage_by_segment", {})
+    large = {name: item["coverage"] for name, item in segment_coverage.items() if item["n"] >= 200}
+    metrics["price_model_interval_80_segment_coverage_range"] = [min(large.values()), max(large.values())] if large else None
+    checks["price_model_interval_80_segment_coverage_near_nominal"] = bool(large) and all(abs(value - INTERVAL_COVERAGE) <= 0.07 for value in large.values())
     return checks, metrics

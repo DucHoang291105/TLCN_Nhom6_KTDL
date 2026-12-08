@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-08T15:25:16.654139+00:00",
-  "finished_at": "2026-12-08T15:26:29.778899+00:00",
+  "started_at": "2026-12-08T17:02:34.016476+00:00",
+  "finished_at": "2026-12-08T17:04:43.801272+00:00",
   "output_tables": [
     "lakehouse.gold.fact_listing_price_model",
     "lakehouse.gold.agg_price_model_coefficient"
@@ -66,7 +66,8 @@
     "coverage_share_district_only": 0.513751
   },
   "interval_80": {
-    "method": "prediction * exp(q) with q = 10% and 90% quantiles of the log residual per category, measured on held-out calibration rows",
+    "method": "prediction * exp(q) with q = 10% and 90% quantiles of the log residual per category x location level, measured on held-out calibration rows; segments with fewer than min_segment_rows calibration rows use the category quantiles",
+    "min_segment_rows": 30,
     "nominal_coverage": 0.8,
     "calibration_hash_buckets": [
       80,
@@ -78,41 +79,87 @@
     ],
     "coverage_overall": {
       "n": 12424,
-      "coverage": 0.793303
+      "coverage": 0.797328
     },
     "coverage_by_category": {
       "nha_pho": {
         "n": 7911,
-        "coverage": 0.794084,
-        "median_relative_width": 1.129172
+        "coverage": 0.798382,
+        "median_relative_width": 0.969136
       },
       "biet_thu": {
         "n": 1143,
-        "coverage": 0.791776,
-        "median_relative_width": 1.385235
+        "coverage": 0.786527,
+        "median_relative_width": 1.414736
       },
       "can_ho": {
         "n": 2711,
-        "coverage": 0.798598,
-        "median_relative_width": 1.021347
+        "coverage": 0.797492,
+        "median_relative_width": 0.998202
       },
       "dat": {
         "n": 659,
-        "coverage": 0.764795,
-        "median_relative_width": 1.568113
+        "coverage": 0.802731,
+        "median_relative_width": 2.764972
+      }
+    },
+    "coverage_by_segment": {
+      "dat|DISTRICT": {
+        "n": 300,
+        "coverage": 0.816667,
+        "median_relative_width": 1.305524
+      },
+      "can_ho|PROVINCE": {
+        "n": 1868,
+        "coverage": 0.788009,
+        "median_relative_width": 0.998202
+      },
+      "dat|PROVINCE": {
+        "n": 359,
+        "coverage": 0.791086,
+        "median_relative_width": 2.764972
+      },
+      "nha_pho|DISTRICT": {
+        "n": 5371,
+        "coverage": 0.799665,
+        "median_relative_width": 0.969136
+      },
+      "biet_thu|PROVINCE": {
+        "n": 893,
+        "coverage": 0.791713,
+        "median_relative_width": 1.414736
+      },
+      "can_ho|DISTRICT": {
+        "n": 843,
+        "coverage": 0.818505,
+        "median_relative_width": 1.089507
+      },
+      "nha_pho|PROVINCE": {
+        "n": 2540,
+        "coverage": 0.795669,
+        "median_relative_width": 1.467511
+      },
+      "biet_thu|DISTRICT": {
+        "n": 250,
+        "coverage": 0.768,
+        "median_relative_width": 1.276361
       }
     },
     "note": "Calibration and coverage rows are disjoint test rows chosen by hash, so coverage is optimistic compared with a time-based split."
   },
   "segment_reliability": {
-    "definition": "median absolute percentage error of the final prediction on calibration rows of the category x location level segment",
+    "definition": "median absolute percentage error of the final prediction on calibration rows of the category x location level segment; listings whose comparison level is only the category or location + category are LOW",
+    "weak_comparison_levels": [
+      "CAT",
+      "LOC_CAT"
+    ],
     "min_rows": 30,
     "high_max_median_ape": 0.24,
     "medium_max_median_ape": 0.3,
     "rows_by_label": {
-      "MEDIUM": 5684,
-      "LOW": 38417,
-      "HIGH": 83860
+      "MEDIUM": 4970,
+      "LOW": 40203,
+      "HIGH": 82788
     },
     "segments": [
       {

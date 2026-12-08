@@ -342,3 +342,13 @@ def test_reliability_label_thresholds():
     assert reliability_label(rows, high + 0.001) == "MEDIUM"
     assert reliability_label(rows, medium) == "MEDIUM"
     assert reliability_label(rows, medium + 0.001) == "LOW"
+
+
+def test_reliability_label_weak_comparison_level_is_low():
+    from src.gold.price_model_rules import RELIABILITY_MIN_ROWS, WEAK_COMPARISON_LEVELS, reliability_label
+
+    for level in WEAK_COMPARISON_LEVELS:
+        assert reliability_label(RELIABILITY_MIN_ROWS * 10, 0.05, level) == "LOW"
+    assert reliability_label(RELIABILITY_MIN_ROWS * 10, 0.05, "LOC_CAT_AREA_ROOM") == "HIGH"
+    assert reliability_label(RELIABILITY_MIN_ROWS * 10, 0.05, "LOC_CAT_AREA") == "HIGH"
+    assert reliability_label(RELIABILITY_MIN_ROWS * 10, 0.05) == "HIGH"

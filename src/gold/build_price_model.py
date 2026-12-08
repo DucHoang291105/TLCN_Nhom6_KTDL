@@ -46,8 +46,8 @@ from src.gold.gold_common import FLAG_COLUMNS, representatives, write_summary
 from src.gold.gold_rules import MIN_PEER_GROUP_SIZE, MODEL_CATEGORY_LABELS, UNKNOWN_KEY, UNKNOWN_LABEL, load_bands
 from src.gold.price_model_rules import (
     BLEND_CONFIG_PATH, CALIBRATION_BUCKETS, COVERAGE_BUCKETS, DISTANCE_EDGES_KM, INTERCEPT, INTERVAL_COVERAGE, INTERVAL_LOWER_QUANTILE,
-    INTERVAL_UPPER_QUANTILE, MIN_LEVEL_TRAIN_ROWS, MODEL_CATEGORY_KEYS, MODEL_VERSION, OTHER_LOCATION, RELIABILITY_HIGH_MAX_APE,
-    RELIABILITY_MEDIUM_MAX_APE, RELIABILITY_MIN_ROWS, RIDGE_LAMBDA, SPLIT_SEED, TRAIN_PERCENT, TRIM_QUANTILES, build_shap_model,
+    INTERVAL_MIN_SEGMENT_ROWS, INTERVAL_UPPER_QUANTILE, MIN_LEVEL_TRAIN_ROWS, MODEL_CATEGORY_KEYS, MODEL_VERSION, OTHER_LOCATION, RELIABILITY_HIGH_MAX_APE,
+    RELIABILITY_MEDIUM_MAX_APE, RELIABILITY_MIN_ROWS, RIDGE_LAMBDA, SPLIT_SEED, TRAIN_PERCENT, TRIM_QUANTILES, WEAK_COMPARISON_LEVELS, build_shap_model,
     build_vocabulary, column_means, design_indices, fit_ridge, inverse_diagonal, log_residual_sse, listing_terms, load_blend_config,
     location_level, normal_equation_entries, predict_log, premium_pct, regression_metrics, shap_explain, term_factor, term_level,
 )
@@ -303,9 +303,11 @@ def main() -> None:
     segment_error = calibration.groupBy("property_category_key", "location_level").agg(
         F.count("*").alias("_segment_rows"),
         F.expr("percentile(abs(1 - predicted_price_per_m2 / price_per_m2), 0.5)").alias("_segment_median_ape"),
+        F.expr(f"percentile(residual_log, array({INTERVAL_LOWER_QUANTILE}, {INTERVAL_UPPER_QUANTILE}))").alias("_segment_q"),
     )
     reliability = (
-        F.when(F.col("_segment_rows").isNull() | (F.col("_segment_rows") < RELIABILITY_MIN_ROWS) | F.col("_segment_median_ape").isNull(), F.lit("LOW"))
+        F.when(F.col("baseline_level").isin(*WEAK_COMPARISON_LEVELS), F.lit("LOW"))
+        .when(F.col("_segment_rows").isNull() | (F.col("_segment_rows") < RELIABILITY_MIN_ROWS) | F.col("_segment_median_ape").isNull(), F.lit("LOW"))
         .when(F.col("_segment_median_ape") <= RELIABILITY_HIGH_MAX_APE, F.lit("HIGH"))
         .when(F.col("_segment_median_ape") <= RELIABILITY_MEDIUM_MAX_APE, F.lit("MEDIUM"))
         .otherwise(F.lit("LOW"))
@@ -314,12 +316,13 @@ def main() -> None:
         scored.join(interval_quantiles, "property_category_key", "left")
         .join(segment_error, ["property_category_key", "location_level"], "left")
         .join(shap_values, "source_id", "left")
-        .withColumn("interval_lower_per_m2", F.round(F.col("predicted_price_per_m2") * F.exp(F.col("_interval_q")[0]), 2))
-        .withColumn("interval_upper_per_m2", F.round(F.col("predicted_price_per_m2") * F.exp(F.col("_interval_q")[1]), 2))
+        .withColumn("_q", F.when(F.col("_segment_rows") >= INTERVAL_MIN_SEGMENT_ROWS, F.col("_segment_q")).otherwise(F.col("_interval_q")))
+        .withColumn("interval_lower_per_m2", F.round(F.col("predicted_price_per_m2") * F.exp(F.col("_q")[0]), 2))
+        .withColumn("interval_upper_per_m2", F.round(F.col("predicted_price_per_m2") * F.exp(F.col("_q")[1]), 2))
         .withColumn("segment_reliability", reliability)
-        .drop("_interval_q", "_segment_rows", "_segment_median_ape")
+        .drop("_interval_q", "_segment_q", "_q", "_segment_rows", "_segment_median_ape")
     )
-    segment_stats = segment_error.collect()
+    segment_stats = segment_error.select("property_category_key", "location_level", "_segment_rows", "_segment_median_ape").collect()
     write_iceberg_table(fact, f"{gold}.fact_listing_price_model")
     written = spark.table(f"{gold}.fact_listing_price_model")
 
@@ -450,6 +453,14 @@ def main() -> None:
             F.expr("percentile((interval_upper_per_m2 - interval_lower_per_m2) / predicted_price_per_m2, 0.5)").alias("width"),
         ).collect()
     }
+    coverage_by_segment = {
+        f"{CATEGORIES[row['property_category_key']][0]}|{row['location_level']}": {
+            "n": int(row["n"]), "coverage": round(float(row["coverage"]), 6), "median_relative_width": round(float(row["width"]), 6)}
+        for row in coverage_rows.groupBy("property_category_key", "location_level").agg(
+            F.count("*").alias("n"), F.avg("_covered").alias("coverage"),
+            F.expr("percentile((interval_upper_per_m2 - interval_lower_per_m2) / predicted_price_per_m2, 0.5)").alias("width"),
+        ).collect()
+    }
     coverage_overall = coverage_rows.agg(F.count("*").alias("n"), F.avg("_covered").alias("coverage")).collect()[0]
     reliability_counts = {
         str(row["segment_reliability"]): int(row["count"]) for row in written.groupBy("segment_reliability").count().collect()
@@ -483,16 +494,19 @@ def main() -> None:
         },
         "scope": scope,
         "interval_80": {
-            "method": "prediction * exp(q) with q = 10% and 90% quantiles of the log residual per category, measured on held-out calibration rows",
+            "method": "prediction * exp(q) with q = 10% and 90% quantiles of the log residual per category x location level, measured on held-out calibration rows; segments with fewer than min_segment_rows calibration rows use the category quantiles",
+            "min_segment_rows": INTERVAL_MIN_SEGMENT_ROWS,
             "nominal_coverage": INTERVAL_COVERAGE,
             "calibration_hash_buckets": list(CALIBRATION_BUCKETS),
             "coverage_hash_buckets": list(COVERAGE_BUCKETS),
             "coverage_overall": {"n": int(coverage_overall["n"]), "coverage": round(float(coverage_overall["coverage"]), 6)},
             "coverage_by_category": coverage_by_category,
+            "coverage_by_segment": coverage_by_segment,
             "note": "Calibration and coverage rows are disjoint test rows chosen by hash, so coverage is optimistic compared with a time-based split.",
         },
         "segment_reliability": {
-            "definition": "median absolute percentage error of the final prediction on calibration rows of the category x location level segment",
+            "definition": "median absolute percentage error of the final prediction on calibration rows of the category x location level segment; listings whose comparison level is only the category or location + category are LOW",
+            "weak_comparison_levels": list(WEAK_COMPARISON_LEVELS),
             "min_rows": RELIABILITY_MIN_ROWS,
             "high_max_median_ape": RELIABILITY_HIGH_MAX_APE,
             "medium_max_median_ape": RELIABILITY_MEDIUM_MAX_APE,
