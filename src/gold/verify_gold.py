@@ -28,6 +28,7 @@ BQ_GRAINS["dim_amenity"]=["amenity_id"]
 BQ_GRAINS["fact_listing_amenity"]=["source_id"]
 BQ_GRAINS["agg_amenity_premium"]=["location_key","property_category_key","area_band_key","amenity_kind"]
 BQ_GRAINS.update({name.removeprefix("gold."): grain for name, grain in GRAINS.items() if name.startswith("gold.ev_")})
+BQ_GRAINS["fact_listing_check"]=GRAINS["gold.fact_listing_check"]
 BQ_FKS={"date_key":"dim_date","location_key":"dim_location","origin_location_key":"dim_location","alternative_location_key":"dim_location","property_category_key":"dim_property_category","area_band_key":"dim_area_band","room_band_key":"dim_room_band","price_band_key":"dim_price_band","source_key":"dim_source"}
 FACT_FKS={"source_key":"dim_source","date_key":"dim_date","posted_date_key":"dim_date","location_key":"dim_location","property_category_key":"dim_property_category","price_band_key":"dim_price_band","area_band_key":"dim_area_band","unit_price_band_key":"dim_unit_price_band","room_band_key":"dim_room_band","dq_status_key":"dim_dq_status"}
 
@@ -168,6 +169,9 @@ def main() -> None:
     checks.update(model_checks); metrics.update(model_metrics)
     from src.gold.verify_amenities import verify_amenities
     amenity_checks,amenity_metrics=verify_amenities(spark,silver,gold)
+    from src.gold.verify_listing_check import verify_listing_check
+    listing_check_checks,listing_check_metrics=verify_listing_check(spark,silver,gold)
+    checks.update(listing_check_checks); metrics.update(listing_check_metrics)
     checks.update(amenity_checks); metrics.update(amenity_metrics)
     failures=[name for name,passed in checks.items() if not passed]
     summary={"generated_at":datetime.now(timezone.utc).isoformat(),"namespace":gold,"table_counts":counts,"checks":checks,"metrics":metrics,"table_locations":locations,"status":"PASS" if not failures else "FAIL","failures":failures}

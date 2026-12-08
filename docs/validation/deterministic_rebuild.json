@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-05T08:57:09.869513+00:00",
-  "method": "Compare two materialized Silver/Gold states: row count, distinct grain keys and full multiset SHA256; build-time columns excluded. Both files must use the same fingerprint version.",
+  "generated_at": "2026-12-08T05:24:05.500012+00:00",
+  "method": "Compare two materialized Silver/Gold states: row count, distinct grain keys and multiset SHA256. Exclude build timestamps and the listing-check execution ID. Both files must use the same fingerprint version.",
   "fingerprint_version": "sha256_multiset_v2",
-  "tables_compared": 42,
+  "tables_compared": 45,
   "tables": [
     {
       "table": "gold.agg_amenity_premium",
@@ -281,6 +281,30 @@
       "excluded_columns": []
     },
     {
+      "table": "gold.ev_listing_dup_links",
+      "rows_run1": 2608,
+      "rows_run2": 2608,
+      "rows_equal": true,
+      "keys_equal": true,
+      "grain_unique": true,
+      "grain_uniqueness_required": true,
+      "schema_equal": true,
+      "content_equal": true,
+      "excluded_columns": []
+    },
+    {
+      "table": "gold.ev_listing_price_history",
+      "rows_run1": 328108,
+      "rows_run2": 328108,
+      "rows_equal": true,
+      "keys_equal": true,
+      "grain_unique": true,
+      "grain_uniqueness_required": true,
+      "schema_equal": true,
+      "content_equal": true,
+      "excluded_columns": []
+    },
+    {
       "table": "gold.ev_reprice",
       "rows_run1": 63274,
       "rows_run2": 63274,
@@ -339,6 +363,21 @@
       "schema_equal": true,
       "content_equal": true,
       "excluded_columns": []
+    },
+    {
+      "table": "gold.fact_listing_check",
+      "rows_run1": 136383,
+      "rows_run2": 136383,
+      "rows_equal": true,
+      "keys_equal": true,
+      "grain_unique": true,
+      "grain_uniqueness_required": true,
+      "schema_equal": true,
+      "content_equal": true,
+      "excluded_columns": [
+        "check_built_at",
+        "check_run_id"
+      ]
     },
     {
       "table": "gold.fact_listing_commute",

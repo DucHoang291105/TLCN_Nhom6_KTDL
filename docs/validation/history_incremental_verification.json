@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T08:59:53.225492+00:00",
+  "generated_at": "2026-12-08T05:26:46.550640+00:00",
   "baseline_batch": "20261016",
   "observation_rows": 343465,
   "seed": {
@@ -12,9 +12,9 @@
     "history_rows": 148219,
     "history_table": "lakehouse.smoke_test.history_merge_benchmark",
     "state_table": "lakehouse.smoke_test.history_merge_benchmark_state",
-    "snapshot_before": "5592547125635591214",
-    "snapshot_after": "1102166419698131583",
-    "elapsed_seconds": 17.6134,
+    "snapshot_before": "6439511882655919816",
+    "snapshot_after": "3103994380255129240",
+    "elapsed_seconds": 15.2479,
     "partition_by": [
       "snapshot_date"
     ],
@@ -30,9 +30,9 @@
     "history_rows": 169991,
     "history_table": "lakehouse.smoke_test.history_merge_benchmark",
     "state_table": "lakehouse.smoke_test.history_merge_benchmark_state",
-    "snapshot_before": "1102166419698131583",
-    "snapshot_after": "6439511882655919816",
-    "elapsed_seconds": 18.2435,
+    "snapshot_before": "3103994380255129240",
+    "snapshot_after": "3328443453930746433",
+    "elapsed_seconds": 17.1544,
     "partition_by": [
       "snapshot_date"
     ],
@@ -48,9 +48,9 @@
     "history_rows": 169991,
     "history_table": "lakehouse.smoke_test.history_rebuild_benchmark",
     "state_table": "lakehouse.smoke_test.history_rebuild_benchmark_state",
-    "snapshot_before": "8695278499563426274",
-    "snapshot_after": "2398463832360979587",
-    "elapsed_seconds": 11.0351,
+    "snapshot_before": "2398463832360979587",
+    "snapshot_after": "3228963884327107655",
+    "elapsed_seconds": 10.8111,
     "partition_by": [
       "snapshot_date"
     ],
@@ -79,9 +79,9 @@
     "history_rows": 169991,
     "history_table": "lakehouse.smoke_test.history_merge_benchmark",
     "state_table": "lakehouse.smoke_test.history_merge_benchmark_state",
-    "snapshot_before": "6439511882655919816",
-    "snapshot_after": "6439511882655919816",
-    "elapsed_seconds": 4.174,
+    "snapshot_before": "3328443453930746433",
+    "snapshot_after": "3328443453930746433",
+    "elapsed_seconds": 3.9114,
     "partition_by": [
       "snapshot_date"
     ],
@@ -97,9 +97,9 @@
     "history_rows": 169991,
     "history_table": "lakehouse.silver.listing_history",
     "state_table": "lakehouse.silver.listing_history_state",
-    "snapshot_before": "8456908176070732961",
-    "snapshot_after": "8456908176070732961",
-    "elapsed_seconds": 4.1128,
+    "snapshot_before": "6597356762075415610",
+    "snapshot_after": "6597356762075415610",
+    "elapsed_seconds": 3.9886,
     "partition_by": [
       "snapshot_date"
     ],

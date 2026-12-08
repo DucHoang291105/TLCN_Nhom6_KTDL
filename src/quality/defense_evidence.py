@@ -193,7 +193,9 @@ def verify(root, work):
         "failure_blocks_downstream": failure.get("verification_status") == "PASS" and all_pass(failure.get("checks", {}))
             and failure_gate_tasks_valid(failure["tasks"]),
         "silver_quality": silver["status"] == "PASS" and len(silver["checks"]) >= 30 and all_pass(silver["checks"]),
-        "gold_quality": gold["status"] == "PASS" and len(gold["checks"]) >= 108 and all_pass(gold["checks"]),
+        "gold_quality": gold["status"] == "PASS" and len(gold["checks"]) >= 108 and all_pass(gold["checks"])
+            and {"listing_check_covers_sale_and_bq3", "listing_check_history_and_gaps_match_silver",
+                 "listing_check_model_shap_additivity", "listing_check_missing_reasons_flags_and_questions"} <= gold["checks"].keys(),
         "bronze_audit": docs["bronze_state_audit"]["status"] == "PASS",
         "bronze_matches_all_snapshot_inputs": bronze_matches_manifest(docs["bronze_state_audit"], docs["snapshot_manifest"]),
         "manifest_hashes": docs["snapshot_manifest"]["status"] == "PASS"

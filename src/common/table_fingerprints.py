@@ -52,6 +52,9 @@ GRAINS = {
     "gold.ev_reprice_examples": ["source_id"],
     "gold.ev_flag_check": ["location_key", "property_category_key", "area_band_key", "dac_diem"],
     "gold.ev_calibration": ["source_id"],
+    "gold.fact_listing_check": ["source_id"],
+    "gold.ev_listing_price_history": ["source_id", "batch_id"],
+    "gold.ev_listing_dup_links": ["source_id", "peer_source_id"],
 }
 
 
@@ -82,7 +85,10 @@ def main(output: str) -> None:
     result = {}
     for name, grain in GRAINS.items():
         table = spark.table(f"{CATALOG_NAME}.{name}")
-        columns = sorted(c for c in table.columns if not is_build_time(c))
+        excluded = {c for c in table.columns if is_build_time(c)}
+        if name == "gold.fact_listing_check":
+            excluded.update(c for c in table.columns if c == "check_run_id")
+        columns = sorted(set(table.columns) - excluded)
         row_hash = F.sha2(F.to_json(F.struct(*[F.col(c) for c in columns]), {"ignoreNullFields": "false"}), 256)
         compact = table.select(*grain, row_hash.alias("_row_sha256")).persist(StorageLevel.MEMORY_AND_DISK)
         stats = compact.agg(
@@ -99,10 +105,10 @@ def main(output: str) -> None:
             "distinct_keys": int(stats["keys"]),
             "content_hash": digest.hexdigest(),
             "hash_method": "sha256_of_sorted_full_row_sha256_multiset_v2",
-            "excluded_columns": [c for c in table.columns if is_build_time(c)],
+            "excluded_columns": sorted(excluded),
             "schema": [{"name": field.name, "type": field.dataType.simpleString(), "nullable": field.nullable}
                        for field in sorted(table.schema.fields, key=lambda field: field.name)
-                       if not is_build_time(field.name)],
+                       if field.name not in excluded],
         }
     output_path = Path(output) if Path(output).is_absolute() else PROJECT_ROOT / output
     payload = {"generated_at": datetime.now(timezone.utc).isoformat(), "fingerprint_version": "sha256_multiset_v2", "tables": result}

@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "generated_at": "2026-12-05T08:37:37.633121+00:00",
+  "generated_at": "2026-12-08T05:00:02.410146+00:00",
   "batch_id": "historical_backfill_v1",
   "bootstrap_policy": "Full two-way exceptAll comparison before pinning any existing Bronze input",
   "sources": {

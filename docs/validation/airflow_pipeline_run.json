@@ -1,31 +1,31 @@
 {
-  "generated_at": "2026-12-05T08:12:32.094091+00:00",
+  "generated_at": "2026-12-08T04:28:34.389713+00:00",
   "dag_id": "lakehouse_pipeline",
-  "run_id": "official_local_20261205_r1",
+  "run_id": "official_listing_check_20261208_r1",
   "checks": {
     "snapshot_manifest": {
       "status": "PASS",
-      "generated_at": "2026-12-05T07:52:28.012473+00:00",
+      "generated_at": "2026-12-08T03:59:05.351715+00:00",
       "checks": 0
     },
     "bronze_state_audit": {
       "status": "PASS",
-      "generated_at": "2026-12-05T07:54:11.987631+00:00",
+      "generated_at": "2026-12-08T04:00:43.948026+00:00",
       "checks": 0
     },
     "silver_final_verification": {
       "status": "PASS",
-      "generated_at": "2026-12-05T08:01:00.440397+00:00",
+      "generated_at": "2026-12-08T04:09:30.879001+00:00",
       "checks": 30
     },
     "gold_verification": {
       "status": "PASS",
-      "generated_at": "2026-12-05T08:12:12.934625+00:00",
-      "checks": 157
+      "generated_at": "2026-12-08T04:28:07.661654+00:00",
+      "checks": 172
     },
     "gold_listing_lifecycle_summary": {
       "status": "PASS",
-      "generated_at": "2026-12-05T08:09:20.287999+00:00",
+      "generated_at": "2026-12-08T04:22:06.591484+00:00",
       "checks": 0
     }
   },

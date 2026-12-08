@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T09:09:24.009331+00:00",
+  "generated_at": "2026-12-08T05:34:19.119671+00:00",
   "scope": "README headline table and selected disclosures vs saved JSON; not a live pipeline acceptance",
   "checks": {
     "headline_counts_match_json": true,

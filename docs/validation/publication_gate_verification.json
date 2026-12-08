@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T09:00:44.428179+00:00",
-  "table": "lakehouse.smoke_test.publication_d113cc1c9adf",
+  "generated_at": "2026-12-08T05:27:55.544995+00:00",
+  "table": "lakehouse.smoke_test.publication_0c716526b0cf",
   "scope": "Real isolated Iceberg commit + injected subsequent failure; retry stage transitions are a fixture",
   "checks": {
     "initial_verified_publication": true,

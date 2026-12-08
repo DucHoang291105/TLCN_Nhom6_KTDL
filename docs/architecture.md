@@ -5,7 +5,7 @@ flowchart TD
     C[CSV crawl: Batdongsan, Guland, Nhadatvui] --> B[Bronze Parquet trên MinIO]
     H[CSV historical: sáu nguồn] --> B
     B --> S[Silver Iceberg: observation, current, SCD2, location, feature]
-    S --> G[Gold Iceberg: dimensions, listing, lifecycle, BQ1-BQ3, mô hình giá]
+    S --> G[Gold Iceberg: dimensions, listing, lifecycle, BQ1-BQ3, mô hình giá, phiếu kiểm tra]
     G --> T[Trino]
     T --> U[Superset: tổng quan, BQ1-BQ3 và chất lượng dữ liệu]
     A[Airflow: thứ ba và thứ sáu, 22 giờ Việt Nam] -. điều phối và chặn lỗi .-> B
@@ -40,7 +40,7 @@ ghi trong `config/source_gaps.json` và `docs/validation/crawl_inventory.json`.
 ## Tái lập và bản chốt
 
 `scripts/validate_defense.ps1` chạy toàn bộ suite, lưu log riêng trong
-`outputs/defense/<run_id>/`, kiểm tra đủ 42 bảng qua hai rebuild và xuất
+`outputs/defense/<run_id>/`, chạy DAG 27 tác vụ, kiểm tra đủ 45 bảng qua hai rebuild và xuất
 `docs/validation/defense_verification.json`. File này gắn kết quả với checksum
 code/config, toàn bộ input và các JSON minh chứng của đúng lần chạy.
 
@@ -49,3 +49,6 @@ working tree sạch và CI xanh trên chính commit được tag. Nếu bổ sun
 sau đó, chạy lại suite và tạo bản phát hành tiếp theo; không di chuyển tag cũ.
 
 Cửa sổ đọc yêu cầu bản công bố đã kiểm định theo đúng code/input hiện tại; xem [công bố và phục hồi](operations/publication_and_recovery.md).
+
+Job `gold.listing_check` dựng phiếu và hai bảng chi tiết trước `verify_gold`.
+Schema và cách nối với BQ3, mô hình giá và giao diện nằm trong [hợp đồng Phiếu kiểm tra tin rao](data/listing_check_contract.md).

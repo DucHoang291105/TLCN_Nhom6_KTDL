@@ -44,17 +44,17 @@ không phải kiểm chứng đọc/ghi đồng thời hoặc catalog nhiều wr
 1. Chọn ngày batch thực sự có đủ ba CSV, kiểm tra manifest và checksum.
    Không đổi ngày dữ liệu cũ và không tự tái tạo một batch lịch sử bị thiếu.
 2. Dừng query/dashboard; khởi động dịch vụ core và orchestration.
-3. Chạy DAG đủ 26 task, gồm mô hình giá và các bảng minh chứng BQ; xuất trạng thái và thời gian từng task.
+3. Chạy DAG đủ 27 task, gồm mô hình giá, các bảng minh chứng BQ và job Phiếu kiểm tra tin rao. Xuất trạng thái và thời gian từng task.
 4. Rebuild Silver/Gold hai lần từ cùng Bronze, history ở chế độ `rebuild`.
-   Fingerprint phải phủ đủ 42 bảng, so số dòng, khóa grain, schema và SHA256
-   của toàn bộ multiset row hash. Chỉ bỏ cột thời điểm build.
+   Fingerprint phải phủ đủ 45 bảng, so số dòng, khóa grain, schema và SHA256
+   của toàn bộ multiset row hash. Bỏ cột thời điểm build và `check_run_id`, metadata xác định lượt thực thi của phiếu.
    Quarantine giữ đủ các dòng raw bị loại, kể cả dòng giống hệt nhau; kiểm
    tra đủ số lần xuất hiện bằng multiset hash thay vì ép khóa quarantine duy nhất.
 5. Kiểm chứng MERGE/SCD2 so với rebuild, retry, dữ liệu đến muộn; chạy fixture
    lifecycle và demo Iceberg trong namespace sandbox riêng.
 6. Sau khi mọi Spark job kết thúc, bật Trino/Superset. Sao lưu dashboard trước
    khi chạy provisioning (script tái tạo các dashboard/dataset do nó quản lý).
-   Đối chiếu đủ 42 bảng, 49 chart và bộ lọc tỉnh; refresh nhận xét dashboard
+   Đối chiếu đủ 45 bảng, 49 chart và bộ lọc tỉnh; refresh nhận xét dashboard
    vì số cặp BQ3 đã thay đổi.
 7. Chạy pytest, compileall và kiểm tra diff; lưu kết quả thực tế trong
    `docs/validation/`, log đầy đủ và bản sao kết quả cũ trong `outputs/`.
@@ -118,8 +118,8 @@ mở cửa sổ Trino/Superset.
 Kiểm tra bổ sung: host/Spark/Airflow có cùng identity, hash một/bốn worker giống nhau trên toàn bộ byte, historical CSV khớp raw-row multiset trong Bronze, publication chặn đọc khi build lỗi. Báo cáo mô hình mới là candidate khi chưa được chủ cấu hình áp dụng; nghiệm thu kỹ thuật giữ phạm vi riêng với nhãn/BQ.
 
 - Manifest và Bronze audit PASS; dữ liệu đầu vào không đổi qua hai rebuild.
-- Airflow 26/26 SUCCESS; Silver 30/30 và toàn bộ kiểm định Gold hiện hành PASS.
-- Hai rebuild đủ 42 bảng giống schema, grain, số dòng và nội dung.
+- Airflow 27/27 SUCCESS, Silver 30/30 và toàn bộ kiểm định Gold hiện hành PASS.
+- Hai rebuild đủ 45 bảng giống schema, grain, số dòng và nội dung nghiệp vụ.
 - Kiểm chứng SCD2, lifecycle, demo Iceberg và dashboard PASS.
 - Unit test và CI trên đúng commit chuẩn bị phát hành đều xanh.
 - Có batch mới nhất thực tế của nhóm, review PR và kiểm chứng cuối trước mốc

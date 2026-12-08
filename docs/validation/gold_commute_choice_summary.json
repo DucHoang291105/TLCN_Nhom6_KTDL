@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-05T08:49:49.348425+00:00",
-  "finished_at": "2026-12-05T08:50:31.053887+00:00",
+  "started_at": "2026-12-08T05:13:19.564710+00:00",
+  "finished_at": "2026-12-08T05:14:11.927899+00:00",
   "distance": "straight-line (haversine) km from the district centroid to the destination",
   "min_centroid_listings": 10,
   "commute_tolerance_km": 2.0,

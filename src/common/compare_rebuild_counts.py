@@ -39,7 +39,7 @@ def main(run1: str, run2: str) -> None:
         mismatches.append("<no tables compared>")
     summary = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "method": "Compare two materialized Silver/Gold states: row count, distinct grain keys and full multiset SHA256; build-time columns excluded. Both files must use the same fingerprint version.",
+        "method": "Compare two materialized Silver/Gold states: row count, distinct grain keys and multiset SHA256. Exclude build timestamps and the listing-check execution ID. Both files must use the same fingerprint version.",
         "fingerprint_version": payload_a.get("fingerprint_version"),
         "tables_compared": len(rows),
         "tables": rows,

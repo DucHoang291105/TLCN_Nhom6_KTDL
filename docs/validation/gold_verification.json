@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T08:55:35.250345+00:00",
+  "generated_at": "2026-12-08T05:22:24.047743+00:00",
   "namespace": "lakehouse.gold",
   "table_counts": {
     "dim_source": 10,
@@ -34,7 +34,10 @@
     "ev_reprice": 63274,
     "ev_reprice_examples": 602,
     "ev_flag_check": 1084,
-    "ev_calibration": 25119
+    "ev_calibration": 25119,
+    "ev_listing_price_history": 328108,
+    "ev_listing_dup_links": 2608,
+    "fact_listing_check": 136383
   },
   "checks": {
     "dim_source_one_unknown_row": true,
@@ -129,6 +132,12 @@
     "ev_flag_check_fk_valid": true,
     "ev_calibration_grain_unique": true,
     "ev_calibration_fk_valid": true,
+    "ev_listing_price_history_grain_unique": true,
+    "ev_listing_price_history_fk_valid": true,
+    "ev_listing_dup_links_grain_unique": true,
+    "ev_listing_dup_links_fk_valid": true,
+    "fact_listing_check_grain_unique": true,
+    "fact_listing_check_fk_valid": true,
     "benchmark_min_group_size": true,
     "benchmark_counts_match_fact": true,
     "assessment_covers_representatives": true,
@@ -187,6 +196,15 @@
     "price_model_premium_consistent": true,
     "price_model_flag_errors_present": true,
     "price_model_summary_matches_table": true,
+    "listing_check_covers_sale_and_bq3": true,
+    "listing_check_evidence_keys_valid": true,
+    "listing_check_prices_areas_and_benchmark_match": true,
+    "listing_check_lineage_and_bq3_distances_match": true,
+    "listing_check_history_and_gaps_match_silver": true,
+    "listing_check_dup_links_match_sources": true,
+    "listing_check_missing_reasons_flags_and_questions": true,
+    "listing_check_model_fields_match_and_interval_valid": true,
+    "listing_check_model_shap_additivity": true,
     "amenity_dim_matches_config": true,
     "amenity_covers_listings": true,
     "amenity_uncovered_unknown": true,
@@ -244,6 +262,9 @@
     "price_model_blend_outside_model_baseline_range": 0,
     "price_model_blend_baseline_only_mismatch": 0,
     "price_model_test_share": 0.200358,
+    "listing_check_bq3_listing_count": 46139,
+    "listing_check_model_shap_rows_checked": 0,
+    "listing_check_model_shap_status": "NO_MODEL_SHAP_SUPPLIED",
     "amenity_listings": 46181,
     "amenity_covered_listings": 46135,
     "amenity_flag_inconsistencies": 0,
@@ -286,7 +307,10 @@
     "ev_reprice": "s3://lakehouse-gold/real_estate/ev_reprice",
     "ev_reprice_examples": "s3://lakehouse-gold/real_estate/ev_reprice_examples",
     "ev_flag_check": "s3://lakehouse-gold/real_estate/ev_flag_check",
-    "ev_calibration": "s3://lakehouse-gold/real_estate/ev_calibration"
+    "ev_calibration": "s3://lakehouse-gold/real_estate/ev_calibration",
+    "ev_listing_price_history": "s3://lakehouse-gold/real_estate/ev_listing_price_history",
+    "ev_listing_dup_links": "s3://lakehouse-gold/real_estate/ev_listing_dup_links",
+    "fact_listing_check": "s3://lakehouse-gold/real_estate/fact_listing_check"
   },
   "status": "PASS",
   "failures": []

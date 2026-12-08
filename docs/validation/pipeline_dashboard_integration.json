@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T09:06:32.858628+00:00",
-  "run_id": "official_local_20261205_r1",
+  "generated_at": "2026-12-08T05:34:02.539500+00:00",
+  "run_id": "official_listing_check_20261208_r1",
   "checks": {
     "airflow_all_tasks": true,
     "silver_30": true,
@@ -184,6 +184,18 @@
     "gold.ev_calibration": {
       "expected": 25119,
       "actual": 25119
+    },
+    "gold.ev_listing_price_history": {
+      "expected": 328108,
+      "actual": 328108
+    },
+    "gold.ev_listing_dup_links": {
+      "expected": 2608,
+      "actual": 2608
+    },
+    "gold.fact_listing_check": {
+      "expected": 136383,
+      "actual": 136383
     }
   },
   "dashboards": [

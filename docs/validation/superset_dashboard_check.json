@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T09:06:26.796089+00:00",
+  "generated_at": "2026-12-08T05:33:56.265480+00:00",
   "superset": "http://localhost:8088",
   "database": "Lakehouse Gold (Trino)",
   "datasets": {
@@ -41,9 +41,9 @@
         "hcm_share": 0.632784580666642,
         "latest_crawl_date": "2026-11-20",
         "hcm_ring": {
-          "center": 163.72143287897438,
-          "outer": 26.896060766778174,
-          "null": 104.77239771059364
+          "center": 163.65400169300634,
+          "outer": 26.986357856678406,
+          "null": 104.43324463366423
         },
         "hcm_red_districts": [
           "Q.1",
@@ -180,7 +180,7 @@
         "coordinate_coverage": 0.3537111782545966,
         "legal_coverage": 0.16190121151270764,
         "silver_checks": "30/30",
-        "gold_checks": "157/157",
+        "gold_checks": "172/172",
         "g4_test": {
           "category_accuracy": 0.8947,
           "category_labelled": 76,
@@ -211,7 +211,7 @@
   "chart_checks": [
     {
       "chart": "Tin rao bán đang phân tích",
-      "chart_id": 526,
+      "chart_id": 575,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -227,7 +227,7 @@
     },
     {
       "chart": "Median giá chào/m² (triệu)",
-      "chart_id": 527,
+      "chart_id": 576,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -241,7 +241,7 @@
     },
     {
       "chart": "Trung tâm / ngoại thành",
-      "chart_id": 528,
+      "chart_id": 577,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -249,13 +249,13 @@
       "match": true,
       "sample": [
         {
-          "lần": 6.130406300423326
+          "lần": 6.086169219895069
         }
       ]
     },
     {
       "chart": "Kết luận cho lựa chọn hiện tại",
-      "chart_id": 529,
+      "chart_id": 578,
       "viz": "handlebars",
       "status": "success",
       "rows": 1,
@@ -266,20 +266,20 @@
           "category_label": "Nhà phố / nhà riêng",
           "co_toa_do": true,
           "co_vanh_dai": true,
-          "gap_lan": "6,1",
+          "gap_lan": "6,0",
           "median_m2": "115",
           "ngoai_thanh": "27",
           "province_name": "Hồ Chí Minh",
           "so_tin": "55.973",
           "tren_200": "19%",
-          "trung_tam": "164",
+          "trung_tam": "163",
           "ty_le_toa_do": "43%"
         }
       ]
     },
     {
       "chart": "Giá/m² theo vị trí (trong 30 km quanh trung tâm tỉnh) – mỗi chấm là một tọa độ, tin trùng tọa độ và cùng mức giá gộp thành một chấm",
-      "chart_id": 530,
+      "chart_id": 579,
       "viz": "deck_scatter",
       "status": "success",
       "rows": 15535,
@@ -287,25 +287,25 @@
       "match": true,
       "sample": [
         {
-          "lat": 10.835073,
-          "lon": 106.70322,
-          "muc_gia": "3. 100–200 tr/m²"
+          "lat": 10.793,
+          "lon": 106.5811,
+          "muc_gia": "2. 60–100 tr/m²"
         },
         {
-          "lat": 10.753337,
-          "lon": 106.707855,
-          "muc_gia": "3. 100–200 tr/m²"
-        },
-        {
-          "lat": 10.792245,
-          "lon": 106.69133,
+          "lat": 10.793402,
+          "lon": 106.6332,
           "muc_gia": "4. Trên 200 tr/m²"
+        },
+        {
+          "lat": 10.774061,
+          "lon": 106.62773,
+          "muc_gia": "3. 100–200 tr/m²"
         }
       ]
     },
     {
       "chart": "Median giá/m² theo khoảng cách tới trung tâm tỉnh (mỗi cột ≥ 30 tin)",
-      "chart_id": 531,
+      "chart_id": 580,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 5,
@@ -315,23 +315,23 @@
         {
           "vanh_dai": "1. Dưới 5 km",
           "muc_vanh_dai": "1. Dưới 5 km",
-          "Median triệu/m²": 163.41501443532678
+          "Median triệu/m²": 164.24351864575897
         },
         {
           "vanh_dai": "2. 5–10 km",
           "muc_vanh_dai": "2. 5–10 km",
-          "Median triệu/m²": 118.96157171737494
+          "Median triệu/m²": 119.57872561187271
         },
         {
           "vanh_dai": "3. 10–15 km",
           "muc_vanh_dai": "3. 10–15 km",
-          "Median triệu/m²": 86.03838914115482
+          "Median triệu/m²": 85.80251331064085
         }
       ]
     },
     {
       "chart": "(Cố định) Cùng cách trung tâm 5–10 km: nhà phố Hà Nội 255 tr/m², TP.HCM 119 tr/m² – gấp 2,1 lần; Hà Nội đắt hơn ở mọi vành đai đủ dữ liệu",
-      "chart_id": 532,
+      "chart_id": 581,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 10,
@@ -340,24 +340,24 @@
       "sample": [
         {
           "vanh_dai": "1. Dưới 5 km",
+          "thanh_pho": "Đà Nẵng",
+          "Median triệu/m²": 98.67901910185829
+        },
+        {
+          "vanh_dai": "1. Dưới 5 km",
           "thanh_pho": "Hồ Chí Minh",
-          "Median triệu/m²": 163.6740123172723
+          "Median triệu/m²": 163.39375155838636
         },
         {
           "vanh_dai": "1. Dưới 5 km",
           "thanh_pho": "Hà Nội",
-          "Median triệu/m²": 297.87331561110676
-        },
-        {
-          "vanh_dai": "1. Dưới 5 km",
-          "thanh_pho": "Đà Nẵng",
-          "Median triệu/m²": 98.73872018518674
+          "Median triệu/m²": 298.29863906220675
         }
       ]
     },
     {
       "chart": "(Cố định) Nhà phố Hà Nội 273 tr/m², gấp 2,4 lần TP.HCM (115 tr/m²) – median theo tỉnh, nhóm ≥ 30 tin",
-      "chart_id": 533,
+      "chart_id": 582,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 12,
@@ -383,7 +383,7 @@
     },
     {
       "chart": "Tin trong phân khúc",
-      "chart_id": 534,
+      "chart_id": 583,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -399,7 +399,7 @@
     },
     {
       "chart": "Quận trung tâm (< 5 km) được",
-      "chart_id": 535,
+      "chart_id": 584,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -413,7 +413,7 @@
     },
     {
       "chart": "Quận rộng nhất / hẹp nhất (quận ≥ 30 tin)",
-      "chart_id": 536,
+      "chart_id": 585,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -427,7 +427,7 @@
     },
     {
       "chart": "Tin có lựa chọn tốt hơn cùng quận",
-      "chart_id": 537,
+      "chart_id": 586,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -441,7 +441,7 @@
     },
     {
       "chart": "Kết luận cho lựa chọn hiện tại",
-      "chart_id": 538,
+      "chart_id": 587,
       "viz": "handlebars",
       "status": "success",
       "rows": 1,
@@ -469,7 +469,7 @@
     },
     {
       "chart": "Diện tích nhận được theo quận (vòng càng to càng rộng; đỏ < 50 m², xanh > 150 m²)",
-      "chart_id": 539,
+      "chart_id": 588,
       "viz": "deck_scatter",
       "status": "success",
       "rows": 23,
@@ -477,28 +477,28 @@
       "match": true,
       "sample": [
         {
-          "lat": 10.7811203,
-          "lon": 106.6936585,
+          "lat": 10.837349,
+          "lon": 106.67193744974,
           "dien_tich_nhan": "1. Dưới 50 m²",
-          "√ median diện tích": 5.958187643906492
+          "√ median diện tích": 6.324555320336759
         },
         {
-          "lat": 10.948183,
-          "lon": 106.7056245,
-          "dien_tich_nhan": "3. 80–150 m²",
-          "√ median diện tích": 8.94427190999916
+          "lat": 10.795692445,
+          "lon": 106.649664,
+          "dien_tich_nhan": "1. Dưới 50 m²",
+          "√ median diện tích": 6.48074069840786
         },
         {
-          "lat": 10.71579572963361,
-          "lon": 106.5883255,
-          "dien_tich_nhan": "3. 80–150 m²",
-          "√ median diện tích": 9.591663046625438
+          "lat": 10.82986641,
+          "lon": 106.76435208,
+          "dien_tich_nhan": "2. 50–80 m²",
+          "√ median diện tích": 7.615773105863909
         }
       ]
     },
     {
       "chart": "Median diện tích theo quận, xếp theo khoảng cách tới trung tâm (nhãn: km · quận · số tin)",
-      "chart_id": 540,
+      "chart_id": 589,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 26,
@@ -521,18 +521,13 @@
     },
     {
       "chart": "Tăng ngân sách thì được thêm bao nhiêu m²? Median diện tích theo vùng khoảng cách (mỗi điểm ≥ 50 tin)",
-      "chart_id": 541,
+      "chart_id": 590,
       "viz": "echarts_timeseries_line",
       "status": "success",
       "rows": 18,
       "error": null,
       "match": true,
       "sample": [
-        {
-          "muc_ngan_sach": "2. 1 - 2 tỷ",
-          "vung": "2. Quận cách 5–10 km",
-          "m²": 60.80149867763737
-        },
         {
           "muc_ngan_sach": "2. 1 - 2 tỷ",
           "vung": "3. Quận xa hơn 10 km",
@@ -542,12 +537,17 @@
           "muc_ngan_sach": "2. 1 - 2 tỷ",
           "vung": "1. Quận trung tâm (< 5 km)",
           "m²": 39.74444444444445
+        },
+        {
+          "muc_ngan_sach": "2. 1 - 2 tỷ",
+          "vung": "2. Quận cách 5–10 km",
+          "m²": 60.80149867763737
         }
       ]
     },
     {
       "chart": "Ví dụ thật mỗi quận: tin B rẻ hơn ≥ 10%, rộng hơn ≥ 20%, không kém về phòng/mặt tiền/ô tô (giá/m² trong P25–P75 cùng nhóm quận, loại hình, ngân sách)",
-      "chart_id": 542,
+      "chart_id": 591,
       "viz": "table",
       "status": "success",
       "rows": 19,
@@ -597,7 +597,7 @@
     },
     {
       "chart": "Danh sách nên xem trước: tin không bị tin nào cùng quận vừa rẻ hơn vừa không kém (bỏ tin giá/m² lệch > 3 lần median quận)",
-      "chart_id": 543,
+      "chart_id": 592,
       "viz": "table",
       "status": "success",
       "rows": 500,
@@ -615,27 +615,27 @@
         },
         {
           "district_name": "Huyện Bình Chánh",
-          "title": "Mặt tiên Lê Đình Chi- Bình Chánh- 4x22m- Gía 3.xTỷ",
-          "gia_ty": 3.0,
-          "area": 87.0,
-          "gia_m2_tr": 34.48275862068965,
-          "rooms": 2.0,
-          "ad_url": "https://www.chotot.com/133058596"
-        },
-        {
-          "district_name": "Huyện Bình Chánh",
           "title": "Nhà mặt tiền An Hạ, xã Phạm Văn Hai, Bình Chánh dt 112m2 giá 3 tỷ",
           "gia_ty": 3.0,
           "area": 112.0,
           "gia_m2_tr": 26.78571428571429,
           "rooms": null,
           "ad_url": "https://guland.vn/post/nha-mat-tien-an-ha-xa-pham-van-hai-binh-chanh-dt-112m2-gia-3-ty-1423599"
+        },
+        {
+          "district_name": "Huyện Bình Chánh",
+          "title": "Mặt tiên Lê Đình Chi- Bình Chánh- 4x22m- Gía 3.xTỷ",
+          "gia_ty": 3.0,
+          "area": 87.0,
+          "gia_m2_tr": 34.48275862068965,
+          "rooms": 2.0,
+          "ad_url": "https://www.chotot.com/133058596"
         }
       ]
     },
     {
       "chart": "Tỷ lệ hạ giá: trên P75 / còn lại",
-      "chart_id": 544,
+      "chart_id": 593,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -649,7 +649,7 @@
     },
     {
       "chart": "Mặt tiền đắt hơn ở",
-      "chart_id": 545,
+      "chart_id": 594,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -663,7 +663,7 @@
     },
     {
       "chart": "Sai số trung vị của giá ước tính (MdAPE, %)",
-      "chart_id": 546,
+      "chart_id": 595,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -677,7 +677,7 @@
     },
     {
       "chart": "Rao cao hơn ước tính ≥ 30%",
-      "chart_id": 547,
+      "chart_id": 596,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -693,7 +693,7 @@
     },
     {
       "chart": "Kết luận cho lựa chọn hiện tại",
-      "chart_id": 548,
+      "chart_id": 597,
       "viz": "handlebars",
       "status": "success",
       "rows": 1,
@@ -722,7 +722,7 @@
     },
     {
       "chart": "Tỷ lệ hạ giá (1–30%): giá đầu quan sát so với P25–P75 nhóm hiện tại",
-      "chart_id": 549,
+      "chart_id": 598,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 3,
@@ -748,7 +748,7 @@
     },
     {
       "chart": "Kiểm chứng mô hình trên tập test: giá ước tính so với giá chào thật theo 10 nhóm giá",
-      "chart_id": 550,
+      "chart_id": 599,
       "viz": "echarts_timeseries_line",
       "status": "success",
       "rows": 10,
@@ -774,7 +774,7 @@
     },
     {
       "chart": "Dữ liệu thô có xác nhận mô hình không? Chênh giá/m² khi tiêu đề nêu đặc điểm (%)",
-      "chart_id": 551,
+      "chart_id": 600,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 5,
@@ -800,7 +800,7 @@
     },
     {
       "chart": "Tin rao cao (đỏ) và thấp (xanh) so với giá ước tính – lệch ≥ 30%",
-      "chart_id": 552,
+      "chart_id": 601,
       "viz": "deck_scatter",
       "status": "success",
       "rows": 15315,
@@ -808,25 +808,25 @@
       "match": true,
       "sample": [
         {
-          "lat": 10.7173,
-          "lon": 106.7368,
+          "lat": 10.83294,
+          "lon": 106.75646,
           "muc_chenh": "1. Rao thấp hơn ước tính ≥ 30%"
         },
         {
-          "lat": 10.824377,
-          "lon": 106.70332,
+          "lat": 10.79179,
+          "lon": 106.75327,
           "muc_chenh": "2. Trong ±30% ước tính"
         },
         {
-          "lat": 10.815694,
-          "lon": 106.63521,
-          "muc_chenh": "1. Rao thấp hơn ước tính ≥ 30%"
+          "lat": 10.802467,
+          "lon": 106.627335,
+          "muc_chenh": "2. Trong ±30% ước tính"
         }
       ]
     },
     {
       "chart": "Tỷ lệ tin rao cao hơn ước tính ≥ 30% theo quận (quận ≥ 100 tin)",
-      "chart_id": 553,
+      "chart_id": 602,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 15,
@@ -849,7 +849,7 @@
     },
     {
       "chart": "Ví dụ thật: giá đầu quan sát trên P75 nhóm hiện tại, sau đó hạ giá 1–30%",
-      "chart_id": 554,
+      "chart_id": 603,
       "viz": "table",
       "status": "success",
       "rows": 154,
@@ -890,7 +890,7 @@
     },
     {
       "chart": "Tra cứu tin: giá chào so với giá ước tính và P25–P75 nhóm tương đồng (bỏ tin lệch > 200%: thường là xếp nhầm loại hình)",
-      "chart_id": 555,
+      "chart_id": 604,
       "viz": "table",
       "status": "success",
       "rows": 1000,
@@ -937,7 +937,7 @@
     },
     {
       "chart": "Tin vừa ngân sách (có tọa độ)",
-      "chart_id": 556,
+      "chart_id": 605,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -953,7 +953,7 @@
     },
     {
       "chart": "Căn đáng xem",
-      "chart_id": 557,
+      "chart_id": 606,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -969,7 +969,7 @@
     },
     {
       "chart": "Tin gần đủ chợ, trường, bệnh viện",
-      "chart_id": 558,
+      "chart_id": 607,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -985,7 +985,7 @@
     },
     {
       "chart": "Kết luận cho lựa chọn hiện tại",
-      "chart_id": 559,
+      "chart_id": 608,
       "viz": "handlebars",
       "status": "success",
       "rows": 1,
@@ -1017,7 +1017,7 @@
     },
     {
       "chart": "Căn đáng xem cách nơi làm/học (chấm đen) dưới 10 km đường bộ, tô màu theo số tiện ích gần nhà – bấm vào chấm để xem tin ở bảng bên dưới",
-      "chart_id": 560,
+      "chart_id": 609,
       "viz": "deck_scatter",
       "status": "success",
       "rows": 21,
@@ -1043,7 +1043,7 @@
     },
     {
       "chart": "Giá/m² trung vị theo vành đai quãng đường đường bộ (triệu đồng/m², mọi mức ngân sách)",
-      "chart_id": 561,
+      "chart_id": 610,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 6,
@@ -1056,17 +1056,17 @@
         },
         {
           "vanh_dai": "2. 5–10 km",
-          "Triệu/m²": 90.9015496020647
+          "Triệu/m²": 90.8582087274925
         },
         {
           "vanh_dai": "3. 10–15 km",
-          "Triệu/m²": 75.31012345168341
+          "Triệu/m²": 75.45539450499757
         }
       ]
     },
     {
       "chart": "Cùng ngân sách, trong 15 km đường bộ quanh nơi làm/học: mỗi loại BĐS được gì? (mọi diện tích; loại hình ≥ 10 tin)",
-      "chart_id": 562,
+      "chart_id": 611,
       "viz": "table",
       "status": "success",
       "rows": 3,
@@ -1101,7 +1101,7 @@
     },
     {
       "chart": "Căn đáng xem, gần nơi làm/học nhất trước (không căn nào cùng lựa chọn vừa rẻ hơn, rộng hơn, gần hơn, gần nhiều tiện ích hơn)",
-      "chart_id": 563,
+      "chart_id": 612,
       "viz": "table",
       "status": "success",
       "rows": 71,
@@ -1145,7 +1145,7 @@
     },
     {
       "chart": "Gần tiện ích thì giá/m² cao hơn bao nhiêu? So với tin cùng quận, cùng loại hình, cùng diện tích ở xa (%, trung vị các nhóm, tỉnh của nơi làm/học)",
-      "chart_id": 564,
+      "chart_id": 613,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 3,
@@ -1168,7 +1168,7 @@
     },
     {
       "chart": "(Cố định) Kiểm chứng tiện ích OpenStreetMap: tin gần đủ chợ, trường, bệnh viện – Hà Nội 57%, TP.HCM 36%, Đà Nẵng 17%",
-      "chart_id": 565,
+      "chart_id": 614,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 3,
@@ -1200,7 +1200,7 @@
     },
     {
       "chart": "(Cố định) Kiểm chứng: đường bộ dài hơn đường chim bay 1,21–1,46 lần tùy nơi làm/học, nên BQ3 đo bằng đường bộ",
-      "chart_id": 566,
+      "chart_id": 615,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 16,
@@ -1223,7 +1223,7 @@
     },
     {
       "chart": "Bản ghi đạt PASS",
-      "chart_id": 567,
+      "chart_id": 616,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -1239,7 +1239,7 @@
     },
     {
       "chart": "Bản ghi bị loại",
-      "chart_id": 568,
+      "chart_id": 617,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -1253,7 +1253,7 @@
     },
     {
       "chart": "Tin nghi trùng giữa nguồn",
-      "chart_id": 569,
+      "chart_id": 618,
       "viz": "big_number_total",
       "status": "success",
       "rows": 1,
@@ -1269,7 +1269,7 @@
     },
     {
       "chart": "Tập test 76 tin, nhãn sơ bộ, mỗi tin 1 lượt rà soát (lượt 2: 0/198 tin): loại hình đúng 84,2% → 89,5%; recall cờ 86%–100% nhưng ít ca dương tính (thang máy 2, nội thất 7, ô tô 11, pháp lý 15, mặt tiền 21)",
-      "chart_id": 570,
+      "chart_id": 619,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 6,
@@ -1295,7 +1295,7 @@
     },
     {
       "chart": "guland có 69% bản ghi WARN (thiếu/sửa một trường); các nguồn khác ≥ 92% PASS",
-      "chart_id": 571,
+      "chart_id": 620,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 9,
@@ -1324,7 +1324,7 @@
     },
     {
       "chart": "Tọa độ chỉ có ở 35% tin, pháp lý 16% – bản đồ và khoảng cách dựa trên phần tin có tọa độ",
-      "chart_id": 572,
+      "chart_id": 621,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 9,
@@ -1359,7 +1359,7 @@
     },
     {
       "chart": "Từ dữ liệu crawl tới tin dùng để phân tích (số dòng mỗi tầng)",
-      "chart_id": 573,
+      "chart_id": 622,
       "viz": "echarts_timeseries_bar",
       "status": "success",
       "rows": 5,
@@ -1384,7 +1384,7 @@
     },
     {
       "chart": "Nguồn dữ liệu và ngày quan sát mới nhất",
-      "chart_id": 574,
+      "chart_id": 623,
       "viz": "table",
       "status": "success",
       "rows": 9,

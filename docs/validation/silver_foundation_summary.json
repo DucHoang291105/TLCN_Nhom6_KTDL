@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-05T08:38:24.660671+00:00",
-  "finished_at": "2026-12-05T08:41:07.931383+00:00",
+  "started_at": "2026-12-08T05:00:51.497477+00:00",
+  "finished_at": "2026-12-08T05:03:44.461830+00:00",
   "catalog_namespace": "lakehouse.silver",
   "source_input_rows": {
     "batdongsan": 98000,

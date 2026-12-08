@@ -28,7 +28,8 @@ STAGES = {
              ("data_quality", "src/gold/build_data_quality.py"),
              ("repricing", "src/gold/build_repricing.py"), ("market_overview", "src/gold/build_market_overview.py"),
              ("listing_lifecycle", "src/gold/build_listing_lifecycle.py"),
-             ("bq_evidence", "src/gold/build_bq_evidence.py"), ("verify_gold", "src/gold/verify_gold.py")],
+             ("bq_evidence", "src/gold/build_bq_evidence.py"), ("listing_check", "src/gold/build_listing_check.py"),
+             ("verify_gold", "src/gold/verify_gold.py")],
 }
 ACQUISITION_TASKS = ("prepare_guland", "prepare_nhadatvui", "wait_batdongsan_csv", "validate_snapshot_manifest")
 DAG_TASK_COUNT = len(ACQUISITION_TASKS) + sum(len(jobs) for jobs in STAGES.values()) + 1
