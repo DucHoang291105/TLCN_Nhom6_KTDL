@@ -9,7 +9,7 @@ def verify_price_model(spark, gold):
 
     from src.gold.build_price_model import split_expression
     from src.gold.gold_rules import UNKNOWN_KEY
-    from src.gold.price_model_rules import INTERCEPT, MODEL_CATEGORY_KEYS, MODEL_VERSION, load_blend_config
+    from src.gold.price_model_rules import INTERCEPT, INTERVAL_COVERAGE, MODEL_CATEGORY_KEYS, MODEL_VERSION, RELIABILITY_LEVELS, load_blend_config
 
     model = spark.table(f"{gold}.fact_listing_price_model")
     coefficients = spark.table(f"{gold}.agg_price_model_coefficient")
@@ -90,6 +90,26 @@ def verify_price_model(spark, gold):
         "factor = 'flag' AND NOT is_reference AND (std_error IS NULL OR std_error <= 0)"
     ).count() == 0
 
+    checks["price_model_interval_80_valid"] = model.filter(
+        "interval_lower_per_m2 IS NULL OR interval_upper_per_m2 IS NULL OR interval_lower_per_m2 <= 0 "
+        "OR interval_lower_per_m2 > interval_upper_per_m2"
+    ).count() == 0
+    checks["price_model_segment_reliability_valid"] = model.filter(
+        ~F.col("segment_reliability").isin(*RELIABILITY_LEVELS) | F.col("segment_reliability").isNull()
+    ).count() == 0
+    contributions = F.col("shap_contributions")
+    additivity_gap = F.abs(
+        F.col("shap_base_value") + F.aggregate(contributions, F.lit(0.0), lambda total, item: total + item["contribution"])
+        - F.col("predicted_price_per_m2")
+    )
+    shap_bad = model.filter(
+        F.col("shap_base_value").isNull() | (F.col("shap_base_value") <= 0) | contributions.isNull() | (F.size(contributions) == 0)
+        | (F.size(F.array_distinct(F.transform(contributions, lambda item: item["feature"]))) != F.size(contributions))
+        | (additivity_gap > 0.01)
+    ).count()
+    metrics["price_model_shap_invalid_rows"] = shap_bad
+    checks["price_model_shap_additive_and_unique"] = shap_bad == 0
+
     summary_path = Path(__file__).resolve().parents[2] / "docs/validation/price_model_summary.json"
     summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
     checks["price_model_summary_matches_table"] = (
@@ -97,4 +117,7 @@ def verify_price_model(spark, gold):
         and summary.get("scope", {}).get("listings_in_scope") == rows
         and summary.get("model_version") == MODEL_VERSION
     )
+    coverage = summary.get("interval_80", {}).get("coverage_overall", {}).get("coverage")
+    metrics["price_model_interval_80_coverage"] = coverage
+    checks["price_model_interval_80_coverage_near_nominal"] = coverage is not None and abs(coverage - INTERVAL_COVERAGE) <= 0.05
     return checks, metrics

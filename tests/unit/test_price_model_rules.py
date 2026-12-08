@@ -3,7 +3,7 @@ import random
 from collections import defaultdict
 
 from src.gold.price_model_rules import (
-    INTERCEPT, MIN_LEVEL_TRAIN_ROWS, OTHER_LOCATION, build_vocabulary, cholesky, cholesky_solve,
+    INTERCEPT, MIN_LEVEL_TRAIN_ROWS, OTHER_LOCATION, build_vocabulary, cholesky, cholesky_solve, column_means,
     design_indices, fit_ridge, inverse_diagonal, listing_terms, log_residual_sse, location_level, normal_equation_entries,
     predict_log, premium_pct, regression_metrics,
 )
@@ -244,3 +244,101 @@ def test_coefficient_sse_uses_pure_model_prediction_not_blend():
         blended = [math.exp(weight * math.log(m) + (1 - weight) * math.log(b)) for m, b in zip(model, baseline)]
         assert blended != model or weight == 1.0
         assert close(log_residual_sse(zip(actual, model)), expected)
+
+
+def _fitted_category():
+    rng = random.Random(7)
+    counts = defaultdict(int)
+    rows = []
+    for _ in range(400):
+        terms = ["location=d:%d" % rng.choice([1, 2, 3]), "area_band=%d" % rng.choice([2, 3]), "room_band=%d" % rng.choice([1, 2])]
+        if rng.random() < 0.4:
+            terms.append("flag=title_has_legal")
+        if rng.random() < 0.3:
+            terms.append("flag=title_has_elevator")
+        rows.append(terms)
+        for term in terms:
+            counts[term] += 1
+    vocab = build_vocabulary(counts)
+    entries = defaultdict(float)
+    for terms in rows:
+        columns, _ = design_indices(terms, vocab)
+        y = 3.0 + 0.2 * ("location=d:2" in terms) - 0.1 * ("flag=title_has_legal" in terms) + rng.gauss(0, 0.1)
+        for key, value in normal_equation_entries(columns, y):
+            entries[key] += value
+    beta, _ = fit_ridge(entries, vocab.size)
+    return vocab, beta, column_means(entries, vocab.size), rows
+
+
+def test_column_means_are_training_shares():
+    vocab, _, means, rows = _fitted_category()
+    assert means[0] == 1.0
+    position = vocab.index["flag=title_has_legal"]
+    assert close(means[position], sum("flag=title_has_legal" in terms for terms in rows) / len(rows))
+
+
+def test_shap_explanation_is_additive_and_unique():
+    from src.gold.listing_check_rules import valid_shap
+    from src.gold.price_model_rules import build_shap_model, shap_explain
+
+    vocab, beta, means, rows = _fitted_category()
+    model = build_shap_model(vocab, beta, means)
+    for weight, baseline in ((1.0, 40.0), (0.7, 35.0), (0.4, 60.0)):
+        for terms in rows[:60]:
+            columns, _ = design_indices(terms, vocab)
+            log_price = weight * predict_log(columns, beta) + (1 - weight) * math.log(baseline)
+            predicted = round(math.exp(log_price), 2)
+            base, contributions = shap_explain(model, columns, weight, baseline, predicted, False)
+            names = [name for name, _ in contributions]
+            assert len(set(names)) == len(names)
+            assert abs(base + math.fsum(value for _, value in contributions) - predicted) < 1e-6
+            assert valid_shap(base, predicted, [{"feature": n, "contribution": v} for n, v in contributions])
+
+
+def test_shap_direction_follows_coefficient():
+    from src.gold.price_model_rules import build_shap_model, shap_explain
+
+    vocab, beta, means, _ = _fitted_category()
+    model = build_shap_model(vocab, beta, means)
+    columns, _ = design_indices(["location=d:2", "area_band=3", "room_band=2"], vocab)
+    predicted = round(math.exp(predict_log(columns, beta)), 2)
+    _, contributions = shap_explain(model, columns, 1.0, predicted, predicted, False)
+    by_name = dict(contributions)
+    assert by_name["location"] > 0
+    assert by_name["flag=title_has_legal"] > 0
+
+
+def test_shap_baseline_only_row():
+    from src.gold.price_model_rules import BASELINE_FEATURE, build_shap_model, shap_explain
+
+    vocab, beta, means, _ = _fitted_category()
+    base, contributions = shap_explain(build_shap_model(vocab, beta, means), [0], 0.5, 50.0, 52.5, True)
+    assert base == 52.5 and contributions == [(BASELINE_FEATURE, 0.0)]
+
+
+def test_quantile_and_interval_bounds():
+    from src.gold.price_model_rules import interval_bounds, quantile
+
+    assert quantile([], 0.5) is None
+    assert close(quantile([1, 2, 3, 4, 5], 0.25), 2.0)
+    assert close(quantile([1, 2, 3, 4], 0.5), 2.5)
+    lower, upper = interval_bounds(100.0, -0.2, 0.3)
+    assert lower == round(100 * math.exp(-0.2), 2) and upper == round(100 * math.exp(0.3), 2)
+    assert interval_bounds(100.0, 0.3, -0.2) == (lower, upper)
+    assert 0 < lower <= 100.0 <= upper
+
+
+def test_reliability_label_thresholds():
+    from src.gold.price_model_rules import (
+        RELIABILITY_HIGH_MAX_APE, RELIABILITY_MEDIUM_MAX_APE, RELIABILITY_MIN_ROWS, reliability_label,
+    )
+
+    high, medium, rows = RELIABILITY_HIGH_MAX_APE, RELIABILITY_MEDIUM_MAX_APE, RELIABILITY_MIN_ROWS
+    assert high < medium
+    assert reliability_label(None, 0.1) == "LOW"
+    assert reliability_label(rows - 1, 0.05) == "LOW"
+    assert reliability_label(rows, None) == "LOW"
+    assert reliability_label(rows, high) == "HIGH"
+    assert reliability_label(rows, high + 0.001) == "MEDIUM"
+    assert reliability_label(rows, medium) == "MEDIUM"
+    assert reliability_label(rows, medium + 0.001) == "LOW"
