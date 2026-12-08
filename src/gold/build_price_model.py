@@ -45,10 +45,11 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.gold.gold_common import FLAG_COLUMNS, representatives, write_summary
 from src.gold.gold_rules import MIN_PEER_GROUP_SIZE, MODEL_CATEGORY_LABELS, UNKNOWN_KEY, UNKNOWN_LABEL, load_bands
 from src.gold.price_model_rules import (
-    BLEND_CONFIG_PATH, DISTANCE_EDGES_KM, INTERCEPT, MIN_LEVEL_TRAIN_ROWS, MODEL_CATEGORY_KEYS, MODEL_VERSION, OTHER_LOCATION, RIDGE_LAMBDA,
-    SPLIT_SEED, TRAIN_PERCENT, TRIM_QUANTILES, build_vocabulary, design_indices, fit_ridge, inverse_diagonal, log_residual_sse,
-    listing_terms, load_blend_config, location_level, normal_equation_entries, predict_log, premium_pct, regression_metrics,
-    term_factor, term_level,
+    BLEND_CONFIG_PATH, CALIBRATION_BUCKETS, COVERAGE_BUCKETS, DISTANCE_EDGES_KM, INTERCEPT, INTERVAL_COVERAGE, INTERVAL_LOWER_QUANTILE,
+    INTERVAL_UPPER_QUANTILE, MIN_LEVEL_TRAIN_ROWS, MODEL_CATEGORY_KEYS, MODEL_VERSION, OTHER_LOCATION, RELIABILITY_HIGH_MAX_APE,
+    RELIABILITY_MEDIUM_MAX_APE, RELIABILITY_MIN_ROWS, RIDGE_LAMBDA, SPLIT_SEED, TRAIN_PERCENT, TRIM_QUANTILES, build_shap_model,
+    build_vocabulary, column_means, design_indices, fit_ridge, inverse_diagonal, log_residual_sse, listing_terms, load_blend_config,
+    location_level, normal_equation_entries, predict_log, premium_pct, regression_metrics, shap_explain, term_factor, term_level,
 )
 
 CATEGORIES = {key: (code, label) for code, (key, label) in MODEL_CATEGORY_LABELS.items()}
@@ -68,6 +69,12 @@ BASELINE_LEVELS = (
 MODELLED_LOCATION_LEVELS = ("DISTRICT", "PROVINCE")
 TERM_COLUMNS = ["property_category_key", "location_key", "province_name", "location_level", "area_band_key", "room_band_key",
                 "district_train_rows", "pooled_train_rows", "distance_to_center_km", "ward", *FLAG_COLUMNS]
+
+
+def hash_bucket():
+    from pyspark.sql import functions as F
+
+    return F.pmod(F.xxhash64(F.lit(SPLIT_SEED), F.col("source_id")), F.lit(100))
 
 
 def split_expression():
@@ -197,6 +204,10 @@ def main() -> None:
         entries[category][(i, j)] = value
     models = {category: fit_ridge(entries[category], vocab.size) for category, vocab in vocabularies.items()}
     beta_broadcast = spark.sparkContext.broadcast({category: beta for category, (beta, _) in models.items()})
+    shap_broadcast = spark.sparkContext.broadcast({
+        category: build_shap_model(vocab, models[category][0], column_means(entries[category], vocab.size))
+        for category, vocab in vocabularies.items()
+    })
 
     def predict(row: Any) -> tuple[str, str, float, int]:
         category = row["property_category_key"]
@@ -244,7 +255,7 @@ def main() -> None:
     predicted = F.when(baseline_only, baseline_price).otherwise(
         F.exp(weight * F.col("predicted_log") + (F.lit(1.0) - weight) * F.log(baseline_price))
     )
-    fact = assessed.select(
+    scored = assessed.select(
         "source_id", "property_category_key", "location_key", "location_level", "area_band_key", "room_band_key",
         "split", "is_outlier_trimmed", "model_location_term", "price_per_m2",
         F.round(predicted, 2).alias("predicted_price_per_m2"),
@@ -258,6 +269,57 @@ def main() -> None:
         "n_unseen_terms",
         F.lit(MODEL_VERSION).alias("model_version"),
     )
+
+    shap_input = assessed.select(
+        "source_id", *TERM_COLUMNS, F.round(predicted, 2).alias("_predicted"), baseline_price.alias("_baseline"),
+        weight.alias("_weight"), baseline_only.alias("_baseline_only"),
+    )
+
+    def explain(row: Any) -> tuple[str, float, list[tuple[str, float]]]:
+        category = row["property_category_key"]
+        columns, _ = design_indices(row_terms(row), vocab_broadcast.value[category])
+        base, contributions = shap_explain(shap_broadcast.value[category], columns, float(row["_weight"]), float(row["_baseline"]),
+                                           float(row["_predicted"]), bool(row["_baseline_only"]))
+        return row["source_id"], float(base), [(name, float(value)) for name, value in contributions]
+
+    shap_schema = T.StructType([
+        T.StructField("source_id", T.StringType(), False),
+        T.StructField("shap_base_value", T.DoubleType(), False),
+        T.StructField("shap_contributions", T.ArrayType(T.StructType([
+            T.StructField("feature", T.StringType(), False),
+            T.StructField("contribution", T.DoubleType(), False),
+        ])), False),
+    ])
+    shap_values = spark.createDataFrame(shap_input.rdd.map(explain), shap_schema)
+
+    calibration_low, calibration_high = CALIBRATION_BUCKETS
+    calibration = scored.filter(
+        (F.col("split") == "test") & ~F.col("is_outlier_trimmed")
+        & (hash_bucket() >= calibration_low) & (hash_bucket() < calibration_high)
+    )
+    interval_quantiles = calibration.groupBy("property_category_key").agg(
+        F.expr(f"percentile(residual_log, array({INTERVAL_LOWER_QUANTILE}, {INTERVAL_UPPER_QUANTILE}))").alias("_interval_q")
+    )
+    segment_error = calibration.groupBy("property_category_key", "location_level").agg(
+        F.count("*").alias("_segment_rows"),
+        F.expr("percentile(abs(1 - predicted_price_per_m2 / price_per_m2), 0.5)").alias("_segment_median_ape"),
+    )
+    reliability = (
+        F.when(F.col("_segment_rows").isNull() | (F.col("_segment_rows") < RELIABILITY_MIN_ROWS) | F.col("_segment_median_ape").isNull(), F.lit("LOW"))
+        .when(F.col("_segment_median_ape") <= RELIABILITY_HIGH_MAX_APE, F.lit("HIGH"))
+        .when(F.col("_segment_median_ape") <= RELIABILITY_MEDIUM_MAX_APE, F.lit("MEDIUM"))
+        .otherwise(F.lit("LOW"))
+    )
+    fact = (
+        scored.join(interval_quantiles, "property_category_key", "left")
+        .join(segment_error, ["property_category_key", "location_level"], "left")
+        .join(shap_values, "source_id", "left")
+        .withColumn("interval_lower_per_m2", F.round(F.col("predicted_price_per_m2") * F.exp(F.col("_interval_q")[0]), 2))
+        .withColumn("interval_upper_per_m2", F.round(F.col("predicted_price_per_m2") * F.exp(F.col("_interval_q")[1]), 2))
+        .withColumn("segment_reliability", reliability)
+        .drop("_interval_q", "_segment_rows", "_segment_median_ape")
+    )
+    segment_stats = segment_error.collect()
     write_iceberg_table(fact, f"{gold}.fact_listing_price_model")
     written = spark.table(f"{gold}.fact_listing_price_model")
 
@@ -376,6 +438,26 @@ def main() -> None:
             and model_level["mae"] < baseline_level_metrics["mae"],
         }
     split_counts = Counter((row[1], bool(row[2])) for row in rows)
+    coverage_low, coverage_high = COVERAGE_BUCKETS
+    coverage_rows = written.filter(
+        (F.col("split") == "test") & ~F.col("is_outlier_trimmed") & (hash_bucket() >= coverage_low) & (hash_bucket() < coverage_high)
+    ).withColumn("_covered", F.col("price_per_m2").between(F.col("interval_lower_per_m2"), F.col("interval_upper_per_m2")).cast("int"))
+    coverage_by_category = {
+        CATEGORIES[row["property_category_key"]][0]: {"n": int(row["n"]), "coverage": round(float(row["coverage"]), 6),
+                                                       "median_relative_width": round(float(row["width"]), 6)}
+        for row in coverage_rows.groupBy("property_category_key").agg(
+            F.count("*").alias("n"), F.avg("_covered").alias("coverage"),
+            F.expr("percentile((interval_upper_per_m2 - interval_lower_per_m2) / predicted_price_per_m2, 0.5)").alias("width"),
+        ).collect()
+    }
+    coverage_overall = coverage_rows.agg(F.count("*").alias("n"), F.avg("_covered").alias("coverage")).collect()[0]
+    reliability_counts = {
+        str(row["segment_reliability"]): int(row["count"]) for row in written.groupBy("segment_reliability").count().collect()
+    }
+    shap_gap = written.select(
+        F.max(F.abs(F.col("shap_base_value") + F.aggregate("shap_contributions", F.lit(0.0), lambda total, item: total + item["contribution"])
+                    - F.col("predicted_price_per_m2"))).alias("gap")
+    ).collect()[0]["gap"]
     summary = {
         "started_at": started_at.isoformat(),
         "finished_at": datetime.now(timezone.utc).isoformat(),
@@ -400,6 +482,31 @@ def main() -> None:
                         f"{MIN_PEER_GROUP_SIZE} listings) -> category median",
         },
         "scope": scope,
+        "interval_80": {
+            "method": "prediction * exp(q) with q = 10% and 90% quantiles of the log residual per category, measured on held-out calibration rows",
+            "nominal_coverage": INTERVAL_COVERAGE,
+            "calibration_hash_buckets": list(CALIBRATION_BUCKETS),
+            "coverage_hash_buckets": list(COVERAGE_BUCKETS),
+            "coverage_overall": {"n": int(coverage_overall["n"]), "coverage": round(float(coverage_overall["coverage"]), 6)},
+            "coverage_by_category": coverage_by_category,
+            "note": "Calibration and coverage rows are disjoint test rows chosen by hash, so coverage is optimistic compared with a time-based split.",
+        },
+        "segment_reliability": {
+            "definition": "median absolute percentage error of the final prediction on calibration rows of the category x location level segment",
+            "min_rows": RELIABILITY_MIN_ROWS,
+            "high_max_median_ape": RELIABILITY_HIGH_MAX_APE,
+            "medium_max_median_ape": RELIABILITY_MEDIUM_MAX_APE,
+            "rows_by_label": reliability_counts,
+            "segments": [
+                {"category": CATEGORIES[row["property_category_key"]][0], "location_level": row["location_level"],
+                 "calibration_rows": int(row["_segment_rows"]), "median_ape": round(float(row["_segment_median_ape"]), 6)}
+                for row in sorted(segment_stats, key=lambda item: (item["property_category_key"], str(item["location_level"])))
+            ],
+        },
+        "shap": {
+            "method": "additive attribution of the log model by factor (centred on training means, scaled by blend weight), shared on price/m2 by log-share; baseline-only rows carry one zero feature",
+            "max_additivity_gap_per_m2": round(float(shap_gap), 8) if shap_gap is not None else None,
+        },
         "rows": {
             "train_fit": split_counts[("train", False)],
             "train_trimmed": split_counts[("train", True)],

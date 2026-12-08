@@ -44,6 +44,18 @@ RIDGE_LAMBDA = 1.0
 
 TRIM_QUANTILES = (0.01, 0.99)
 
+INTERVAL_COVERAGE = 0.8
+INTERVAL_LOWER_QUANTILE = (1 - INTERVAL_COVERAGE) / 2
+INTERVAL_UPPER_QUANTILE = 1 - INTERVAL_LOWER_QUANTILE
+CALIBRATION_BUCKETS = (80, 90)
+COVERAGE_BUCKETS = (90, 100)
+RELIABILITY_MIN_ROWS = 30
+RELIABILITY_HIGH_MAX_APE = 0.24
+RELIABILITY_MEDIUM_MAX_APE = 0.30
+RELIABILITY_LEVELS = ("HIGH", "MEDIUM", "LOW")
+BASELINE_FEATURE = "peer_baseline"
+SHAP_DECIMALS = 4
+
 FACTORS = ("location", "area_band", "room_band", "dist_band")
 
 
@@ -346,3 +358,92 @@ def regression_metrics(pairs: Iterable[tuple[float, float]]) -> dict[str, float 
         "median_ape": round(median(ape), 6),
         "r2_log": round(1 - sse / sst, 6) if sst > 0 else None,
     }
+
+
+def quantile(values: Sequence[float], q: float) -> float | None:
+    ordered = sorted(values)
+    if not ordered:
+        return None
+    position = q * (len(ordered) - 1)
+    below = math.floor(position)
+    above = math.ceil(position)
+    return ordered[below] + (ordered[above] - ordered[below]) * (position - below)
+
+
+def interval_bounds(predicted: float, lower_log: float, upper_log: float) -> tuple[float, float]:
+    """80% interval of price/m2: the prediction scaled by calibration quantiles of the log residual."""
+
+    low, high = sorted((lower_log, upper_log))
+    return round(predicted * math.exp(low), 2), round(predicted * math.exp(high), 2)
+
+
+def reliability_label(calibration_rows: int | None, median_ape: float | None) -> str:
+    """HIGH/MEDIUM/LOW from the measured median absolute percentage error of a segment."""
+
+    if not calibration_rows or calibration_rows < RELIABILITY_MIN_ROWS or median_ape is None:
+        return "LOW"
+    if median_ape <= RELIABILITY_HIGH_MAX_APE:
+        return "HIGH"
+    if median_ape <= RELIABILITY_MEDIUM_MAX_APE:
+        return "MEDIUM"
+    return "LOW"
+
+
+def column_means(entries: Mapping[tuple[int, int], float], size: int) -> list[float]:
+    """Mean of every 0/1 model column over the training rows, from the summed X'X (row 0 is the intercept)."""
+
+    rows = entries[(0, 0)]
+    return [1.0] + [entries.get((0, column), 0.0) / rows for column in range(1, size)]
+
+
+def shap_feature(term: str) -> str:
+    return term if term_factor(term) == "flag" else term_factor(term)
+
+
+@dataclass(frozen=True)
+class ShapModel:
+    """Per-category constants for additive explanations of the linear log model."""
+
+    beta: tuple[float, ...]
+    feature_of: tuple[str, ...]
+    offsets: tuple[tuple[str, float], ...]
+    base_log: float
+
+
+def build_shap_model(vocabulary: Vocabulary, beta: Sequence[float], means: Sequence[float]) -> ShapModel:
+    offsets: dict[str, float] = {}
+    base_log = beta[0]
+    feature_of = [INTERCEPT]
+    for position in range(1, vocabulary.size):
+        name = shap_feature(vocabulary.terms[position])
+        feature_of.append(name)
+        offsets[name] = offsets.get(name, 0.0) - beta[position] * means[position]
+        base_log += beta[position] * means[position]
+    return ShapModel(tuple(beta), tuple(feature_of), tuple(sorted(offsets.items())), base_log)
+
+
+def shap_explain(model: ShapModel, columns: Iterable[int], weight: float, baseline_price: float,
+                 predicted: float, baseline_only: bool) -> tuple[float, list[tuple[str, float]]]:
+    """Additive explanation on the price/m2 scale: base + sum(contributions) == predicted.
+
+    In log space the model is intercept + sum of present columns. Each factor's
+    effect is its present columns minus their training mean, scaled by the
+    blend weight. The baseline part goes into the base value. The price/m2 gap
+    between prediction and base is shared by log-share: E * effect * expm1(S)/S
+    with E = exp(base) and S the summed log effect.
+    """
+
+    if baseline_only:
+        return round(predicted, SHAP_DECIMALS), [(BASELINE_FEATURE, 0.0)]
+    effects = dict(model.offsets)
+    for column in columns:
+        if column:
+            effects[model.feature_of[column]] += model.beta[column]
+    effects = {name: weight * value for name, value in effects.items()}
+    base_log = weight * model.base_log + (1 - weight) * math.log(baseline_price)
+    total = math.fsum(effects.values())
+    scale = 1.0 if abs(total) < 1e-12 else math.expm1(total) / total
+    anchor = math.exp(base_log)
+    contributions = [(name, round(anchor * value * scale, SHAP_DECIMALS)) for name, value in sorted(effects.items())]
+    base = round(predicted - math.fsum(value for _, value in contributions), SHAP_DECIMALS)
+    return base, contributions
