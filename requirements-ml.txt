@@ -1,0 +1,6 @@
+# Optional ML environment for src/quality/bq2_model_comparison.py (outside the Spark/Airflow pipeline).
+# python -m venv .venv-ml; .\.venv-ml\Scripts\python.exe -m pip install -r requirements-ml.txt
+numpy>=1.26,<3
+pandas>=2.2,<4
+scipy>=1.12,<2
+scikit-learn>=1.5,<2

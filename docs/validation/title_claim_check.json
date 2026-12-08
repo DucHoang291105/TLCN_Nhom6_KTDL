@@ -1,0 +1,925 @@
+{
+  "started_at": "2026-12-08T16:13:23.004999+00:00",
+  "finished_at": "2026-12-08T16:13:48.373369+00:00",
+  "inputs": [
+    "lakehouse.gold.fact_listing",
+    "lakehouse.gold.fact_listing_price_assessment",
+    "lakehouse.gold.fact_listing_price_model"
+  ],
+  "scope": "representative sale listings; title wording compared with the published peer-group position",
+  "claim_patterns": {
+    "cat_lo": "cắt\\s+lỗ",
+    "ban_gap": "bán\\s+gấp",
+    "ngop": "\\bng[ộợ]p\\b",
+    "can_tien": "kẹt\\s+tiền|cần\\s+tiền|cần\\s+vốn",
+    "ban_nhanh": "bán\\s+nhanh|bán\\s+lẹ"
+  },
+  "listings": 135155,
+  "assessed_listings": 130699,
+  "listings_with_claim": {
+    "cat_lo": 1024,
+    "ban_gap": 10360,
+    "ngop": 1417,
+    "any_primary": 12215,
+    "can_tien": 1376,
+    "ban_nhanh": 3651,
+    "any_claim": 16113
+  },
+  "share_with_primary_claim": 0.090378,
+  "comparison_by_claim": {
+    "cat_lo": {
+      "with_claim": {
+        "n": 951,
+        "below_p25": 293,
+        "above_p75": 183,
+        "share_below_p25": 0.308097,
+        "share_above_p75": 0.192429,
+        "median_price_ratio": 0.937981
+      },
+      "without_claim": {
+        "n": 115233,
+        "below_p25": 27366,
+        "above_p75": 30654,
+        "share_below_p25": 0.237484,
+        "share_above_p75": 0.266018,
+        "median_price_ratio": 1.006621
+      },
+      "share_below_p25_difference": {
+        "difference": 0.070613,
+        "ci95": [
+          0.041982,
+          0.10078
+        ]
+      },
+      "share_above_p75_difference": {
+        "difference": -0.073589,
+        "ci95": [
+          -0.097523,
+          -0.047193
+        ]
+      },
+      "mean_log_price_ratio_difference": {
+        "difference": -0.100398,
+        "ci95": [
+          -0.13245,
+          -0.068347
+        ]
+      },
+      "category_standardised": {
+        "covered_claim_rows": 951,
+        "observed_share_below_p25": 0.308097,
+        "expected_share_below_p25": 0.228,
+        "observed_minus_expected": 0.080096
+      }
+    },
+    "ban_gap": {
+      "with_claim": {
+        "n": 9962,
+        "below_p25": 3631,
+        "above_p75": 1660,
+        "share_below_p25": 0.364485,
+        "share_above_p75": 0.166633,
+        "median_price_ratio": 0.885538
+      },
+      "without_claim": {
+        "n": 115233,
+        "below_p25": 27366,
+        "above_p75": 30654,
+        "share_below_p25": 0.237484,
+        "share_above_p75": 0.266018,
+        "median_price_ratio": 1.006621
+      },
+      "share_below_p25_difference": {
+        "difference": 0.127001,
+        "ci95": [
+          0.117286,
+          0.136813
+        ]
+      },
+      "share_above_p75_difference": {
+        "difference": -0.099384,
+        "ci95": [
+          -0.107015,
+          -0.091516
+        ]
+      },
+      "mean_log_price_ratio_difference": {
+        "difference": -0.169042,
+        "ci95": [
+          -0.180764,
+          -0.15732
+        ]
+      },
+      "category_standardised": {
+        "covered_claim_rows": 9962,
+        "observed_share_below_p25": 0.364485,
+        "expected_share_below_p25": 0.22864,
+        "observed_minus_expected": 0.135845
+      }
+    },
+    "ngop": {
+      "with_claim": {
+        "n": 1372,
+        "below_p25": 471,
+        "above_p75": 224,
+        "share_below_p25": 0.343294,
+        "share_above_p75": 0.163265,
+        "median_price_ratio": 0.903717
+      },
+      "without_claim": {
+        "n": 115233,
+        "below_p25": 27366,
+        "above_p75": 30654,
+        "share_below_p25": 0.237484,
+        "share_above_p75": 0.266018,
+        "median_price_ratio": 1.006621
+      },
+      "share_below_p25_difference": {
+        "difference": 0.10581,
+        "ci95": [
+          0.081032,
+          0.131458
+        ]
+      },
+      "share_above_p75_difference": {
+        "difference": -0.102752,
+        "ci95": [
+          -0.12154,
+          -0.082102
+        ]
+      },
+      "mean_log_price_ratio_difference": {
+        "difference": -0.195483,
+        "ci95": [
+          -0.227161,
+          -0.163805
+        ]
+      },
+      "category_standardised": {
+        "covered_claim_rows": 1372,
+        "observed_share_below_p25": 0.343294,
+        "expected_share_below_p25": 0.237386,
+        "observed_minus_expected": 0.105909
+      }
+    },
+    "any_primary": {
+      "with_claim": {
+        "n": 11718,
+        "below_p25": 4184,
+        "above_p75": 1994,
+        "share_below_p25": 0.357058,
+        "share_above_p75": 0.170166,
+        "median_price_ratio": 0.892073
+      },
+      "without_claim": {
+        "n": 115233,
+        "below_p25": 27366,
+        "above_p75": 30654,
+        "share_below_p25": 0.237484,
+        "share_above_p75": 0.266018,
+        "median_price_ratio": 1.006621
+      },
+      "share_below_p25_difference": {
+        "difference": 0.119573,
+        "ci95": [
+          0.110601,
+          0.128631
+        ]
+      },
+      "share_above_p75_difference": {
+        "difference": -0.095852,
+        "ci95": [
+          -0.10302,
+          -0.088487
+        ]
+      },
+      "mean_log_price_ratio_difference": {
+        "difference": -0.164015,
+        "ci95": [
+          -0.174852,
+          -0.153178
+        ]
+      },
+      "category_standardised": {
+        "covered_claim_rows": 11718,
+        "observed_share_below_p25": 0.357058,
+        "expected_share_below_p25": 0.229306,
+        "observed_minus_expected": 0.127751
+      }
+    },
+    "can_tien": {
+      "with_claim": {
+        "n": 1310,
+        "below_p25": 497,
+        "above_p75": 214,
+        "share_below_p25": 0.379389,
+        "share_above_p75": 0.163359,
+        "median_price_ratio": 0.864122
+      },
+      "without_claim": {
+        "n": 115233,
+        "below_p25": 27366,
+        "above_p75": 30654,
+        "share_below_p25": 0.237484,
+        "share_above_p75": 0.266018,
+        "median_price_ratio": 1.006621
+      },
+      "share_below_p25_difference": {
+        "difference": 0.141905,
+        "ci95": [
+          0.1159,
+          0.168611
+        ]
+      },
+      "share_above_p75_difference": {
+        "difference": -0.102659,
+        "ci95": [
+          -0.121861,
+          -0.081506
+        ]
+      },
+      "mean_log_price_ratio_difference": {
+        "difference": -0.189879,
+        "ci95": [
+          -0.222218,
+          -0.157539
+        ]
+      },
+      "category_standardised": {
+        "covered_claim_rows": 1310,
+        "observed_share_below_p25": 0.379389,
+        "expected_share_below_p25": 0.228903,
+        "observed_minus_expected": 0.150486
+      }
+    },
+    "ban_nhanh": {
+      "with_claim": {
+        "n": 3512,
+        "below_p25": 1265,
+        "above_p75": 626,
+        "share_below_p25": 0.360194,
+        "share_above_p75": 0.178246,
+        "median_price_ratio": 0.883479
+      },
+      "without_claim": {
+        "n": 115233,
+        "below_p25": 27366,
+        "above_p75": 30654,
+        "share_below_p25": 0.237484,
+        "share_above_p75": 0.266018,
+        "median_price_ratio": 1.006621
+      },
+      "share_below_p25_difference": {
+        "difference": 0.12271,
+        "ci95": [
+          0.106801,
+          0.138917
+        ]
+      },
+      "share_above_p75_difference": {
+        "difference": -0.087772,
+        "ci95": [
+          -0.100339,
+          -0.074518
+        ]
+      },
+      "mean_log_price_ratio_difference": {
+        "difference": -0.157097,
+        "ci95": [
+          -0.176157,
+          -0.138037
+        ]
+      },
+      "category_standardised": {
+        "covered_claim_rows": 3512,
+        "observed_share_below_p25": 0.360194,
+        "expected_share_below_p25": 0.223369,
+        "observed_minus_expected": 0.136825
+      }
+    }
+  },
+  "comparison_by_source_primary_claim": {
+    "alonhadat": {
+      "listings": 1238,
+      "with_primary_claim": 87,
+      "assessed_with_primary_claim": 87,
+      "comparison": {
+        "with_claim": {
+          "n": 87,
+          "below_p25": 20,
+          "above_p75": 22,
+          "share_below_p25": 0.229885,
+          "share_above_p75": 0.252874,
+          "median_price_ratio": 1.015172
+        },
+        "without_claim": {
+          "n": 1135,
+          "below_p25": 198,
+          "above_p75": 411,
+          "share_below_p25": 0.174449,
+          "share_above_p75": 0.362115,
+          "median_price_ratio": 1.125
+        },
+        "share_below_p25_difference": {
+          "difference": 0.055436,
+          "ci95": [
+            -0.023877,
+            0.156339
+          ]
+        },
+        "share_above_p75_difference": {
+          "difference": -0.109241,
+          "ci95": [
+            -0.193696,
+            -0.005113
+          ]
+        },
+        "mean_log_price_ratio_difference": {
+          "difference": -0.222158,
+          "ci95": [
+            -0.343494,
+            -0.100823
+          ]
+        },
+        "category_standardised": {
+          "covered_claim_rows": 85,
+          "observed_share_below_p25": 0.235294,
+          "expected_share_below_p25": 0.17541,
+          "observed_minus_expected": 0.059884
+        }
+      }
+    },
+    "batdongsan": {
+      "listings": 47039,
+      "with_primary_claim": 5408,
+      "assessed_with_primary_claim": 4971,
+      "comparison": {
+        "with_claim": {
+          "n": 4971,
+          "below_p25": 1107,
+          "above_p75": 1242,
+          "share_below_p25": 0.222692,
+          "share_above_p75": 0.249849,
+          "median_price_ratio": 1.01824
+        },
+        "without_claim": {
+          "n": 36994,
+          "below_p25": 7151,
+          "above_p75": 10966,
+          "share_below_p25": 0.193302,
+          "share_above_p75": 0.296426,
+          "median_price_ratio": 1.058219
+        },
+        "share_below_p25_difference": {
+          "difference": 0.02939,
+          "ci95": [
+            0.017338,
+            0.041826
+          ]
+        },
+        "share_above_p75_difference": {
+          "difference": -0.046577,
+          "ci95": [
+            -0.059306,
+            -0.033504
+          ]
+        },
+        "mean_log_price_ratio_difference": {
+          "difference": -0.049491,
+          "ci95": [
+            -0.065022,
+            -0.033959
+          ]
+        },
+        "category_standardised": {
+          "covered_claim_rows": 4971,
+          "observed_share_below_p25": 0.222692,
+          "expected_share_below_p25": 0.194021,
+          "observed_minus_expected": 0.02867
+        }
+      }
+    },
+    "chotot": {
+      "listings": 7825,
+      "with_primary_claim": 618,
+      "assessed_with_primary_claim": 618,
+      "comparison": {
+        "with_claim": {
+          "n": 618,
+          "below_p25": 152,
+          "above_p75": 151,
+          "share_below_p25": 0.245955,
+          "share_above_p75": 0.244337,
+          "median_price_ratio": 1.0
+        },
+        "without_claim": {
+          "n": 7010,
+          "below_p25": 1514,
+          "above_p75": 1972,
+          "share_below_p25": 0.215977,
+          "share_above_p75": 0.281312,
+          "median_price_ratio": 1.02662
+        },
+        "share_below_p25_difference": {
+          "difference": 0.029978,
+          "ci95": [
+            -0.003788,
+            0.066677
+          ]
+        },
+        "share_above_p75_difference": {
+          "difference": -0.036976,
+          "ci95": [
+            -0.070919,
+            -8.9e-05
+          ]
+        },
+        "mean_log_price_ratio_difference": {
+          "difference": -0.033947,
+          "ci95": [
+            -0.077188,
+            0.009294
+          ]
+        },
+        "category_standardised": {
+          "covered_claim_rows": 618,
+          "observed_share_below_p25": 0.245955,
+          "expected_share_below_p25": 0.212626,
+          "observed_minus_expected": 0.033329
+        }
+      }
+    },
+    "guland": {
+      "listings": 54322,
+      "with_primary_claim": 2428,
+      "assessed_with_primary_claim": 2389,
+      "comparison": {
+        "with_claim": {
+          "n": 2389,
+          "below_p25": 883,
+          "above_p75": 385,
+          "share_below_p25": 0.369611,
+          "share_above_p75": 0.161155,
+          "median_price_ratio": 0.896772
+        },
+        "without_claim": {
+          "n": 50835,
+          "below_p25": 12025,
+          "above_p75": 13136,
+          "share_below_p25": 0.23655,
+          "share_above_p75": 0.258405,
+          "median_price_ratio": 1.0
+        },
+        "share_below_p25_difference": {
+          "difference": 0.133061,
+          "ci95": [
+            0.113571,
+            0.152955
+          ]
+        },
+        "share_above_p75_difference": {
+          "difference": -0.097249,
+          "ci95": [
+            -0.111953,
+            -0.081501
+          ]
+        },
+        "mean_log_price_ratio_difference": {
+          "difference": -0.238875,
+          "ci95": [
+            -0.263575,
+            -0.214176
+          ]
+        },
+        "category_standardised": {
+          "covered_claim_rows": 2389,
+          "observed_share_below_p25": 0.369611,
+          "expected_share_below_p25": 0.236172,
+          "observed_minus_expected": 0.133439
+        }
+      }
+    },
+    "homedy": {
+      "listings": 364,
+      "with_primary_claim": 58,
+      "assessed_with_primary_claim": 56,
+      "comparison": {
+        "with_claim": {
+          "n": 56,
+          "below_p25": 34,
+          "above_p75": 11,
+          "share_below_p25": 0.607143,
+          "share_above_p75": 0.196429,
+          "median_price_ratio": 0.48492
+        },
+        "without_claim": {
+          "n": 280,
+          "below_p25": 87,
+          "above_p75": 82,
+          "share_below_p25": 0.310714,
+          "share_above_p75": 0.292857,
+          "median_price_ratio": 1.0
+        },
+        "share_below_p25_difference": {
+          "difference": 0.296429,
+          "ci95": [
+            0.153952,
+            0.424247
+          ]
+        },
+        "share_above_p75_difference": {
+          "difference": -0.096429,
+          "ci95": [
+            -0.196489,
+            0.035519
+          ]
+        },
+        "mean_log_price_ratio_difference": {
+          "difference": -0.653108,
+          "ci95": [
+            -0.950461,
+            -0.355754
+          ]
+        },
+        "category_standardised": {
+          "covered_claim_rows": 56,
+          "observed_share_below_p25": 0.607143,
+          "expected_share_below_p25": 0.346722,
+          "observed_minus_expected": 0.26042
+        }
+      }
+    },
+    "luachonnhadat": {
+      "listings": 418,
+      "with_primary_claim": 0,
+      "assessed_with_primary_claim": 0
+    },
+    "mogi": {
+      "listings": 4514,
+      "with_primary_claim": 250,
+      "assessed_with_primary_claim": 235,
+      "comparison": {
+        "with_claim": {
+          "n": 235,
+          "below_p25": 69,
+          "above_p75": 48,
+          "share_below_p25": 0.293617,
+          "share_above_p75": 0.204255,
+          "median_price_ratio": 1.0
+        },
+        "without_claim": {
+          "n": 4039,
+          "below_p25": 953,
+          "above_p75": 1281,
+          "share_below_p25": 0.235949,
+          "share_above_p75": 0.317158,
+          "median_price_ratio": 1.055993
+        },
+        "share_below_p25_difference": {
+          "difference": 0.057668,
+          "ci95": [
+            0.001525,
+            0.120173
+          ]
+        },
+        "share_above_p75_difference": {
+          "difference": -0.112902,
+          "ci95": [
+            -0.161706,
+            -0.055033
+          ]
+        },
+        "mean_log_price_ratio_difference": {
+          "difference": -0.143706,
+          "ci95": [
+            -0.226899,
+            -0.060513
+          ]
+        },
+        "category_standardised": {
+          "covered_claim_rows": 235,
+          "observed_share_below_p25": 0.293617,
+          "expected_share_below_p25": 0.254832,
+          "observed_minus_expected": 0.038785
+        }
+      }
+    },
+    "muaban": {
+      "listings": 166,
+      "with_primary_claim": 15,
+      "assessed_with_primary_claim": 15
+    },
+    "nhadatvui": {
+      "listings": 19269,
+      "with_primary_claim": 3351,
+      "assessed_with_primary_claim": 3347,
+      "comparison": {
+        "with_claim": {
+          "n": 3347,
+          "below_p25": 1912,
+          "above_p75": 130,
+          "share_below_p25": 0.571258,
+          "share_above_p75": 0.038841,
+          "median_price_ratio": 0.668908
+        },
+        "without_claim": {
+          "n": 14375,
+          "below_p25": 5359,
+          "above_p75": 2551,
+          "share_below_p25": 0.3728,
+          "share_above_p75": 0.177461,
+          "median_price_ratio": 0.884615
+        },
+        "share_below_p25_difference": {
+          "difference": 0.198458,
+          "ci95": [
+            0.179842,
+            0.216897
+          ]
+        },
+        "share_above_p75_difference": {
+          "difference": -0.13862,
+          "ci95": [
+            -0.147367,
+            -0.129227
+          ]
+        },
+        "mean_log_price_ratio_difference": {
+          "difference": -0.191979,
+          "ci95": [
+            -0.212398,
+            -0.171559
+          ]
+        },
+        "category_standardised": {
+          "covered_claim_rows": 3347,
+          "observed_share_below_p25": 0.571258,
+          "expected_share_below_p25": 0.388083,
+          "observed_minus_expected": 0.183175
+        }
+      }
+    }
+  },
+  "model_residual_primary_claim": {
+    "test_rows_with_claim": 2256,
+    "test_rows_without_claim": 22141,
+    "mean_residual_log_with_claim": -0.115465,
+    "mean_residual_log_without_claim": 0.008028,
+    "difference": {
+      "difference": -0.123493,
+      "ci95": [
+        -0.14452,
+        -0.102466
+      ]
+    }
+  },
+  "manual_check_sample": [
+    {
+      "source_id": "batdongsan_40557521",
+      "source": "batdongsan",
+      "title": "Hot Deal,ngộp bank bán lỗ 1 tỷ căn góc 3PN 2WC Kingdom 101 góc, view hồ bơi cây xanh mát mẻ cả ngày",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "batdongsan_44751503",
+      "source": "batdongsan",
+      "title": "Bán gấp CH 2PN đẹp tòa W3 - view hồ Khách sạn Marriott - full NT - giá tốt hiếm có, chỉ 7 tỷ",
+      "price_position": "tren_p75"
+    },
+    {
+      "source_id": "batdongsan_45171870",
+      "source": "batdongsan",
+      "title": "Chủ kẹt tiền cần cắt lỗ bán căn hộ biển 32m2 giá 690 triệu - full nội thất (giá 100%)",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "batdongsan_45323995",
+      "source": "batdongsan",
+      "title": "Chủ bán gấp nhà Trường Thọ - giá hẻm nhưng sắp ra mặt tiền 30m",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "batdongsan_46094219",
+      "source": "batdongsan",
+      "title": "Cần bán gấp liền kề Thiên Nga cắt lỗ 2,8 tỷ thoáng đẹp ngay công viên Vinhomes Cổ Loa 0948 692 ***",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "batdongsan_46179304",
+      "source": "batdongsan",
+      "title": "Cần tiền bán cắt lỗ góc 3 ngủ full nội thất tại The Wisteria giá chỉ 6,x tỷ sổ đỏ sẵn giao dịch",
+      "price_position": "khong_du_du_lieu"
+    },
+    {
+      "source_id": "batdongsan_46237839",
+      "source": "batdongsan",
+      "title": "Cắt lỗ sâu căn biệt thự đồi FLC Hạ Long. Giá thiện chí để vào việc. LH:0359 618 ***",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "batdongsan_46319458",
+      "source": "batdongsan",
+      "title": "Bán cắt lỗ căn hộ 100m2, 3PN 2VS, full đồ đẹp, có slot ô tô, chung cư Kosmo Tây Hồ. Giá 10 tỷ",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "batdongsan_46321082",
+      "source": "batdongsan",
+      "title": "Cần bán gấp chung cư 166m2 Usilk 103",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "batdongsan_46346557",
+      "source": "batdongsan",
+      "title": "Bán gấp Chà là 63m hướng Đông Nam giá 7,2 tỷ ngay sát công viên, bể bơi.",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "batdongsan_46404074",
+      "source": "batdongsan",
+      "title": "Bán gấp căn hộ 2 phòng ngủ 2 toilet giá tốt Rivergate quận 4 diện tích 74m2 giá 7,3 tỷ",
+      "price_position": "tren_p75"
+    },
+    {
+      "source_id": "batdongsan_46414429",
+      "source": "batdongsan",
+      "title": "Cắt lỗ bán gấp biệt thự lô góc 3 mặt thoáng KĐT Tây Mỗ, đường Hữu Hưng 222m2.",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "batdongsan_46491250",
+      "source": "batdongsan",
+      "title": "67,5M 7,9TỶ | LIỀN KỀ OCEAN PARK 2 | CHỦ CẦN TIỀN BÁN GẤP",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "batdongsan_46497344",
+      "source": "batdongsan",
+      "title": "Cắt lỗ 2 tỷ!!! 120m2 (3PN+3WC) - Full nội thất mới 100% - Sẵn sổ đỏ - Giá 8.0X tỷ bao phí tòa K2",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "batdongsan_46516231",
+      "source": "batdongsan",
+      "title": "Ngợp bank bán gấp nhà 4 tầng đối diện Aeon Tân Phú 7x20",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "batdongsan_46523188",
+      "source": "batdongsan",
+      "title": "Chủ ngộp bán gấp nhà 4 tầng - 2 mặt tiền đường Nguyễn Hữu Trí - Tân Nhựt - Bình Chánh",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "chotot_132141922",
+      "source": "chotot",
+      "title": "Bán đất 120m2, giá ngộp tại Đỗ Đình Nhân, Tân An Hội, Củ Chi, HCM",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "guland_1793429",
+      "source": "guland",
+      "title": "Bán gấp nhà hẻm oto Nguyễn Thượng Hiền Bình Thạnh Phường 5 hẻm. Giá 3ty6 ngang 4m.",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "guland_1800665",
+      "source": "guland",
+      "title": "Đi Định Cư cần bán gấp Nhà Gần Võ Văn Kiệt ,Ô TÔ ngủ trong nhà(56M2 )giá 5.4 TỶ .",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "guland_1918386",
+      "source": "guland",
+      "title": "Bán nhà mặt tiền nhựa 1/Cây Trôm Mỹ Khánh xã Thái Mỹ Củ Chi TPHCM, DT: 5x28m, giá ngộp 1tỷ9.",
+      "price_position": "tren_p75"
+    },
+    {
+      "source_id": "guland_2152622",
+      "source": "guland",
+      "title": "Bán gấp nhà 2 tầng 150m2 đường Hủ Tiếu Cần Giuộc giá rẻ nhà mới ở ngay",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "guland_2330429",
+      "source": "guland",
+      "title": "BÁN GẤP NHÀ MÃ LÒ, BÌNH TÂN, 4 TẦNG KIÊN CỐ, DT 71M2 , CHỈ 5.95 TỶ",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "guland_2392602",
+      "source": "guland",
+      "title": "chủ hạ giá 100tr bán gấp căn 2 mt Lê Văn Khương, 2 tầng, giá 1,76 tỷ",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "guland_2687614",
+      "source": "guland",
+      "title": "CHÍNH CHỦ BÁN GẤP NHÀ MTKD LÊ VĂN SỸ P. NHIÊU LỘC",
+      "price_position": "tren_p75"
+    },
+    {
+      "source_id": "guland_2736407",
+      "source": "guland",
+      "title": "Bán gấp nhà riêng 6 tỷ đổ lại 3 tầng sát Bệnh Viện Nhi Đồng 1 và Vạn Hạnh Mall",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "nhadatvui_1136771750",
+      "source": "nhadatvui",
+      "title": "Cần bán gấp nhà DT 60m2 giá 2tỷ790tr đường Bùi Đình Túy, P12, Bình Thạnh. SHR",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "nhadatvui_3350695898",
+      "source": "nhadatvui",
+      "title": "Bán gấp biệt thự Gold Coast Vũng Tàu DT 300m2",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "nhadatvui_5077310839",
+      "source": "nhadatvui",
+      "title": "Bán gấp nhà Khương Trung, Thanh Xuân, ngõ thông, ba gác đỗ cửa, gần ô tô",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "nhadatvui_5126374664",
+      "source": "nhadatvui",
+      "title": "Bán gấp! chung cư Linh Tây, DT 67m2, 2PN, 2WC giá 1 tỷ 750, nội thất đầy đủ",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "nhadatvui_5380653543",
+      "source": "nhadatvui",
+      "title": "Chủ cần bán gấp CH Chung Cư Khánh Hội 2 Q4,DT 58m2, 2PN2WC,giá 1 tỷ 580, nội thất chủ tặng, SHR",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "nhadatvui_5422632329",
+      "source": "nhadatvui",
+      "title": "Chủ cần bán gấp CH Him Lam Nam Phú, DT 73m2 2P 2WC Giá 1 TỶ 540 full nội thất, tầng trung, SHR",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "nhadatvui_5911270785",
+      "source": "nhadatvui",
+      "title": "Chính chủ bán gấp! Căn Hộ Sunview Town, Q.Thủ đức, 64m2, 2PN 2WC, pháp lý rõ ràng.",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "nhadatvui_5939835972",
+      "source": "nhadatvui",
+      "title": "Chủ cần bán gấp CH Charmington La Pointe Q10,DT 65m2, 2PN2WC,giá 1 tỷ 630, nội thất chủ tặng, SHR",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "nhadatvui_6833743537",
+      "source": "nhadatvui",
+      "title": "Chủ Cần Bán Gấp CH Tân Phú: Carillon 7, GIÁ 1 TỶ 660, DT 86,7m², 2PN2WC, nội thất chủ tặng, SHR",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "nhadatvui_7386511826",
+      "source": "nhadatvui",
+      "title": "Chủ Cần Bán Gấp CH 518 Võ Văn Kiệt, GIÁ 1 TỶ 620, DT 85,8m², 2PN2WC, nội thất chủ tặng, SHR",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "nhadatvui_7705617730",
+      "source": "nhadatvui",
+      "title": "Chủ hạ giá cần bán gấp CH Homyland 2 Q2,DT 65m2,2PN2WC, giá 1 tỷ 650, nội thất chủ tặng, SHR",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "nhadatvui_8497242035",
+      "source": "nhadatvui",
+      "title": "KHU QUÂN ĐỘI AN NINH – Bán gấp CH 234 Phan Văn Trị, DT 62m2, 2PN2WC, GIÁ 2tỉ150. Full nội thất. SHR",
+      "price_position": "p25_p75"
+    },
+    {
+      "source_id": "nhadatvui_8779205424",
+      "source": "nhadatvui",
+      "title": "CẦN BÁN GẤP CH Phú Gia Hưng GÒ VẤP, 79M2, 2PN2WC, 1 TỶ 910, TẦNG TRUNG, FULL NT, SHR",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "nhadatvui_9189343623",
+      "source": "nhadatvui",
+      "title": "Chính chủ cần bán gấp căn hộ ở Docklands Saigon 1tỷ960 - 88m2 - 2PN+2WC - SHR - Full NT",
+      "price_position": "duoi_p25"
+    },
+    {
+      "source_id": "nhadatvui_9536613427",
+      "source": "nhadatvui",
+      "title": "Xuất ngoại cần bán gấp căn hộ HƯNG NGÂN GARDEN Q.12, 1.85 tỷ, 68 m², 2PN2WC, nội thất đầy đủ, SHR",
+      "price_position": "p25_p75"
+    }
+  ],
+  "interpretation": [
+    "A title claim is a wording found in the title, not evidence that the owner is selling at a loss.",
+    "Peer-group position compares asking prices per m2 with similar listings; it is not a transaction price.",
+    "Confidence intervals are normal approximations on listings treated as independent.",
+    "category_standardised compares claim listings with listings without claims in the same category."
+  ],
+  "status": "PASS"
+}

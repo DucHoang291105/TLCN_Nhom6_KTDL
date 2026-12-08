@@ -50,6 +50,8 @@ INTERVAL_UPPER_QUANTILE = 1 - INTERVAL_LOWER_QUANTILE
 CALIBRATION_BUCKETS = (80, 90)
 COVERAGE_BUCKETS = (90, 100)
 RELIABILITY_MIN_ROWS = 30
+INTERVAL_MIN_SEGMENT_ROWS = 30
+WEAK_COMPARISON_LEVELS = ("CAT", "LOC_CAT")
 RELIABILITY_HIGH_MAX_APE = 0.24
 RELIABILITY_MEDIUM_MAX_APE = 0.30
 RELIABILITY_LEVELS = ("HIGH", "MEDIUM", "LOW")
@@ -377,9 +379,15 @@ def interval_bounds(predicted: float, lower_log: float, upper_log: float) -> tup
     return round(predicted * math.exp(low), 2), round(predicted * math.exp(high), 2)
 
 
-def reliability_label(calibration_rows: int | None, median_ape: float | None) -> str:
-    """HIGH/MEDIUM/LOW from the measured median absolute percentage error of a segment."""
+def reliability_label(calibration_rows: int | None, median_ape: float | None, comparison_level: str | None = None) -> str:
+    """HIGH/MEDIUM/LOW from the measured median absolute percentage error of a segment.
 
+    A listing whose peer group is only the category or the location + category
+    is LOW whatever its segment, because those groups measured far larger errors.
+    """
+
+    if comparison_level in WEAK_COMPARISON_LEVELS:
+        return "LOW"
     if not calibration_rows or calibration_rows < RELIABILITY_MIN_ROWS or median_ape is None:
         return "LOW"
     if median_ape <= RELIABILITY_HIGH_MAX_APE:
