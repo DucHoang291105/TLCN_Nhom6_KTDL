@@ -446,6 +446,73 @@
       "mean_log_bias": -0.0082
     }
   },
+  "spatial_split_reference": {
+    "district": {
+      "units": 266,
+      "held_out_share_of_rows": 0.2588,
+      "rows": 32397,
+      "baseline": {
+        "rows": 32397,
+        "mae_million_per_m2": 89.6668,
+        "median_ape": 0.4991,
+        "mean_ape": 0.9343,
+        "r2_log": 0.1007,
+        "share_within_25pct": 0.2115,
+        "mean_log_bias": -0.2416
+      },
+      "ridge_blend": {
+        "rows": 32397,
+        "mae_million_per_m2": 91.6747,
+        "median_ape": 0.546,
+        "mean_ape": 0.6861,
+        "r2_log": 0.1641,
+        "share_within_25pct": 0.1788,
+        "mean_log_bias": -0.3709
+      },
+      "boosting": {
+        "rows": 32397,
+        "mae_million_per_m2": 53.4882,
+        "median_ape": 0.2951,
+        "mean_ape": 0.5989,
+        "r2_log": 0.6165,
+        "share_within_25pct": 0.435,
+        "mean_log_bias": 0.0492
+      }
+    },
+    "ward": {
+      "units": 2814,
+      "held_out_share_of_rows": 0.2657,
+      "rows": 33402,
+      "baseline": {
+        "rows": 33402,
+        "mae_million_per_m2": 55.8662,
+        "median_ape": 0.2929,
+        "mean_ape": 0.5109,
+        "r2_log": 0.5976,
+        "share_within_25pct": 0.4353,
+        "mean_log_bias": -0.0189
+      },
+      "ridge_blend": {
+        "rows": 33402,
+        "mae_million_per_m2": 51.8714,
+        "median_ape": 0.282,
+        "mean_ape": 0.4574,
+        "r2_log": 0.6807,
+        "share_within_25pct": 0.4517,
+        "mean_log_bias": 0.048
+      },
+      "boosting": {
+        "rows": 33402,
+        "mae_million_per_m2": 49.3039,
+        "median_ape": 0.2579,
+        "mean_ape": 0.3973,
+        "r2_log": 0.7065,
+        "share_within_25pct": 0.488,
+        "mean_log_bias": -0.0438
+      }
+    }
+  },
+  "spatial_split_note": "whole districts (or wards) are held out: their rows are never in training, so location terms of the test rows are unseen and the model falls back to province or category levels; a sharper test of generalisation to new areas than the hash or time split",
   "intervals": {
     "quantile_boosting_conformal_90": {
       "nominal": 0.9,

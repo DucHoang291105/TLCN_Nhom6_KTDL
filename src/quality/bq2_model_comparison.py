@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import unicodedata
+import zlib
 from collections import Counter
 from pathlib import Path
 
@@ -319,6 +320,14 @@ def evaluate_split(df, y, train, test_source, params):
                                         for name, p in [("baseline", baseline), ("ridge_blend", ridge), ("boosting", model.predict(features))]}}
 
 
+def spatial_train_mask(df, level):
+    unit = df["location_key"].astype(str)
+    if level == "ward":
+        unit = unit + "|" + df["ward"].fillna("").astype(str)
+    bucket = unit.map(lambda text: (zlib.crc32(f"{SEED}|{text}".encode("utf-8")) % 100))
+    return bucket < 80, int(unit.nunique())
+
+
 def duplicate_groups(df, rule=DUPLICATE_RULE):
     area_tol, price_tol, min_jaccard = rule
     parent = np.arange(len(df))
@@ -501,6 +510,16 @@ def main():
     }
     result["group_split_reference"] = evaluate_split(df, y, group_train, ~group_train, params)
 
+    spatial = {}
+    for level in ("district", "ward"):
+        spatial_train, units = spatial_train_mask(df, level)
+        spatial[level] = {"units": units, "held_out_share_of_rows": round(float((~spatial_train).mean()), 4),
+                          **evaluate_split(df, y, spatial_train, ~spatial_train, params)}
+    result["spatial_split_reference"] = spatial
+    result["spatial_split_note"] = ("whole districts (or wards) are held out: their rows are never in training, so location terms of the "
+                                    "test rows are unseen and the model falls back to province or category levels; a sharper test of "
+                                    "generalisation to new areas than the hash or time split")
+
     quantiles = {}
     for level in (0.05, 0.95, 0.10, 0.90):
         model = HistGradientBoostingRegressor(loss="quantile", quantile=level, learning_rate=0.06, max_leaf_nodes=31,
@@ -546,7 +565,8 @@ def main():
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"metrics_test": {k: v["test"] for k, v in result["metrics"].items()}, "repost_check": result["repost_check"],
                       "paired_tests_vs_baseline": result["paired_tests_vs_baseline"],
-                      "group_split_reference": result["group_split_reference"], "intervals": result["intervals"]}, ensure_ascii=False, indent=2))
+                      "group_split_reference": result["group_split_reference"],
+                      "spatial_split_reference": result["spatial_split_reference"], "intervals": result["intervals"]}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
