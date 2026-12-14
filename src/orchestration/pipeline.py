@@ -29,8 +29,13 @@ STAGES = {
              ("repricing", "src/gold/build_repricing.py"), ("market_overview", "src/gold/build_market_overview.py"),
              ("listing_lifecycle", "src/gold/build_listing_lifecycle.py"),
              ("bq_evidence", "src/gold/build_bq_evidence.py"), ("listing_check", "src/gold/build_listing_check.py"),
+             # BQ4: snapshots (Spark) -> model (scikit-learn, Airflow worker) -> scores loaded into Gold (Spark).
+             ("reprice_snapshot", "src/gold/build_reprice_snapshot.py"), ("reprice_model", "src/quality/bq4_reprice_model.py"),
+             ("reprice_score", "src/gold/build_reprice_score.py"),
              ("verify_gold", "src/gold/verify_gold.py")],
 }
+# Steps that run in the Airflow worker's Python, not in Spark (see publication.run_local_job).
+LOCAL_JOBS = frozenset({"src/quality/bq4_reprice_model.py"})
 ACQUISITION_TASKS = ("prepare_guland", "prepare_nhadatvui", "wait_batdongsan_csv", "validate_snapshot_manifest")
 DAG_TASK_COUNT = len(ACQUISITION_TASKS) + sum(len(jobs) for jobs in STAGES.values()) + 1
 
@@ -200,6 +205,26 @@ def run_spark(app, args=()):
             require_bronze_pass()
     finally:
         client.close()
+
+
+def run_local(app):
+    """A LOCAL_JOBS step in the Airflow worker, under the same publication gate as the Spark jobs."""
+    import docker
+    from src.orchestration.publication import run_local_job
+    client = docker.from_env(timeout=3000)
+    try:
+        require_catalog_write_window(client)
+    finally:
+        client.close()
+    owner = 'manual'
+    try:
+        from airflow.sdk import get_current_context
+        owner = get_current_context()['run_id']
+    except (ImportError, RuntimeError):
+        pass
+    code = run_local_job(app, owner, PROJECT_ROOT)
+    if code != 0:
+        raise RuntimeError(f"Local job {app} failed (exit code {code})")
 
 
 def save_run_evidence(run_id):

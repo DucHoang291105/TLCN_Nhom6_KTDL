@@ -7,7 +7,8 @@ from airflow.providers.standard.sensors.python import PythonSensor
 
 if "/opt/project" not in sys.path:
     sys.path.insert(0, "/opt/project")
-from src.orchestration.pipeline import STAGES, prepare_web_source, run_spark, save_run_evidence, snapshot_path, validate_snapshots
+from src.orchestration.pipeline import (LOCAL_JOBS, STAGES, prepare_web_source, run_local, run_spark, save_run_evidence, snapshot_path,
+                                        validate_snapshots)
 
 
 def batch_id():
@@ -63,7 +64,8 @@ with DAG(
                 kwargs = {"app": app}
                 if task_id == "ingest_snapshots":
                     kwargs["args"] = ["--skip-existing"]
-                task = PythonOperator(task_id=task_id, python_callable=run_history if task_id == "listing_history" else run_spark,
+                callable_ = run_history if task_id == "listing_history" else run_local if app in LOCAL_JOBS else run_spark
+                task = PythonOperator(task_id=task_id, python_callable=callable_,
                                       op_kwargs={} if task_id == "listing_history" else kwargs)
                 if last is not None:
                     last >> task

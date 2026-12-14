@@ -55,6 +55,8 @@ GRAINS = {
     "gold.fact_listing_check": ["source_id"],
     "gold.ev_listing_price_history": ["source_id", "batch_id"],
     "gold.ev_listing_dup_links": ["source_id", "peer_source_id"],
+    "gold.fact_listing_snapshot": ["source_id", "snapshot_date"],
+    "gold.fact_reprice_score": ["source_id", "snapshot_date"],
 }
 
 

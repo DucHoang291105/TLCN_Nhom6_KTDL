@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -194,12 +195,41 @@ def run_job(app, args=(), owner='manual', root=ROOT):
             raise
 
 
+def run_local_job(app, owner='manual', root=ROOT):
+    """A pipeline step that runs in this Python (the Airflow image has scikit-learn; the Spark image has no numpy).
+
+    It does not touch the catalog, but it is one of STAGES: the same identity check, completion record and
+    invalidation of the later stages apply as for a Spark job, so a build cannot publish without it."""
+    from src.orchestration.pipeline import LOCAL_JOBS
+    if app not in LOCAL_JOBS:
+        raise ValueError(f'Not a local pipeline step: {app}')
+    module = app.removesuffix('.py').replace('/', '.')
+    with catalog_lock(root):
+        state = begin_job(app, owner, root)
+        try:
+            process = subprocess.Popen([sys.executable, '-m', module], cwd=root, env={**os.environ, 'PYTHONPATH': str(root)},
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8',
+                                       errors='replace')
+            for line in process.stdout:  # into the caller's log (Airflow task log)
+                print(line, end='', flush=True)
+            code = process.wait()
+            finish_job(state, app, code == 0, root)
+            return code
+        except BaseException:
+            state.update(status='FAILED', error=f'Job interrupted: {app}')
+            save(state, root)
+            raise
+
+
 def main():
     parser = argparse.ArgumentParser(description='Fail-closed publication gate shared by manual Spark jobs, Airflow and readers.\n\nIceberg commits individual tables, not the entire pipeline atomically. Readers\ntherefore remain closed between the first write and successful verification.\nThe same atomic directory lock works across the Windows/Docker bind mount.\n')
+    parser.add_argument('--local', action='store_true', help='run a LOCAL_JOBS step in this Python instead of Spark')
+    parser.add_argument('--owner', default=os.getenv('LAKEHOUSE_RUN_ID', 'manual'))
     parser.add_argument('app')
     parser.add_argument('args', nargs=argparse.REMAINDER)
-    parser.add_argument('--owner', default=os.getenv('LAKEHOUSE_RUN_ID', 'manual'))
     args = parser.parse_args()
+    if args.local:
+        raise SystemExit(run_local_job(args.app, args.owner))
     raise SystemExit(run_job(args.app, args.args, args.owner))
 
 

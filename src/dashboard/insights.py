@@ -44,8 +44,37 @@ def header(question: str, scope: str) -> str:
     """
 
     newline = chr(10)
-    note = "Thẻ kết luận và các biểu đồ đổi theo bộ lọc; biểu đồ ghi (Cố định) hoặc (Tất cả…) thì không tự đổi theo bộ lọc."
+    note = ("Thẻ kết luận và các biểu đồ đổi theo bộ lọc; biểu đồ ghi (Cố định), (Tất cả…) hoặc (Mọi…) thì không tự đổi theo bộ lọc đó. "
+            "Chuột phải vào một cột, chấm hay ô: Drill to detail để xem các tin bên dưới, Drill by để xem theo quận hoặc cột khác.")
     return newline.join([f"### {question}", f"<small style='color:#6b6b6b'>{scope} {note}</small>", ""])
+
+
+# The buyer's journey: every page links to the others, the page shown in bold.
+JOURNEY = (("tlcn-tong-quan", "0 · Thị trường"), ("tlcn-bq1", "1 · Ngân sách → căn đáng xem"),
+           ("tlcn-bq3", "2 · Gần nơi làm/học, tiện ích"), ("tlcn-bq2", "3 · Giá tin này đắt hay rẻ"),
+           ("tlcn-bq4", "4 · Trả giá ngay hay chờ"), ("tlcn-chat-luong", "Độ tin cậy dữ liệu"), ("tlcn-loi-rao", "Phụ lục: lời rao"))
+
+
+# One dashboard with every page above as a tab, in the order of JOURNEY.
+COMBINED_SLUG = "tlcn-tong-hop"
+PROBLEM = ("Bài toán: người mua có ngân sách và nơi làm/học cần lọc ra căn đáng đi xem, biết giá chào đắt hay rẻ "
+           "và nên trả giá ngay hay chờ.")
+
+
+def journey(slug: str) -> str:
+    steps = [f"<b>{label}</b>" if key == slug else f"<a href='/superset/dashboard/{key}/'>{label}</a>" for key, label in JOURNEY]
+    return (f"<small>{PROBLEM} Hành trình: " + " → ".join(steps[:5]) + " · " + " · ".join(steps[5:])
+            + f" · <a href='/superset/dashboard/{COMBINED_SLUG}/'>Xem tất cả trong một dashboard</a></small>")
+
+
+def combined_header() -> str:
+    """Header of the combined dashboard: the problem and how to read its tabs."""
+
+    steps = " → ".join(label for _, label in JOURNEY[:5])
+    return chr(10).join([
+        "### Phân tích tổng hợp – Hành trình người mua nhà",
+        f"<small>{PROBLEM} Đi lần lượt các tab từ trái sang phải: {steps}; tab cuối cho biết số liệu đáng tin đến đâu. "
+        "Thanh lọc bên trái chỉ hiện bộ lọc của tab đang mở.</small>", ""])
 
 
 def evidence_titles(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, str]]:
@@ -149,7 +178,8 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         "facts": {"total": total, "hcm_share": hcm / total, "latest_crawl_date": str(latest), "hcm_ring": ring,
                   "hcm_red_districts": hcm_red, "hn_red_districts": hn_red, "house_median": medians},
         "markdown": header("Thị trường đang chào bán gì, ở đâu, giá bao nhiêu?",
-                           f"Dữ liệu crawl tới {latest:%d/%m/%Y}. Giá chào bán, không phải giá giao dịch. Bản đồ: mỗi chấm là một tọa độ; các tin trùng tọa độ và cùng mức giá gộp thành một chấm."),
+                           f"Dữ liệu crawl tới {latest:%d/%m/%Y}. Giá chào bán, không phải giá giao dịch. Bản đồ: mỗi chấm là một tọa độ; các tin trùng tọa độ và cùng mức giá gộp thành một chấm. "
+                           "Bấm vào một cột khoảng cách thì bản đồ chỉ còn vành đai đó (bấm lại để bỏ)."),
         "titles": {
             "ov_map_hcm": f"TP.HCM: chấm đỏ (> 200 tr/m²) dày ở {', '.join(hcm_red)} – {pct(hcm_red_share)} tin nhà phố ở mức này",
             "ov_ring": f"Ra xa trung tâm, giá nhà phố giảm mạnh: {vn(ring.get('center'))} tr/m² (< 5 km) → {vn(ring.get('outer'))} tr/m² (≥ 15 km)",
@@ -176,7 +206,10 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
     out["tlcn-bq1"] = {
         "facts": {"scenario": BQ1_DEFAULT, "largest": big, "smallest": small, "slope_m2_per_km": slope, "corr": corr, "pareto_share": pareto},
         "markdown": header("Cùng ngân sách, mua ở quận nào thì được gì?",
-                           f"Đổi tỉnh, loại hình, ngân sách ở thanh lọc (mặc định: nhà phố {money}, TP.HCM). Chỉ so quận ≥ {MIN_GROUP} tin."),
+                           f"Nhập khoảng ngân sách (tỷ đồng), diện tích, số phòng ngủ ở thanh lọc: Trino tính lại mọi số, kể cả danh sách tin không bị trội, "
+                           f"theo đúng điều kiện đó (mặc định: nhà phố {money}, TP.HCM). Chỉ so quận ≥ {MIN_GROUP} tin. "
+                           "Bấm vào cột hoặc vòng tròn của một quận để lọc số tin, biểu đồ đánh đổi giá – diện tích và danh sách theo quận đó. "
+                           "Heatmap: mỗi ô là median diện tích một quận mua được ở một mức ngân sách."),
         "titles": {
             "bq1_map": f"Với {money}: {small[0]} được {vn(small[1])} m², {big[0]} được {vn(big[1])} m² – vòng tròn càng to càng rộng",
             "bq1_distance": f"Mỗi 10 km xa trung tâm, cùng số tiền được thêm khoảng {vn(slope * 10)} m² (r = {vn(corr, 2)})",
@@ -205,7 +238,9 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         "facts": {"scenario": BQ2_DEFAULT, "share_over_30": over, "share_under_30": under, "top_district": top_district, "factors": factors},
         "markdown": header("Tin này đắt hay rẻ so với căn tương đồng?",
                            "Giá ước tính từ mô hình hedonic + baseline nhóm tương đồng, học trên giá chào – là vùng tham khảo, không phải định giá. "
-                           "Mặc định: nhà phố TP.HCM."),
+                           "Mặc định: nhà phố TP.HCM. Tab \"Công cụ\": gõ diện tích và giá chào của một căn bạn đang cân nhắc (tin ở sàn bất kỳ hoặc căn môi giới "
+                           "giới thiệu, không cần có trong dữ liệu) để so với nhóm tương đồng. "
+                           "Bấm vào cột một quận thì bản đồ, sai số và bảng tra cứu chỉ còn quận đó."),
         "titles": {
             "bq2_map": f"Nhà phố TP.HCM: {pct(over)} tin rao cao hơn ước tính ≥ 30% (đỏ), {pct(under)} rao thấp hơn ≥ 30% (xanh)",
             "bq2_district": f"{top_district[0]}: {pct(top_district[1])} tin rao cao hơn ước tính ≥ 30% – cao nhất TP.HCM",
@@ -225,10 +260,69 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         "facts": {"scenario": d, "listings": listings, "worth_a_look": worth, "nearest_with_every_amenity_km": nearest_full,
                   "price_premium_near_pct": premium},
         "markdown": header("Làm/học ở đây thì nên chọn căn nào? Cân giá, quãng đường và tiện ích quanh nhà",
-                           f"Chọn nơi làm/học, loại hình, diện tích, ngân sách; lọc thêm tiện ích nếu cần ({radii}, đo đường chim bay). "
-                           "Quãng đường là km đường bộ theo bản đồ OpenStreetMap. Căn đáng xem: không căn nào cùng lựa chọn tốt hơn "
-                           "hoặc bằng ở cả giá, diện tích, quãng đường và tiện ích. Bấm vào một chấm trên bản đồ thì bảng căn đáng xem "
+                           f"Chọn nơi làm/học, loại hình; nhập khoảng ngân sách, diện tích và quãng đường tối đa; lọc thêm tiện ích nếu cần ({radii}, đo đường chim bay). "
+                           "Quãng đường là km đường bộ theo bản đồ OpenStreetMap. Căn đáng xem (tính lại theo đúng điều kiện đang nhập): không căn nào tốt hơn "
+                           "hoặc bằng ở cả giá, diện tích, quãng đường và tiện ích. Vòng tròn trên bản đồ đo khoảng cách chim bay 5, 10, 15… km từ nơi làm/học. "
+                           "Bấm vào một cột vành đai để chỉ xem tin trong vành đai đó. Bấm vào một chấm trên bản đồ thì bảng căn đáng xem "
                            "chỉ còn các tin trong ô nhỏ quanh chấm đó (phóng to bản đồ để chọn sát hơn; bấm lại để bỏ)."),
+        "titles": {},
+    }
+
+    # ---------------------------------------------------------------- BQ4: price cut within 14 days
+    levels = run(f"SELECT nhom, muc, ty_le_ha FROM ({DATASETS['reprice_levels']}) t ORDER BY 1, 2")
+    bds = {muc: rate for nhom, muc, rate in levels if nhom.startswith("Riêng Batdongsan")}
+    models = run(f"""SELECT mo_hinh, AVG(auc), MIN(auc), MAX(auc) FROM ({DATASETS['reprice_models']}) t GROUP BY 1 ORDER BY 2 DESC""")
+    best = next((r for r in models if not r[0].startswith("Luật")), None)
+    best_rule = next((r for r in models if r[0].startswith("Luật")), None)
+    gap = run(f"SELECT khoang, ty_le_ha FROM ({DATASETS['reprice_gap']}) t ORDER BY 1")
+    described = {}
+    for topic, band, rate in run(f"SELECT chu_de, nhom, ty_le_ha FROM ({DATASETS['reprice_describe']}) t ORDER BY 1, 2"):
+        described.setdefault(topic, []).append((band.split(". ", 1)[-1], rate))
+    found20 = dict(run(f"SELECT mo_hinh, ty_le_bat_duoc FROM ({DATASETS['reprice_gains']}) t WHERE ty_le_tin_xem = 20"))
+    deciles = run(f"SELECT nhom_diem, ty_le_ha FROM ({DATASETS['reprice_deciles']}) t ORDER BY 1")
+    rates = list(bds.values())
+
+    def ends(topic: str, text: str) -> str | None:
+        part = described.get(topic, [])
+        return text.format(a=part[0][0].lower(), ra=pct(part[0][1]), b=part[-1][0].lower(), rb=pct(part[-1][1])) if len(part) >= 2 else None
+
+    chosen_found = found20.get(best[0]) if best else None
+    out["tlcn-bq4"] = {
+        "facts": {"levels": levels, "models": models, "peer_gap": gap, "described": described, "found_top20": found20, "deciles": deciles},
+        "markdown": header("Nên trả giá ngay hay chờ người bán hạ giá?",
+                           "Từ các lần crawl lặp lại, mô hình học máy ước tính tin nào dễ bị hạ giá chào trong 14 ngày tới. "
+                           "Tab 1: kiểm tra một tin bạn đang xem (chọn khu vực, loại hình rồi tìm tin theo diện tích hoặc dãy số cuối link). Tab 2: các tin đang rao và điều gì đi kèm việc hạ giá "
+                           "(lọc theo tỉnh, loại hình, sàn; bấm vào cột một loại hình để lọc bảng tin). Tab 3: so sánh độ chính xác các mô hình "
+                           "trên dữ liệu chưa học."),
+        "titles": {
+            "bq4_levels": (f"(Cố định) Riêng Batdongsan: tin mức Cao bị hạ giá trong 14 ngày {pct(rates[0])}, mức Thấp {pct(rates[-1])} – "
+                           "đo trên dữ liệu mô hình chưa học" if len(rates) >= 2 else None),
+            "bq4_models": (f"(Cố định) {best[0]} tốt nhất (ROC AUC trung bình {vn(best[1], 2)}); luật đơn giản tốt nhất chỉ {vn(best_rule[1], 2)} "
+                           "– 0,5 là đoán mò" if best and best_rule else None),
+            "bq4_gap": (f"(Cố định) Tin rao đắt hơn nhóm > 30% bị hạ giá {pct(gap[-1][1], 1)}, tin rẻ hơn nhóm > 10% chỉ {pct(gap[0][1], 1)} "
+                        "– cùng chiều Knight (2002), nhưng chênh nhỏ" if gap else None),
+            "bq4_posted": ends("posted", "(Cố định) Batdongsan: tin đăng {a} bị hạ giá {ra} trong 14 ngày, tin đăng {b} chỉ {rb} – "
+                                         "tin mới hay được chỉnh giá hơn"),
+            "bq4_prior": ends("prior_cuts", "(Cố định) Batdongsan: tin {a} bị hạ trong 14 ngày {ra}, tin {b} {rb} – người bán đã hạ thì hay hạ tiếp"),
+            "bq4_market": ends("market", "(Cố định) Batdongsan: khi dưới 5% tin cùng nhóm vừa hạ giá, tỷ lệ hạ là {ra}; "
+                                         "khi {b} tin cùng nhóm vừa hạ, tỷ lệ là {rb}"),
+            "bq4_gains": (f"(Cố định) Chỉ xem 20% tin được {best[0].lower()} xếp cao nhất là bắt được {pct(chosen_found)} số tin thật sự bị hạ giá "
+                          "(đoán mò: 20%)" if best and chosen_found is not None else None),
+            "bq4_deciles": (f"(Cố định) Nhóm 10% điểm cao nhất: {pct(deciles[-1][1])} tin bị hạ giá trong 14 ngày; nhóm thấp nhất: "
+                            f"{pct(deciles[0][1], 1)} – điểm càng cao, tin càng hay bị hạ" if len(deciles) >= 2 else None),
+        },
+    }
+
+    # ---------------------------------------------------------------- claims in titles ("Lời rao")
+    claims = run(f"""SELECT loi_rao, COUNT(*), approx_percentile(re_hon_nhom_pct, 0.5), COUNT(DISTINCT source),
+        COUNT(ha_gia_sau), AVG(ha_gia_sau) FROM ({DATASETS['claim_rows']}) t GROUP BY 1 ORDER BY 1""")
+    out["tlcn-loi-rao"] = {
+        "facts": {"claims": [{"claim": c, "listings": n, "median_cheaper_than_peers_pct": gap, "sources": s,
+                              "followed_3_times": followed, "later_price_cut_share": cut} for c, n, gap, s, followed, cut in claims]},
+        "markdown": header("Lời rao có nói thật không? Tin ghi “gấp”, “ngộp”, “giá rẻ” có rẻ hơn thật?",
+                           "Đối chiếu lời ghi trong tiêu đề với chính giá chào của tin, không dùng giá ước tính của mô hình: tin được so với "
+                           "các tin tương đồng. Tab đầu: kiểm tra một tin bạn đang xem. Tab sau: bảng kiểm trên toàn bộ dữ liệu, so trong cùng sàn. "
+                           "Bấm vào một cột lời rao thì bản đồ nhiệt và bảng ví dụ chỉ còn lời đó."),
         "titles": {},
     }
 
@@ -260,7 +354,8 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         "facts": {"warn_top": warn_top, "pass_rest_min": pass_rest, "coordinate_coverage": coordinate, "legal_coverage": legal_cov,
                   "silver_checks": checks(silver), "gold_checks": checks(gold), "g4_test": after},
         "markdown": header("Số liệu trên dashboard đáng tin đến đâu?",
-                           f"Silver {checks(silver)}, Gold {checks(gold)} check PASS; mọi biểu đồ được đối chiếu với Trino khi dựng. {g4}"),
+                           f"Silver {checks(silver)}, Gold {checks(gold)} check PASS; mọi biểu đồ được đối chiếu với Trino khi dựng. {g4} "
+                           "Bấm vào một nguồn ở biểu đồ PASS/WARN/REJECT hoặc độ phủ để lọc các số liệu còn lại theo nguồn đó."),
         "titles": {
             "dq_status": f"{warn_top[0]} có {pct(warn_top[1])} bản ghi WARN (thiếu/sửa một trường); các nguồn khác ≥ {pct(pass_rest)} PASS",
             "dq_coverage": f"Tọa độ chỉ có ở {pct(coordinate)} tin, pháp lý {pct(legal_cov)} – bản đồ và khoảng cách dựa trên phần tin có tọa độ",
@@ -268,4 +363,8 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
     }
     for slug, extra in evidence_titles(run).items():
         out[slug]["titles"].update({key: title for key, title in extra.items() if title})
+    for slug, entry in out.items():
+        entry["titles"] = {key: title for key, title in entry["titles"].items() if title}
+        entry["body"] = entry["markdown"]  # the combined dashboard's tabs: the header without the journey line
+        entry["markdown"] = journey(slug) + chr(10) + chr(10) + entry["markdown"]
     return out

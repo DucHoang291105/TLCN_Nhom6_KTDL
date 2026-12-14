@@ -34,7 +34,7 @@ Phiếu đọc các cột sau theo tên từ `fact_listing_price_model` và thê
 
 `model_shap_top3` hiển thị tối đa ba đóng góp có trị tuyệt đối lớn nhất. Gold kiểm tra tính cộng được trên toàn bộ danh sách cộng với giá trị nền khi có đầu ra SHAP. Nếu chưa có đầu ra, metric ghi `NO_MODEL_SHAP_SUPPLIED`.
 
-Kiểm định Graph Airflow có 27 task. Fingerprint so sánh nội dung 45 bảng. Cột thời điểm dựng và `check_run_id` là metadata thực thi và được ghi rõ trong danh sách cột loại khỏi phép băm.
+Kiểm định Graph Airflow có 30 task (từ 14/12/2026, sau khi thêm 3 bước BQ4). Fingerprint so sánh nội dung 47 bảng. Cột thời điểm dựng và `check_run_id` là metadata thực thi và được ghi rõ trong danh sách cột loại khỏi phép băm.
 
 ## Truy vấn thử trên Trino
 

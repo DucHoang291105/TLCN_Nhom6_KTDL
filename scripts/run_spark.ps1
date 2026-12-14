@@ -18,9 +18,21 @@ $containerPath = "/opt/project/" + ($App -replace "\\", "/")
 
 $previousPreference = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
+# Steps of LOCAL_JOBS (src/orchestration/pipeline.py) need scikit-learn: they run in the Airflow image, not in Spark.
+$localJobs = @("src/quality/bq4_reprice_model.py")
+$relativeApp = $App -replace "\\", "/"
 try {
-    docker exec -e PYTHONPATH=/opt/project tlcn_spark_master `
-        python3 -m src.orchestration.publication ($App -replace "\\", "/") @AppArgs 2>&1 | ForEach-Object { "$_" }
+    if ($relativeApp -in $localJobs) {
+        $airflow = @(docker ps --filter "name=^/tlcn_airflow$" --format "{{.State}}")
+        if ($airflow.Count -eq 0 -or $airflow[0].Trim() -ne "running") {
+            throw "$relativeApp runs in tlcn_airflow: start it with 'docker compose --profile orchestration up -d --wait airflow'"
+        }
+        docker exec -e PYTHONPATH=/opt/project -w /opt/project tlcn_airflow `
+            python -m src.orchestration.publication --local $relativeApp 2>&1 | ForEach-Object { "$_" }
+    } else {
+        docker exec -e PYTHONPATH=/opt/project tlcn_spark_master `
+            python3 -m src.orchestration.publication $relativeApp @AppArgs 2>&1 | ForEach-Object { "$_" }
+    }
     $jobExitCode = $LASTEXITCODE
 } finally {
     $ErrorActionPreference = $previousPreference

@@ -43,7 +43,7 @@ Airflow điều phối các bước và kiểm định chất lượng.
 
 Thành phần xử lý chính: Apache Spark 3.5.9, MinIO, Apache Iceberg REST Catalog, PostgreSQL 16, Apache Airflow 3.3.1, Trino và Docker Compose. Snapshot CSV được quản lý bằng Git LFS.
 
-Superset có 5 dashboard: tổng quan thị trường, lựa chọn theo ngân sách (BQ1), vị trí giá trong nhóm tương đồng (BQ2), quãng đường đường bộ tới nơi làm/học và giá theo vành đai (BQ3) và chất lượng dữ liệu. Dữ liệu đọc từ Gold qua Trino; script kiểm tra lại 49 biểu đồ và đối chiếu KPI. Các bản đồ dùng nền OpenStreetMap.
+Superset có 7 dashboard: tổng quan thị trường, lựa chọn theo ngân sách (BQ1), vị trí giá trong nhóm tương đồng (BQ2), chọn căn theo nơi làm/học – giá, quãng đường đường bộ và tiện ích quanh nhà (BQ3), trả giá ngay hay chờ hạ giá (BQ4), phụ lục lời rao và chất lượng dữ liệu; thêm dashboard tổng hợp `tlcn-tong-hop` gom các trang theo hành trình người mua thành từng tab (trừ phụ lục lời rao). Dữ liệu đọc từ Gold qua Trino; `python -m src.dashboard.provision_superset` dựng lại dashboard, kiểm tra lại toàn bộ biểu đồ và đối chiếu KPI. Các bản đồ dùng nền OpenStreetMap.
 
 Các bucket:
 
@@ -117,6 +117,7 @@ Dữ liệu historical đặt trong `data/incoming/historical/<nguồn>/`, theo 
 ## Kết quả kiểm định hiện hành
 
 Bản tích hợp Phiếu kiểm tra tin rao đã nghiệm thu với run `official_listing_check_20261208_r1`, batch `20261120`. Kết quả đạt **101/101 điều kiện PASS**, **673/673 unit test PASS** và DAG **27/27 SUCCESS**. Dữ liệu nghiệm thu chốt ở đợt 20/11, khai báo bằng `--as-of 20261120`.
+Lượt nghiệm thu này có trước khi thêm BQ4 (14/12/2026). Từ đó DAG có thêm 3 task (`reprice_snapshot`, `reprice_model`, `reprice_score`), thành 30 task, và Gold có thêm 2 bảng, thành 47 bảng. Số liệu dưới đây vẫn là của lượt 08/12.
 
 Nguồn số liệu chính thức là [defense_verification.json](docs/validation/defense_verification.json):
 run, batch, số điều kiện PASS, hash code/input và số dòng Silver/Gold. Kiểm tra
@@ -131,8 +132,8 @@ nghiệm thu lại. Tập dữ liệu nhận tới 20/11 gồm 51 snapshot CSV (
 và 6 historical CSV (30.317 dòng). Số dòng đầu ra phải đọc từ lượt kiểm định
 hiện hành, vì còn phụ thuộc DQ và dedup.
 
-Suite chạy DAG 27 task; hai rebuild so schema, grain và multiset SHA256 trên
-45 bảng, kiểm tra SCD2, lifecycle, Iceberg, truy vấn Trino, 49 biểu đồ trên 5 dashboard và bộ lọc.
+Suite chạy DAG 30 task; hai rebuild so schema, grain và multiset SHA256 trên
+47 bảng, kiểm tra SCD2, lifecycle, Iceberg, truy vấn Trino, 49 biểu đồ trên 5 dashboard và bộ lọc.
 Backtest, tái tạo mô hình và kiểm tra repost dùng Gold vừa dựng. Đề xuất chọn
 trọng số trên dữ liệu mới được lưu riêng, không tự đổi cấu hình mô hình.
 Kết quả kỹ thuật không thay thế nghiệm thu BQ hoặc nhãn thủ công G4.
@@ -176,7 +177,7 @@ Kết quả chỉ áp dụng cho code và input đã kiểm chứng. Sau thay đ
 - History chỉ MERGE các dòng thực sự đổi; có khóa writer local, kiểm tra location/schema, checkpoint phục hồi và fast path cho snapshot đã xác minh không đổi. Dùng `--force-verify` để bỏ fast path.
 - Manifest, summary history và công cụ kiểm chứng ghi JSON nguyên tử, đọc được giữa UID Airflow/Spark. Runner không xóa thư mục app đang chạy.
 - Giới hạn container master 1536 MiB để chừa bộ nhớ ngoài heap driver; Ivy cache nằm đúng named volume, có init quyền cho lần tạo volume đầu.
-- Bộ kiểm chứng hiện hành đối chiếu đủ 45 bảng qua hai rebuild, gồm schema, grain và hash toàn bộ nội dung. Benchmark checksum một/bốn worker được lưu trong `identity_benchmark.json`; không dùng thời gian của bộ dữ liệu cũ để cam kết hiệu năng cho batch mới.
+- Bộ kiểm chứng hiện hành đối chiếu đủ 47 bảng qua hai rebuild, gồm schema, grain và hash toàn bộ nội dung. Benchmark checksum một/bốn worker được lưu trong `identity_benchmark.json`; không dùng thời gian của bộ dữ liệu cũ để cam kết hiệu năng cho batch mới.
 
 Kết quả kỹ thuật: [hai rebuild](docs/validation/deterministic_rebuild.json),
 [history và retry](docs/validation/history_incremental_verification.json),
@@ -192,8 +193,11 @@ Chi tiết lệnh và giới hạn vận hành: [Iceberg history](docs/operation
 | `agg_peer_group_benchmark`, `fact_listing_price_assessment` | BQ2: so sánh giá/m² với nhóm listing tương đồng |
 | `fact_listing_price_model`, `agg_price_model_coefficient` | BQ2: mô hình hedonic giải thích giá/m² theo quận, diện tích, số phòng, 5 cờ đặc điểm, khoảng cách tới trung tâm và phường, kết hợp với baseline trung vị nhóm |
 | `agg_area_substitution` | BQ3 (bảng phụ, dashboard không dùng): khu vực thay thế trong cùng tỉnh với chi phí thấp hơn cho cùng diện tích, không xa trung tâm tỉnh hơn quá 10 km |
-| `fact_listing_commute` | BQ3 theo nơi làm/học (dashboard dùng bảng này): mỗi tin bán đại diện × nơi đến có tên trong cùng tỉnh, quãng đường và thời gian đi đường bộ (OSRM, ô lưới 0,01°, `config/commute_road_distance.csv`, lấy lại bằng `python -m src.gold.commute_road fetch`), khoảng cách chim bay để so sánh, vành đai đường bộ (<5, 5–10, 10–15, 15–20, 20–30, ≥30 km) |
-| `agg_commute_district` | BQ3 theo nơi làm/học: mỗi quận × nơi đến (`config/commute_destinations.csv` và trung tâm 34 tỉnh), quãng đường chim bay từ tâm quận và trung vị quãng đường đường bộ của tin trong quận, chi phí cho cùng diện tích, cờ không bị quận khác vừa gần hơn vừa rẻ hơn (theo chim bay và theo đường bộ) |
+| `fact_listing_commute` | BQ3 theo nơi làm/học (dashboard dùng bảng này): mỗi tin bán đại diện × nơi đến có tên trong cùng tỉnh, quãng đường và thời gian đi đường bộ (OSRM, ô lưới 0,01°, `config/commute_road_distance.csv`, lấy lại bằng `python -m src.gold.commute_road fetch`), khoảng cách chim bay để so sánh, vành đai đường bộ (<5, 5–10, 10–15, 15–20, 20–30, ≥30 km), cờ `is_choice_frontier` ("căn đáng xem": không tin nào cùng nơi đến, loại hình, khoảng diện tích, khoảng ngân sách vừa rẻ hơn hoặc bằng, rộng hơn hoặc bằng, gần hơn hoặc bằng theo đường bộ, vừa gần ít nhất từng ấy tiện ích, và hơn ở ít nhất một mặt) |
+| `dim_amenity` | BQ3: chợ/siêu thị, trường học/mầm non, bệnh viện ở TP.HCM, Hà Nội, Đà Nẵng lấy từ OpenStreetMap qua Overpass API (`config/amenity_poi.csv`, lấy lại bằng `python -m src.gold.amenities fetch`; luật ở `src/gold/amenities.py`) |
+| `fact_listing_amenity` | BQ3: mỗi tin đại diện có tọa độ ở ba tỉnh trên, khoảng cách chim bay tới chợ/siêu thị, trường, bệnh viện gần nhất (trong 3 km), số địa điểm trong bán kính "gần" (chợ/siêu thị, trường 500 m; bệnh viện 1 km), cờ gần từng loại và số loại gần; tin ngoài vùng đã lấy dữ liệu để trống (chưa rõ), không ghi là "không có" |
+| `agg_amenity_premium` | BQ3: quận × loại hình × khoảng diện tích × loại tiện ích, giá/m² trung vị của tin gần và tin không gần (mỗi phía ≥ 5 tin) và mức chênh; là tương quan, không phải tác động nhân quả |
+| `agg_commute_district` | BQ3 phiên bản theo quận (bảng phụ; dashboard chỉ lấy tọa độ tâm quận cho bản đồ BQ1 và tọa độ nơi đến cho bản đồ BQ3): mỗi quận × nơi đến (`config/commute_destinations.csv` và trung tâm 34 tỉnh), quãng đường chim bay từ tâm quận và trung vị quãng đường đường bộ của tin trong quận, chi phí cho cùng diện tích, cờ không bị quận khác vừa gần hơn vừa rẻ hơn (theo chim bay và theo đường bộ) |
 | `agg_commute_substitution` | BQ3 theo nơi làm/học (bảng phụ, dashboard không dùng): quận rẻ hơn với quãng đường chim bay tới nơi đến không xa hơn quá 2 km so với quận đang nhắm |
 | `ev_budget_curve`, `ev_budget_pairs` | Bằng chứng BQ1: diện tích theo ngân sách và vùng khoảng cách; mỗi quận một cặp tin thật (tin B rẻ hơn ≥ 10%, rộng hơn ≥ 20%) |
 | `ev_reprice`, `ev_reprice_examples` | Bằng chứng BQ2: vị trí giá lúc mới đăng và việc hạ giá 1–30% sau đó (H1), kèm tin thật |
@@ -203,6 +207,8 @@ Chi tiết lệnh và giới hạn vận hành: [Iceberg history](docs/operation
 | `agg_market_overview`, `agg_dq_kpi` | Tổng quan thị trường và chất lượng dữ liệu |
 | `fact_listing_check` | Phiếu cho mỗi tin bán, kèm căn cứ giá chào, lịch sử, dấu hiệu và câu hỏi xác minh |
 | `ev_listing_price_history`, `ev_listing_dup_links` | Chi tiết các mốc quan sát và liên kết nghi cùng căn giữa các nguồn |
+| `fact_listing_snapshot` | BQ4: mỗi tin bán của Batdongsan và Guland ở mỗi lần crawl. Gồm giá chào hôm đó và các đặc trưng chỉ dùng thông tin đã biết tới ngày crawl: số lần đã hạ hoặc tăng giá, chênh giá/m² so với nhóm crawl cùng ngày, tỷ lệ hạ giá của thị trường 15 ngày qua, số ngày đã đăng ước từ mã tin, và cờ lời rao trong tiêu đề. Nhãn là "bị hạ 1–50% trong 14 ngày tới", chỉ có khi đã biết kết quả. Luật nằm ở `src/gold/reprice_rules.py` |
+| `fact_reprice_score` | BQ4: mỗi tin của lần crawl cuối. Gồm xác suất bị hạ giá trong 14 ngày của mô hình tốt nhất qua kiểm tra rolling-origin, xếp hạng 0–100, mức Cao / Trung bình / Thấp và đóng góp của từng nhóm yếu tố. Mô hình chạy bằng scikit-learn trong Airflow (`src/quality/bq4_reprice_model.py`). Bước này tự tính lại đặc trưng bằng pandas để đối chiếu với Spark, và dừng nếu lệch |
 
 Phiếu nối với BQ3 qua `source_id`. Hợp đồng cột và truy vấn Trino mẫu nằm trong [hợp đồng Phiếu kiểm tra tin rao](docs/data/listing_check_contract.md).
 

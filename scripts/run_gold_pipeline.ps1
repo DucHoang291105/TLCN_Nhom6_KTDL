@@ -15,6 +15,9 @@ $jobs = @(
     "src\gold\build_listing_lifecycle.py",
     "src\gold\build_bq_evidence.py",
     "src\gold\build_listing_check.py",
+    "src\gold\build_reprice_snapshot.py",
+    "src\quality\bq4_reprice_model.py",
+    "src\gold\build_reprice_score.py",
     "src\gold\verify_gold.py"
 )
 
