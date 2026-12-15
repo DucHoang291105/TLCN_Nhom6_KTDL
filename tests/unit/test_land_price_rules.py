@@ -41,7 +41,7 @@ def test_land_price_csv_and_manifest_integrity():
     assert all(r[3] and r[6] for r in rows)  # non-empty ward_name & street_name
     assert all(r[10] is None or r[10] > 0 for r in rows)  # positive residential price
 
-    actual_sha = hashlib.sha256(CSV_PATH.read_bytes()).hexdigest()
+    actual_sha = hashlib.sha256(CSV_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     assert actual_sha == manifest["output_csv_sha256"]
     assert spotcheck["status"] == "PASS" and spotcheck["verified_pass"] == 30
 

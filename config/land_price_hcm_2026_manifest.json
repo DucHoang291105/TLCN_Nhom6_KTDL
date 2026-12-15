@@ -92,7 +92,7 @@
     }
   ],
   "output_csv": "config/land_price_hcm_2026.csv",
-  "output_csv_sha256": "f7fcef8f3244c9cf6ae01b71dc3878c9b10900b76aa6111ac5f1c1974558b131",
+  "output_csv_sha256": "f0eb971d62bb1c5992440fd3219a2b6acd8d8d7618293b39dece79419d8b64f9",
   "total_priced_rows": 11043,
   "residential_priced_rows": 11006,
   "skipped_section_banner_rows": 345,

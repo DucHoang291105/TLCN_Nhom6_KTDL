@@ -487,7 +487,7 @@ def main() -> None:
     ]
     out_csv.parent.mkdir(parents=True, exist_ok=True)
     with out_csv.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         writer.writerows(clean_rows)
 
@@ -525,7 +525,7 @@ def main() -> None:
         "total_pages": sum(e["pages"] for e in pdf_entries),
         "pdfs": pdf_entries,
         "output_csv": "config/land_price_hcm_2026.csv",
-        "output_csv_sha256": _sha256(out_csv),
+        "output_csv_sha256": hashlib.sha256(out_csv.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
         "total_priced_rows": len(clean_rows),
         "unique_wards": len(ward_counts),
         "rows_by_appendix": dict(app_counts),
