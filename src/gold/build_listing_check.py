@@ -10,7 +10,15 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.gold.build_listing_lifecycle import CRAWL_SOURCES, calendar_from_audit
+from src.gold.land_price_rules import (
+    ELIGIBLE_CATEGORIES, ELIGIBLE_PROVINCES, classify_land_price_ratio,
+    extract_street_from_address, load_land_price_thresholds, load_ward_mapping, normalize_vn_key,
+)
 from src.gold.listing_check_rules import RULE_VERSION, evaluate_check, observation_gap, price_delta, top_shap
+
+WARD_MAPPING_PATH = ROOT / "config/hcm_ward_mapping_2025.csv"
+LAND_THRESHOLDS_PATH = ROOT / "config/land_price_thresholds.json"
+LAND_PRICE_FIELDS = ("land_ref_price_per_m2", "land_ref_level", "land_price_ratio", "land_price_flag")
 
 
 FACT_FIELDS = (
@@ -33,7 +41,7 @@ RULE_INPUTS = (
     "title_has_legal", "dup_link_count", "price_discrepancy_count", "dq_reasons", "title",
     "price_change_count", "history_scope", "observation_count", "model_predicted_price_per_m2",
     "model_interval_lower_per_m2", "model_interval_upper_per_m2", "model_segment_reliability",
-    "model_shap_top3",
+    "model_shap_top3", "land_ref_level", "land_price_ratio", "land_price_flag",
 )
 RULE_OUTPUTS = ("missing_data_reasons", "verification_flags", "suggested_questions")
 RULE_SCHEMA = (
@@ -153,6 +161,124 @@ def dup_summary(links):
     )
 
 
+def land_price_projection(spark, fact, location, dim_category, land_ref, current_listings,
+                          mapping_path: Path = WARD_MAPPING_PATH,
+                          thresholds_path: Path = LAND_THRESHOLDS_PATH):
+    """Attach Channel 2 HCM 2026 land-price reference, ratio, and outlier flag per listing."""
+    from pyspark.sql import functions as F
+
+    base = (
+        fact.select("source_id", "property_category_key", "price_per_m2")
+        .join(dim_category.select("property_category_key", "model_category"), "property_category_key", "left")
+        .join(location.select("source_id", "province_name_model", "district_name_model", "ward"), "source_id", "left")
+    )
+    mapping_rows = load_ward_mapping(mapping_path)
+    if not mapping_rows:
+        return base.select(
+            "source_id",
+            F.lit(None).cast("double").alias("land_ref_price_per_m2"),
+            F.lit("KHONG").cast("string").alias("land_ref_level"),
+            F.lit(None).cast("double").alias("land_price_ratio"),
+            F.lit(None).cast("string").alias("land_price_flag"),
+        )
+
+    addr_col = current_listings.select("source_id", "address") if "address" in current_listings.columns else fact.select("source_id", F.lit(None).cast("string").alias("address"))
+    norm_udf = F.udf(normalize_vn_key, "string")
+    street_udf = F.udf(extract_street_from_address, "string")
+    mapping_df = spark.createDataFrame(
+        [(r["old_district_norm"], r["old_ward_norm"], r["new_ward_norm"]) for r in mapping_rows],
+        "old_district_norm string, old_ward_norm string, new_ward_norm string",
+    )
+
+    res_land = land_ref.filter("residential_price_vnd_m2 IS NOT NULL AND residential_price_vnd_m2 > 0")
+    street_ref = (
+        res_land.groupBy("ward_name_norm", "street_name_norm")
+        .agg(F.percentile_approx("residential_price_vnd_m2", 0.5).cast("double").alias("street_ref_price"))
+    )
+    ward_ref = (
+        res_land.groupBy("ward_name_norm")
+        .agg(F.percentile_approx("residential_price_vnd_m2", 0.5).cast("double").alias("ward_ref_price"))
+    )
+    district_ref = (
+        mapping_df.filter("old_district_norm <> ''")
+        .select("old_district_norm", F.col("new_ward_norm").alias("ward_name_norm"))
+        .distinct()
+        .join(res_land.select("ward_name_norm", "residential_price_vnd_m2"), "ward_name_norm", "inner")
+        .groupBy("old_district_norm")
+        .agg(F.percentile_approx("residential_price_vnd_m2", 0.5).cast("double").alias("district_ref_price"))
+    )
+    ward_map = (
+        mapping_df.filter("old_ward_norm <> ''")
+        .groupBy("old_district_norm", "old_ward_norm")
+        .agg(F.min("new_ward_norm").alias("mapped_ward_norm"))
+    )
+
+    eligible = (
+        F.col("province_name_model").isin(*ELIGIBLE_PROVINCES)
+        & F.col("model_category").isin(*ELIGIBLE_CATEGORIES)
+    )
+    enriched = (
+        base.join(addr_col, "source_id", "left")
+        .withColumn("_eligible", eligible)
+        .withColumn("old_district_norm", norm_udf("district_name_model"))
+        .withColumn("old_ward_norm", norm_udf("ward"))
+        .withColumn("street_name_norm", street_udf("address"))
+        .join(F.broadcast(ward_map), ["old_district_norm", "old_ward_norm"], "left")
+        .join(
+            F.broadcast(street_ref.withColumnRenamed("ward_name_norm", "mapped_ward_norm")),
+            ["mapped_ward_norm", "street_name_norm"],
+            "left",
+        )
+        .join(
+            F.broadcast(ward_ref.withColumnRenamed("ward_name_norm", "mapped_ward_norm")),
+            "mapped_ward_norm",
+            "left",
+        )
+        .join(F.broadcast(district_ref), "old_district_norm", "left")
+        .withColumn(
+            "land_ref_level",
+            F.when(~F.col("_eligible"), F.lit("KHONG"))
+            .when(F.col("street_ref_price").isNotNull(), F.lit("DUONG"))
+            .when(F.col("ward_ref_price").isNotNull(), F.lit("PHUONG"))
+            .when(F.col("district_ref_price").isNotNull(), F.lit("QUAN"))
+            .otherwise(F.lit("KHONG")),
+        )
+        .withColumn(
+            "land_ref_price_per_m2",
+            F.when(~F.col("_eligible"), F.lit(None).cast("double"))
+            .otherwise(F.coalesce("street_ref_price", "ward_ref_price", "district_ref_price")),
+        )
+        .withColumn(
+            "land_price_ratio",
+            F.when(
+                (F.col("price_per_m2") > 0) & (F.col("land_ref_price_per_m2") > 0),
+                F.col("price_per_m2").cast("double") / F.col("land_ref_price_per_m2"),
+            ),
+        )
+    )
+
+    configured = load_land_price_thresholds(thresholds_path)
+    if configured:
+        t_rows = [(cat, vals["p5"], vals["p95"]) for cat, vals in configured.items()]
+        thresholds_df = spark.createDataFrame(t_rows, "model_category string, _p5 double, _p95 double")
+    else:
+        thresholds_df = (
+            enriched.filter("land_price_ratio IS NOT NULL AND land_price_ratio > 0")
+            .groupBy("model_category")
+            .agg(
+                F.percentile_approx("land_price_ratio", 0.05).cast("double").alias("_p5"),
+                F.percentile_approx("land_price_ratio", 0.95).cast("double").alias("_p95"),
+            )
+        )
+
+    classify_udf = F.udf(classify_land_price_ratio, "string")
+    return (
+        enriched.join(F.broadcast(thresholds_df), "model_category", "left")
+        .withColumn("land_price_flag", classify_udf("land_price_ratio", "_p5", "_p95"))
+        .select("source_id", *LAND_PRICE_FIELDS)
+    )
+
+
 def with_rules(frame):
     from pyspark.sql import functions as F
 
@@ -183,8 +309,16 @@ def main():
         life = spark.table(f"{gold}.fact_listing_lifecycle").select("source_id", *LIFECYCLE_FIELDS)
         commute = commute_projection(spark.table(f"{gold}.fact_listing_commute"))
         model = model_projection(spark.table(f"{gold}.fact_listing_price_model"))
+        land = land_price_projection(
+            spark,
+            fact,
+            location,
+            spark.table(f"{gold}.dim_property_category"),
+            spark.table(f"{gold}.dim_land_price_hcm_2026"),
+            spark.table(f"{silver}.silver_listings_current_27"),
+        )
         check = fact
-        for evidence in (latest, location, life, assessment, commute, model,
+        for evidence in (latest, location, life, assessment, commute, model, land,
                          history_summary(spark.table(f"{gold}.ev_listing_price_history")),
                          dup_summary(spark.table(f"{gold}.ev_listing_dup_links"))):
             check = check.join(evidence, "source_id", "left")

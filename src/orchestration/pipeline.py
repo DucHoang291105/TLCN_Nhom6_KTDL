@@ -28,7 +28,9 @@ STAGES = {
              ("data_quality", "src/gold/build_data_quality.py"),
              ("repricing", "src/gold/build_repricing.py"), ("market_overview", "src/gold/build_market_overview.py"),
              ("listing_lifecycle", "src/gold/build_listing_lifecycle.py"),
-             ("bq_evidence", "src/gold/build_bq_evidence.py"), ("listing_check", "src/gold/build_listing_check.py"),
+             ("bq_evidence", "src/gold/build_bq_evidence.py"),
+             ("land_price_ref", "src/gold/build_land_price_ref.py"),
+             ("listing_check", "src/gold/build_listing_check.py"),
              # BQ4: snapshots (Spark) -> model (scikit-learn, Airflow worker) -> scores loaded into Gold (Spark).
              ("reprice_snapshot", "src/gold/build_reprice_snapshot.py"), ("reprice_model", "src/quality/bq4_reprice_model.py"),
              ("reprice_score", "src/gold/build_reprice_score.py"),

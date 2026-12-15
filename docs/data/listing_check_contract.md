@@ -7,6 +7,7 @@ Phiếu tập hợp dữ liệu để người mua chọn tin liên hệ và chu
 | `iceberg.gold.fact_listing_check` | `source_id` | Toàn bộ tin bán trong `fact_listing`, gồm cả tin đang thiếu giá hoặc căn cứ so sánh |
 | `iceberg.gold.ev_listing_price_history` | `source_id, batch_id` | Mỗi lần quan sát của tin có phiếu |
 | `iceberg.gold.ev_listing_dup_links` | `source_id, peer_source_id` | Liên kết có chiều giữa các tin khác nguồn cùng `dup_group_id` |
+| `iceberg.gold.dim_land_price_hcm_2026` | `land_price_row_id` | Bảng giá đất TP.HCM 2026 (NQ `87/2025/NQ-HĐND`, 12 kỳ Công báo `62+63`–`84+85`, 169 bảng, 11.043 dòng có giá) |
 
 `fact_listing_check` lấy `price`, `area`, `price_per_m2`, `rooms`, `title`, `ad_url` và khóa chiều từ `fact_listing`. `price_str`, `dq_status`, `dq_reasons`, `snapshot_date`, `batch_id` và `source_record_hash` lấy từ đúng observation tạo ra Silver current. `location_precision` và tên khu vực lấy từ `listing_location`. `check_run_id` là ID do Airflow chuyển qua `LAKEHOUSE_RUN_ID`, hoặc `manual` với runner thủ công. `check_rule_version` và `check_built_at` ghi phiên bản xử lý và thời điểm dựng phiếu.
 
@@ -34,7 +35,18 @@ Phiếu đọc các cột sau theo tên từ `fact_listing_price_model` và thê
 
 `model_shap_top3` hiển thị tối đa ba đóng góp có trị tuyệt đối lớn nhất. Gold kiểm tra tính cộng được trên toàn bộ danh sách cộng với giá trị nền khi có đầu ra SHAP. Nếu chưa có đầu ra, metric ghi `NO_MODEL_SHAP_SUPPLIED`.
 
-Kiểm định Graph Airflow có 30 task (từ 14/12/2026, sau khi thêm 3 bước BQ4). Fingerprint so sánh nội dung 47 bảng. Cột thời điểm dựng và `check_run_id` là metadata thực thi và được ghi rõ trong danh sách cột loại khỏi phép băm.
+## Kênh tham chiếu 2 — Bảng giá đất TP.HCM 2026 (NQ 87/2025/NQ-HĐND)
+
+- Bảng Gold `iceberg.gold.dim_land_price_hcm_2026` được dựng từ `config/land_price_hcm_2026.csv` (trích từ 12 kỳ Công báo TP.HCM số `62+63` đến `84+85` năm 2026, lưu checksum SHA-256 tại `config/land_price_hcm_2026_manifest.json` và đối chiếu mẫu 30 dòng tại `docs/validation/land_price_hcm_2026_spotcheck_30.json`).
+- `fact_listing_check` bổ sung 4 cột cho tin bán đủ điều kiện tại TP.HCM (chỉ `nha_pho`, `dat`, `biet_thu`; loại trừ `can_ho`):
+  - `land_ref_price_per_m2` (`double`, VNĐ/m²): trung vị giá đất ở Vị trí 1 (mặt tiền) theo mức khớp ưu tiên `DUONG` → `PHUONG` → `QUAN`.
+  - `land_ref_level` (`string`): `DUONG`, `PHUONG`, `QUAN`, hoặc `KHONG`.
+  - `land_price_ratio` (`double`): `price_per_m2 / land_ref_price_per_m2`.
+  - `land_price_flag` (`string`): `BELOW_STATE_PRICE` (`< 1,0×`), `LOW_OUTLIER` (`< P5`), `NORMAL`, `HIGH_OUTLIER` (`> P95`), hoặc `NULL`.
+- **Điểm nối phần C (Kiệt):** khi bổ sung `config/hcm_ward_mapping_2025.csv` (các cột `old_district, old_ward, new_ward_name`), job `build_listing_check.py` tự động kích hoạt khớp `DUONG` / `PHUONG` / `QUAN`.
+- **Điểm nối phần B (Huy):** nếu có file ngưỡng chốt `config/land_price_thresholds.json` (`{"thresholds": {"nha_pho": {"p5": ..., "p95": ...}, ...}}`), job đọc trực tiếp; khi chưa có file, job tính phân vị P5/P95 thực nghiệm theo từng loại hình.
+
+Kiểm định Graph Airflow có 31 task (sau khi thêm bước `gold.land_price_ref`). Fingerprint so sánh nội dung 48 bảng. Cột thời điểm dựng và `check_run_id` là metadata thực thi và được ghi rõ trong danh sách cột loại khỏi phép băm.
 
 ## Truy vấn thử trên Trino
 

@@ -2,11 +2,18 @@ import math
 import unicodedata
 
 
-RULE_VERSION = "listing_check_v1"
+RULE_VERSION = "listing_check_v2"
 MIN_PEERS = 5
 LOW_PRICE_RATIO = 0.5
 REPAIR_CODES = ("DQ14", "DQ15", "DQ16")
 TITLE_TERMS = ("cắt lỗ", "ngộp", "giảm sâu", "bán gấp")
+
+
+def _get(row, key, default=None):
+    if isinstance(row, dict):
+        return row.get(key, default)
+    fields = getattr(row, "__fields__", None)
+    return row[key] if (fields is not None and key in fields) else default
 
 
 def positive(value):
@@ -112,4 +119,25 @@ def evaluate_check(row):
         missing.append("MODEL_SEGMENT_RELIABILITY_UNAVAILABLE")
     if not row["model_shap_top3"]:
         missing.append("MODEL_SHAP_UNAVAILABLE")
+    land_flag = _get(row, "land_price_flag")
+    land_ratio = _get(row, "land_price_ratio")
+    land_level = _get(row, "land_ref_level") or "KHONG"
+    if land_flag == "BELOW_STATE_PRICE" and positive(land_ratio):
+        flag(
+            "LAND_PRICE_BELOW_STATE",
+            f"Giá chào/m² ({land_ratio:.2f}×) thấp hơn Bảng giá đất ở Vị trí 1 TP.HCM 2026 (mức khớp: {land_level}).",
+            "Giá chào đang thấp hơn bảng giá đất mặt tiền Nhà nước — anh/chị xác nhận giúp bất động sản nằm trong hẻm sâu, có vướng pháp lý hay nhầm giá không ạ?",
+        )
+    elif land_flag == "LOW_OUTLIER" and positive(land_ratio):
+        flag(
+            "LAND_PRICE_LOW_OUTLIER",
+            f"Tỷ lệ giá chào/Bảng giá đất ({land_ratio:.2f}×) nằm dưới ngưỡng P5 của phân khúc (mức khớp: {land_level}).",
+            "Giá chào/m² đang thấp bất thường so với khung giá đất khu vực — anh/chị xác nhận giúp vị trí hẻm/mặt tiền và tình trạng pháp lý ạ?",
+        )
+    elif land_flag == "HIGH_OUTLIER" and positive(land_ratio):
+        flag(
+            "LAND_PRICE_HIGH_OUTLIER",
+            f"Tỷ lệ giá chào/Bảng giá đất ({land_ratio:.2f}×) vượt ngưỡng P95 của phân khúc (mức khớp: {land_level}).",
+            "Giá chào/m² đang cao hơn nhiều so với khung giá đất khu vực — bất động sản có kết cấu xây mới, vị trí góc/mặt tiền đặc biệt hay còn thương lượng không ạ?",
+        )
     return missing, flags, questions

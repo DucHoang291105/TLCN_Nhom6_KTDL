@@ -1,8 +1,10 @@
+from src.gold.build_land_price_ref import CSV_PATH, load_land_price_rows
 from src.gold.build_listing_check import (
-    BENCHMARK_FIELDS, COMMUTE_TYPE, FACT_FIELDS, LIFECYCLE_FIELDS, MODEL_FIELDS, RULE_OUTPUTS,
+    BENCHMARK_FIELDS, COMMUTE_TYPE, FACT_FIELDS, LAND_PRICE_FIELDS, LIFECYCLE_FIELDS, MODEL_FIELDS, RULE_OUTPUTS,
     build_dup_links, build_price_history, commute_projection, dup_summary, history_summary,
-    latest_observation, model_projection, source_calendar, with_rules,
+    land_price_projection, latest_observation, model_projection, source_calendar, with_rules,
 )
+from src.gold.land_price_rules import VALID_LAND_FLAGS, VALID_REF_LEVELS
 from src.gold.listing_check_rules import RULE_VERSION, valid_interval, valid_shap
 
 
@@ -100,10 +102,41 @@ def verify_listing_check(spark, silver, gold):
             matches_reference(check, expected_model, expected_columns) and not check.filter(has_interval & ~interval_ok).count()
         )
         checks["listing_check_model_shap_additivity"] = not shap.filter(~F.udf(valid_shap, "boolean")(base, predicted, contributions)).count()
+
+        land_ref = table("dim_land_price_hcm_2026")
+        expected_land_rows = len(load_land_price_rows(CSV_PATH))
+        checks["land_price_ref_table_valid"] = (
+            land_ref.count() == expected_land_rows
+            and land_ref.select("ward_name").distinct().count() == 169
+            and not land_ref.filter("ward_name IS NULL OR trim(ward_name) = '' OR street_name IS NULL OR trim(street_name) = ''").count()
+            and not land_ref.filter("residential_price_vnd_m2 IS NOT NULL AND residential_price_vnd_m2 <= 0").count()
+        )
+        expected_land = land_price_projection(
+            spark,
+            fact,
+            spark.table(f"{silver}.listing_location").select("source_id", "province_name_model", "district_name_model", "ward"),
+            table("dim_property_category"),
+            land_ref,
+            spark.table(f"{silver}.silver_listings_current_27"),
+        )
+        valid_levels = list(VALID_REF_LEVELS)
+        valid_flags = list(VALID_LAND_FLAGS)
+        checks["listing_check_land_price_fields_valid"] = (
+            matches_reference(check, expected_land, LAND_PRICE_FIELDS)
+            and not check.filter(~F.col("land_ref_level").isin(*valid_levels) | F.col("land_ref_level").isNull()).count()
+            and not check.filter("land_ref_level = 'KHONG' AND (land_ref_price_per_m2 IS NOT NULL OR land_price_ratio IS NOT NULL OR land_price_flag IS NOT NULL)").count()
+            and not check.filter("land_ref_level <> 'KHONG' AND (land_ref_price_per_m2 IS NULL OR land_ref_price_per_m2 <= 0)").count()
+            and not check.filter("land_price_ratio IS NOT NULL AND land_price_ratio <= 0").count()
+            and not check.filter(F.col("land_price_flag").isNotNull() & ~F.col("land_price_flag").isin(*valid_flags)).count()
+        )
+        land_matched = check.filter("land_ref_level <> 'KHONG'").count()
         metrics = {
             "listing_check_bq3_listing_count": commute.select("source_id").distinct().count(),
             "listing_check_model_shap_rows_checked": shap_rows,
             "listing_check_model_shap_status": "CHECKED" if shap_rows else "NO_MODEL_SHAP_SUPPLIED",
+            "land_price_ref_rows": expected_land_rows,
+            "listing_check_land_price_matched_rows": land_matched,
+            "listing_check_land_price_status": "MATCHED" if land_matched else "AWAITING_WARD_MAPPING",
         }
         return checks, metrics
     finally:

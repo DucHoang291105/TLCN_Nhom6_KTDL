@@ -28,6 +28,7 @@ BQ_GRAINS["dim_amenity"]=["amenity_id"]
 BQ_GRAINS["fact_listing_amenity"]=["source_id"]
 BQ_GRAINS["agg_amenity_premium"]=["location_key","property_category_key","area_band_key","amenity_kind"]
 BQ_GRAINS.update({name.removeprefix("gold."): grain for name, grain in GRAINS.items() if name.startswith("gold.ev_")})
+BQ_GRAINS["dim_land_price_hcm_2026"]=GRAINS["gold.dim_land_price_hcm_2026"]
 BQ_GRAINS["fact_listing_check"]=GRAINS["gold.fact_listing_check"]
 BQ_GRAINS["fact_listing_snapshot"]=GRAINS["gold.fact_listing_snapshot"]
 BQ_GRAINS["fact_reprice_score"]=GRAINS["gold.fact_reprice_score"]

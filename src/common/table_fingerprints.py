@@ -52,6 +52,7 @@ GRAINS = {
     "gold.ev_reprice_examples": ["source_id"],
     "gold.ev_flag_check": ["location_key", "property_category_key", "area_band_key", "dac_diem"],
     "gold.ev_calibration": ["source_id"],
+    "gold.dim_land_price_hcm_2026": ["land_price_row_id"],
     "gold.fact_listing_check": ["source_id"],
     "gold.ev_listing_price_history": ["source_id", "batch_id"],
     "gold.ev_listing_dup_links": ["source_id", "peer_source_id"],

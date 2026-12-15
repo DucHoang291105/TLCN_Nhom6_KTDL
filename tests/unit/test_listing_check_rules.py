@@ -80,10 +80,11 @@ def test_model_contract_additivity_uses_all_terms_before_top_three():
 
 
 def test_listing_check_registered_in_pipeline_and_fingerprints():
-    assert DAG_TASK_COUNT == 30
+    assert DAG_TASK_COUNT == 31
     gold = [name for name, _ in STAGES["gold"]]
-    assert gold[-1] == "verify_gold" and gold.index("listing_check") < gold.index("verify_gold")
-    assert len(GRAINS) == 47
+    assert gold[-1] == "verify_gold" and gold.index("land_price_ref") < gold.index("listing_check") < gold.index("verify_gold")
+    assert len(GRAINS) == 48
+    assert GRAINS["gold.dim_land_price_hcm_2026"] == ["land_price_row_id"]
     assert GRAINS["gold.fact_listing_check"] == ["source_id"]
     assert GRAINS["gold.ev_listing_price_history"] == ["source_id", "batch_id"]
     assert GRAINS["gold.ev_listing_dup_links"] == ["source_id", "peer_source_id"]
