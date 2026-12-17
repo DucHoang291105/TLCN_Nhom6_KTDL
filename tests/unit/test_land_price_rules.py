@@ -10,11 +10,15 @@ import pytest
 
 from src.gold.build_land_price_ref import CSV_PATH, load_land_price_rows
 from src.gold.land_price_rules import (
+    LandPriceLookup,
     classify_land_price_ratio,
-    extract_street_from_address,
+    listing_street_keys,
     load_land_price_thresholds,
     load_ward_mapping,
     normalize_vn_key,
+    price_street_entry,
+    stated_new_ward,
+    street_key,
 )
 from src.gold.listing_check_rules import evaluate_check
 
@@ -54,6 +58,8 @@ def test_land_price_csv_and_manifest_integrity():
         ("Quận Bình Thạnh", "binh thanh"),
         ("Đường Nguyễn Trãi (đoạn 1)", "nguyen trai"),
         ("Xã Bình Chánh", "binh chanh"),
+        ("Phường 04", "4"),
+        ("Phường Hiệp Phú (Quận 9 cũ)", "hiep phu"),
         (None, ""),
     ],
 )
@@ -64,15 +70,109 @@ def test_normalize_vn_key(raw, expected):
 @pytest.mark.parametrize(
     "address,expected",
     [
-        ("123/45A Đường Nguyễn Trãi, Phường Bến Thành, Quận 1", "nguyen trai"),
-        ("Số 88 Võ Văn Tần, Quận 3, TP.HCM", "vo van tan"),
-        ("Đường Lê Lợi, Phường Sài Gòn", "le loi"),
-        ("", ""),
-        (None, ""),
+        ("123/45A Đường Nguyễn Trãi, Phường Bến Thành, Quận 1", ["nguyentrai"]),
+        ("Số 88 Võ Văn Tần, Quận 3, TP.HCM", ["vovantan"]),
+        ("Đường Lê Lợi, Phường Sài Gòn", ["leloi"]),
+        ("Hẻm 12/3 Lê Văn Sỹ, Phường 13", ["levansy"]),
+        ("Đường Phạm Hùng - Phường 4, Quận 8", ["phamhung"]),
+        ("Số 5, Đường số 12, Phường Bình Trị Đông B", ["so12"]),
+        ("Đường 3/2, Phường 12, Quận 10", ["3thang2"]),
+        ("3 Tháng 2, Phường 12, Quận 10", ["3thang2"]),
+        ("Phường Bình Thới, TP. Hồ Chí Minh (Mới), Phường 10, Quận 11", []),  # tên phường không phải tên đường
+        ("Hồ Chí Minh", []),
+        ("", []),
+        (None, []),
     ],
 )
-def test_extract_street_from_address(address, expected):
-    assert extract_street_from_address(address) == expected
+def test_listing_street_keys(address, expected):
+    assert listing_street_keys(address) == expected
+
+
+def test_street_keys_survive_glued_gazette_text_and_renamed_roads():
+    assert street_key("ĐẶNGCÔNG BỈNH") == street_key("Đường Đặng Công Bỉnh")
+    assert street_key("ĐƯỜNGBÀU TRÂM") == street_key("Bàu Trâm")
+    assert street_key("ĐƯỜNG 10C") == street_key("đường số 10C") == "so10c"
+    assert street_key("Đường số 32") != street_key("Đường 3/2")
+    assert price_street_entry("LÊ ĐỨC ANH (QUỐC LỘ 1A CŨ)")[0] == ["leducanh", "quoclo1"]
+    assert price_street_entry("ĐƯỜNG SỐ 12, PHƯỜNG HIỆP BÌNH CHÁNH CŨ") == (["so12"], ["hiep binh chanh"])
+
+
+def test_stated_new_ward_reads_only_the_post_merger_part():
+    address = "Đường Phan Sào Nam, Phường Bảy Hiền, TP. Hồ Chí Minh (Mới), Phường 11, Quận Tân Bình, TP. Hồ Chí Minh"
+    assert stated_new_ward(address) == "Phường Bảy Hiền"
+    assert stated_new_ward("Phường 11, Quận Tân Bình, TP. Hồ Chí Minh") == ""
+
+
+def ward_row(district, ward, new_ward, main=True):
+    return {"old_district": district, "old_district_norm": normalize_vn_key(district), "old_ward": ward,
+            "old_ward_norm": normalize_vn_key(ward), "new_ward_name": new_ward, "new_ward_norm": normalize_vn_key(new_ward),
+            "is_main": main}
+
+
+def test_lookup_prefers_street_then_ward_then_district_and_resolves_split_wards():
+    mapping = [
+        ward_row("Quận 8", "Phường 5", "Phường Chánh Hưng"), ward_row("Quận 8", "Phường 5", "Phường Bình Đông", main=False),
+        ward_row("", "Phường Chánh Hưng", "Phường Chánh Hưng"),
+    ]
+    prices = [
+        ("PHƯỜNG CHÁNH HƯNG", "PHẠM HÙNG", 100), ("PHƯỜNG CHÁNH HƯNG", "PHẠM HÙNG", 120), ("PHƯỜNG CHÁNH HƯNG", "ÂU DƯƠNG LÂN", 60),
+        ("PHƯỜNG BÌNH ĐÔNG", "BẾN BÌNH ĐÔNG", 40), ("PHƯỜNG BÌNH ĐÔNG", "KHÔNG CÓ GIÁ", None),
+    ]
+    lookup = LandPriceLookup(mapping, prices)
+    found = lambda *args: tuple(lookup.resolve(*args)[key] for key in ("level", "ward", "price"))
+    assert found("Quận 8", "Phường 05", "Đường Phạm Hùng, Phường 5, Quận 8") == ("DUONG", "Phường Chánh Hưng", 110)
+    assert found("Quận 8", "Phường 5", "Bến Bình Đông, Phường 5, Quận 8") == ("DUONG", "Phường Bình Đông", 40)
+    assert found("Quận 8", "Phường 5", "Phường 5, Quận 8") == ("PHUONG", "Phường Chánh Hưng", 100)
+    assert found("Quận 8", "Phường 5", "Phường Bình Đông, TP. Hồ Chí Minh (Mới), Phường 5, Quận 8")[:2] == ("PHUONG", "Phường Bình Đông")
+    assert found(None, "Phường Chánh Hưng", "Phường Chánh Hưng, TP.HCM")[0] == "PHUONG"
+    assert found("Quận 8", None, "Quận 8") == ("QUAN", None, 80)
+    assert found(None, None, "Hồ Chí Minh") == ("KHONG", None, None)
+
+
+def test_lookup_does_not_guess_a_ward_name_shared_by_two_places():
+    mapping = [
+        ward_row("", "Phường Tân Thành", "Phường Tân Thành"), ward_row("Thị xã Phú Mỹ", "Phường Tân Thành", "Phường Tân Thành"),
+        ward_row("Quận Tân Phú", "Phường Tân Thành", "Phường Phú Thọ Hòa"),
+        ward_row("", "Phường Phú Mỹ", "Phường Phú Mỹ"), ward_row("Thành phố Thủ Dầu Một", "Phường Phú Mỹ", "Phường Bình Dương"),
+        ward_row("", "Phường Bình Dương", "Phường Bình Dương"), ward_row("", "Xã Cần Giờ", "Xã Cần Giờ"),
+    ]
+    prices = [("PHƯỜNG TÂN THÀNH", "A", 8), ("PHƯỜNG PHÚ THỌ HÒA", "B", 90), ("PHƯỜNG PHÚ MỸ", "C", 9), ("PHƯỜNG BÌNH DƯƠNG", "D", 20), ("XÃ CẦN GIỜ", "E", 11)]
+    lookup = LandPriceLookup(mapping, prices)
+    found = lambda *args: tuple(lookup.resolve(*args)[key] for key in ("level", "ward"))
+    assert found(None, "Phường Tân Thành", "Phường Tân Thành, TP. Hồ Chí Minh") == ("KHONG", None)
+    assert found("Quận Tân Phú", "Phường Tân Thành", "Phường Tân Thành, Quận Tân Phú") == ("PHUONG", "Phường Phú Thọ Hòa")
+    assert found(None, "Phường Phú Mỹ", "Phường Bình Dương, TP. Hồ Chí Minh (Mới) | Phường Phú Mỹ, Thành phố Thủ Dầu Một") == ("PHUONG", "Phường Bình Dương")
+    assert found(None, "Xã Cần Giờ", "Xã Cần Giờ, Thành phố Hồ Chí Minh") == ("PHUONG", "Xã Cần Giờ")
+
+
+def test_numbered_streets_stay_in_their_old_ward_and_place_names_are_not_streets():
+    assert price_street_entry("SÀI GÒN MỚI (THỊ TRẤN NHÀ BÈ CŨ)") == (["saigonmoi"], ["nha be"])
+    assert price_street_entry("NGUYỄN THỊ TRỌN (ĐƯỜNG LIÊN ẤP 1-2)")[0] == ["nguyenthitron", "lienap12"]
+    assert listing_street_keys("09, Phường Bình Trưng, Thành phố Hồ Chí Minh") == []
+    mapping = [ward_row("Quận Bình Tân", f"Phường Bình Hưng Hòa{suffix}", "Phường Bình Hưng Hòa") for suffix in ("", " A")]
+    prices = [("PHƯỜNG BÌNH HƯNG HÒA", "ĐƯỜNG SỐ 9, PHƯỜNG BÌNH HƯNG HÒA A", 30), ("PHƯỜNG BÌNH HƯNG HÒA", "HƯƠNG LỘ 13, PHƯỜNG BÌNH HƯNG HÒA A", 50),
+              ("PHƯỜNG BÌNH HƯNG HÒA", "BÌNH LONG", 70)]
+    level = lambda ward, street: LandPriceLookup(mapping, prices).resolve("Quận Bình Tân", ward, f"{street}, {ward}, Quận Bình Tân")["level"]
+    assert level("Phường Bình Hưng Hòa A", "Đường số 9") == "DUONG"
+    assert level("Phường Bình Hưng Hòa", "Đường số 9") == "PHUONG"  # another old ward's "Đường số 9"
+    assert level("Phường Bình Hưng Hòa", "Hương lộ 13") == "DUONG"  # a named road crosses wards
+
+
+def test_ward_mapping_file_covers_all_168_new_wards_and_the_price_table():
+    rows = load_ward_mapping(ROOT / "config/hcm_ward_mapping_2025.csv")
+    assert len({row["new_ward_name"] for row in rows}) == 168
+    mains = {}
+    for row in rows:
+        key = (row["old_district"], row["old_ward"])
+        mains[key] = mains.get(key, 0) + row["is_main"]
+    assert set(mains.values()) == {1}  # mỗi phường cũ có đúng một phường mới chính
+    lookup = LandPriceLookup(rows, [(row[3], row[6], row[10]) for row in load_land_price_rows(CSV_PATH)])
+    assert len(lookup.ward_price) == 168
+    assert lookup.candidates("Quận 1", "Phường Bến Nghé", "") == ["Phường Sài Gòn"]
+    assert lookup.candidates("Quận 3", "Phường 6 (Phường Võ Thị Sáu)", "") == ["Phường Xuân Hòa"]
+    assert lookup.candidates("Quận Bình Thạnh", "Phường 24", "") == ["Phường Bình Thạnh"]
+    assert lookup.candidates("", "Phường 12", "") == []  # số phường không kèm quận thì không đoán
+    assert lookup.candidates("Huyện Củ Chi", "Thị trấn Củ Chi", "") == ["Xã Tân An Hội"]
 
 
 @pytest.mark.parametrize(

@@ -63,18 +63,15 @@ PROBLEM = ("Bài toán: người mua có ngân sách và nơi làm/học cần l
 
 def journey(slug: str) -> str:
     steps = [f"<b>{label}</b>" if key == slug else f"<a href='/superset/dashboard/{key}/'>{label}</a>" for key, label in JOURNEY]
-    return (f"<small>{PROBLEM} Hành trình: " + " → ".join(steps[:5]) + " · " + " · ".join(steps[5:])
+    problem = "" if slug == "tlcn-bq4" else PROBLEM + " "  # BQ4 keeps its text to the minimum: the title already asks the question
+    return (f"<small>{problem}Hành trình: " + " → ".join(steps[:5]) + " · " + " · ".join(steps[5:])
             + f" · <a href='/superset/dashboard/{COMBINED_SLUG}/'>Xem tất cả trong một dashboard</a></small>")
 
 
 def combined_header() -> str:
-    """Header of the combined dashboard: the problem and how to read its tabs."""
+    """Header of the combined dashboard: the problem, in one line (the tabs show the steps)."""
 
-    steps = " → ".join(label for _, label in JOURNEY[:5])
-    return chr(10).join([
-        "### Phân tích tổng hợp – Hành trình người mua nhà",
-        f"<small>{PROBLEM} Đi lần lượt các tab từ trái sang phải: {steps}; tab cuối cho biết số liệu đáng tin đến đâu. "
-        "Thanh lọc bên trái chỉ hiện bộ lọc của tab đang mở.</small>", ""])
+    return f"<small style='color:#6b6b6b'>{PROBLEM}</small>"
 
 
 def evidence_titles(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, str]]:
@@ -146,7 +143,7 @@ def g4_title(validation: Path = ROOT / "docs/validation") -> str:
 
 
 def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, Any]]:
-    from src.dashboard.provision_superset import BQ1_DEFAULT, BQ2_DEFAULT, BQ3_DEFAULT, DATASETS, MIN_EXTREME, MIN_GROUP, near_label
+    from src.dashboard.provision_superset import BQ1_DEFAULT, BQ2_DEFAULT, BQ3_DEFAULT, DATASETS, MIN_EXTREME, MIN_GROUP, REPRICE_ALL, near_label
 
     out: dict[str, dict[str, Any]] = {}
     house_join = f"""FROM {G}.fact_listing f JOIN {G}.dim_location d ON d.location_key = f.location_key
@@ -234,8 +231,21 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
                     f"{signed(ranked[1][1][0])} giá/m²")
     if legal and legal[0] < 0 and legal[2] < 0:
         factor_title += f"; tiêu đề nêu \"sổ\" đi kèm giá thấp hơn {pct(-legal[0])} (tin phân khúc rẻ hay nhấn mạnh sổ – tương quan)"
+    # Channel 2: asking price against the HCMC 2026 land price table (street front), default scope of the page.
+    from src.dashboard.provision_superset import LAND_MIN_WARD, LAND_PLACES
+
+    land = f"FROM ({DATASETS['land_check']}) t WHERE category_label = '{category}' AND ty_le_gia_dat IS NOT NULL"
+    land_below, land_double = run(f"""SELECT AVG(CASE WHEN ty_le_gia_dat < 1 THEN 1e0 ELSE 0e0 END), AVG(CASE WHEN ty_le_gia_dat >= 2 THEN 1e0 ELSE 0e0 END) {land}""")[0]
+    land_place = {place: below for place, below in run(f"""SELECT vi_tri_rao, AVG(CASE WHEN ty_le_gia_dat < 1 THEN 1e0 ELSE 0e0 END) {land}
+        AND muc_khop = 'Theo đường' GROUP BY 1""")}
+    land_ward = run(f"""SELECT phuong_moi, approx_percentile(ty_le_gia_dat, 0.5) {land} AND phuong_moi IS NOT NULL
+        GROUP BY 1 HAVING COUNT(*) >= {LAND_MIN_WARD} ORDER BY 2 DESC LIMIT 1""")[0]
+    both = {peer: below for peer, below in run(f"""SELECT kenh_1, AVG(CASE WHEN ty_le_gia_dat < 1 THEN 1e0 ELSE 0e0 END) {land} AND kenh_1 IS NOT NULL GROUP BY 1""")}
+    cheap, dear = both[min(both)], both[max(both)]
     out["tlcn-bq2"] = {
-        "facts": {"scenario": BQ2_DEFAULT, "share_over_30": over, "share_under_30": under, "top_district": top_district, "factors": factors},
+        "facts": {"scenario": BQ2_DEFAULT, "share_over_30": over, "share_under_30": under, "top_district": top_district, "factors": factors,
+                  "land_below_front": land_below, "land_twice_or_more": land_double, "land_below_by_place": land_place, "land_top_ward": land_ward,
+                  "land_below_by_peer_position": both},
         "markdown": header("Tin này đắt hay rẻ so với căn tương đồng?",
                            "Giá ước tính từ mô hình hedonic + baseline nhóm tương đồng, học trên giá chào – là vùng tham khảo, không phải định giá. "
                            "Mặc định: nhà phố TP.HCM. Tab \"Công cụ\": gõ diện tích và giá chào của một căn bạn đang cân nhắc (tin ở sàn bất kỳ hoặc căn môi giới "
@@ -244,6 +254,10 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         "titles": {
             "bq2_map": f"Nhà phố TP.HCM: {pct(over)} tin rao cao hơn ước tính ≥ 30% (đỏ), {pct(under)} rao thấp hơn ≥ 30% (xanh)",
             "bq2_district": f"{top_district[0]}: {pct(top_district[1])} tin rao cao hơn ước tính ≥ 30% – cao nhất TP.HCM",
+            "land_hist": f"Cứ 100 tin nhà phố: {100 * land_below:.0f} tin rao dưới giá đất mặt tiền, {100 * land_double:.0f} tin rao từ 2 lần trở lên",
+            "land_place": f"Dưới giá mặt tiền: {pct(land_place[LAND_PLACES[1]])} tin ghi “hẻm”, chỉ {pct(land_place[LAND_PLACES[0]])} tin ghi “mặt tiền”",
+            "land_ward": f"{land_ward[0]}: giá chào gấp {vn(land_ward[1], 1)} lần giá đất Nhà nước, cao nhất (trung vị, phường ≥ {LAND_MIN_WARD} tin)",
+            "land_cross": f"Tin rẻ hơn nhóm: {pct(cheap)} cũng dưới giá đất mặt tiền; tin đắt hơn nhóm: {pct(dear)} (% theo hàng)",
             "bq2_factor": factor_title + " (KTC 95%, đã kiểm soát vị trí, diện tích, số phòng)",
         },
     }
@@ -269,47 +283,28 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
     }
 
     # ---------------------------------------------------------------- BQ4: price cut within 14 days
-    levels = run(f"SELECT nhom, muc, ty_le_ha FROM ({DATASETS['reprice_levels']}) t ORDER BY 1, 2")
-    bds = {muc: rate for nhom, muc, rate in levels if nhom.startswith("Riêng Batdongsan")}
-    models = run(f"""SELECT mo_hinh, AVG(auc), MIN(auc), MAX(auc) FROM ({DATASETS['reprice_models']}) t GROUP BY 1 ORDER BY 2 DESC""")
-    best = next((r for r in models if not r[0].startswith("Luật")), None)
-    best_rule = next((r for r in models if r[0].startswith("Luật")), None)
-    gap = run(f"SELECT khoang, ty_le_ha FROM ({DATASETS['reprice_gap']}) t ORDER BY 1")
-    described = {}
-    for topic, band, rate in run(f"SELECT chu_de, nhom, ty_le_ha FROM ({DATASETS['reprice_describe']}) t ORDER BY 1, 2"):
-        described.setdefault(topic, []).append((band.split(". ", 1)[-1], rate))
+    # Short titles: each says what its chart shows, when the numbers do say so.
+    models = run(f"SELECT mo_hinh, AVG(auc), MIN(auc), MAX(auc) FROM ({DATASETS['reprice_models']}) t GROUP BY 1 ORDER BY 2 DESC")
+    learned, rules = [r for r in models if not r[0].startswith("Luật")], [r for r in models if r[0].startswith("Luật")]
+    deciles = run(f"SELECT nhom_diem, ty_le_ha FROM ({DATASETS['reprice_deciles']}) t WHERE nhom_diem <> '{REPRICE_ALL}' ORDER BY 1")
+    sites = run(f"SELECT san, MIN(auc) FROM ({DATASETS['reprice_sites']}) t GROUP BY 1 ORDER BY 1")
+    above = run(f"SELECT COUNT(*), COUNT_IF(ty_le_bat_dung > ty_le_bao_nham / 1e2) FROM ({DATASETS['reprice_roc']}) t "
+                "WHERE mo_hinh <> 'Đoán mò' AND ty_le_bao_nham BETWEEN 1 AND 99")[0]
     found20 = dict(run(f"SELECT mo_hinh, ty_le_bat_duoc FROM ({DATASETS['reprice_gains']}) t WHERE ty_le_tin_xem = 20"))
-    deciles = run(f"SELECT nhom_diem, ty_le_ha FROM ({DATASETS['reprice_deciles']}) t ORDER BY 1")
-    rates = list(bds.values())
-
-    def ends(topic: str, text: str) -> str | None:
-        part = described.get(topic, [])
-        return text.format(a=part[0][0].lower(), ra=pct(part[0][1]), b=part[-1][0].lower(), rb=pct(part[-1][1])) if len(part) >= 2 else None
-
-    chosen_found = found20.get(best[0]) if best else None
+    signs = run(f"SELECT dau_hieu, chenh, so_tin FROM ({DATASETS['reprice_signs']}) t ORDER BY chenh DESC")
+    beats_rules = bool(learned and rules) and min(r[2] for r in learned) > max(r[3] for r in rules)
+    best_found = found20.get(learned[0][0]) if learned else None
     out["tlcn-bq4"] = {
-        "facts": {"levels": levels, "models": models, "peer_gap": gap, "described": described, "found_top20": found20, "deciles": deciles},
-        "markdown": header("Nên trả giá ngay hay chờ người bán hạ giá?",
-                           "Từ các lần crawl lặp lại, mô hình học máy ước tính tin nào dễ bị hạ giá chào trong 14 ngày tới. "
-                           "Tab 1: kiểm tra một tin bạn đang xem (chọn khu vực, loại hình rồi tìm tin theo diện tích hoặc dãy số cuối link). Tab 2: các tin đang rao và điều gì đi kèm việc hạ giá "
-                           "(lọc theo tỉnh, loại hình, sàn; bấm vào cột một loại hình để lọc bảng tin). Tab 3: so sánh độ chính xác các mô hình "
-                           "trên dữ liệu chưa học."),
+        "facts": {"models": models, "deciles": deciles, "auc_by_site": sites, "found_top20": found20, "signs": signs},
+        "markdown": ("<small style='color:#6b6b6b'>Mô hình học máy xếp hạng tin nào dễ bị hạ giá chào trong 14 ngày tới. Giá chào, không phải giá giao dịch. "
+                     "Cách tính của từng biểu đồ: ⋮ → Show chart description.</small>" + chr(10)),
         "titles": {
-            "bq4_levels": (f"(Cố định) Riêng Batdongsan: tin mức Cao bị hạ giá trong 14 ngày {pct(rates[0])}, mức Thấp {pct(rates[-1])} – "
-                           "đo trên dữ liệu mô hình chưa học" if len(rates) >= 2 else None),
-            "bq4_models": (f"(Cố định) {best[0]} tốt nhất (ROC AUC trung bình {vn(best[1], 2)}); luật đơn giản tốt nhất chỉ {vn(best_rule[1], 2)} "
-                           "– 0,5 là đoán mò" if best and best_rule else None),
-            "bq4_gap": (f"(Cố định) Tin rao đắt hơn nhóm > 30% bị hạ giá {pct(gap[-1][1], 1)}, tin rẻ hơn nhóm > 10% chỉ {pct(gap[0][1], 1)} "
-                        "– cùng chiều Knight (2002), nhưng chênh nhỏ" if gap else None),
-            "bq4_posted": ends("posted", "(Cố định) Batdongsan: tin đăng {a} bị hạ giá {ra} trong 14 ngày, tin đăng {b} chỉ {rb} – "
-                                         "tin mới hay được chỉnh giá hơn"),
-            "bq4_prior": ends("prior_cuts", "(Cố định) Batdongsan: tin {a} bị hạ trong 14 ngày {ra}, tin {b} {rb} – người bán đã hạ thì hay hạ tiếp"),
-            "bq4_market": ends("market", "(Cố định) Batdongsan: khi dưới 5% tin cùng nhóm vừa hạ giá, tỷ lệ hạ là {ra}; "
-                                         "khi {b} tin cùng nhóm vừa hạ, tỷ lệ là {rb}"),
-            "bq4_gains": (f"(Cố định) Chỉ xem 20% tin được {best[0].lower()} xếp cao nhất là bắt được {pct(chosen_found)} số tin thật sự bị hạ giá "
-                          "(đoán mò: 20%)" if best and chosen_found is not None else None),
-            "bq4_deciles": (f"(Cố định) Nhóm 10% điểm cao nhất: {pct(deciles[-1][1])} tin bị hạ giá trong 14 ngày; nhóm thấp nhất: "
-                            f"{pct(deciles[0][1], 1)} – điểm càng cao, tin càng hay bị hạ" if len(deciles) >= 2 else None),
+            "bq4_models": f"Cả {len(learned)} mô hình đều hơn luật đơn giản" if beats_rules else None,
+            "bq4_deciles": (f"Điểm càng cao, càng hay hạ giá thật: {pct(deciles[0][1])} → {pct(deciles[-1][1])}"
+                            if len(deciles) >= 2 and deciles[-1][1] > deciles[0][1] else None),
+            "bq4_roc": f"Đường ROC: cả {len(learned)} mô hình đều hơn đoán mò" if above[0] and above[0] == above[1] else None,
+            "bq4_sites": "Đo riêng từng sàn, cả ba mô hình vẫn hơn đoán mò" if sites and min(r[1] for r in sites) > 0.5 else None,
+            "bq4_gains": (f"Xem 20% tin điểm cao nhất, bắt được {pct(best_found)} số tin bị hạ giá" if best_found is not None else None),
         },
     }
 

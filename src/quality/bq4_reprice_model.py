@@ -199,6 +199,15 @@ def models() -> dict:
     }
 
 
+def repeatable(model):
+    """The fitted model with single-thread prediction. A forest grows the same trees on any number of threads, but its
+    threads add up the tree probabilities in any order, which moves the last digit between two identical builds."""
+    last = model.steps[-1][1]
+    if "n_jobs" in last.get_params():
+        last.set_params(n_jobs=1)
+    return model
+
+
 RULES = {  # simple rules a buyer could apply without a model
     "Luật: tin rao càng cao so với nhóm càng dễ hạ": lambda d: d["peer_gap"].to_numpy(),
     "Luật: tin đã hạ giá / rao lâu dễ hạ tiếp": lambda d: (d["prior_cuts"] * 100 + d["age_days"]).to_numpy(float),
@@ -373,7 +382,7 @@ def main() -> None:
     # Final model: every labelled snapshot; scores for the listings of the last crawl of each site.
     top = data["province_name"].value_counts().index[:TOP_PROVINCES]
     final_train = with_top_provinces(data, top)
-    final = models()[chosen].fit(final_train[FEATURES], final_train["y"])
+    final = repeatable(models()[chosen].fit(final_train[FEATURES], final_train["y"]))
     latest = panel[panel["snapshot_date"] == panel.groupby("source")["snapshot_date"].transform("max")]
     latest = with_top_provinces(latest, top).reset_index(drop=True)
     # One score per listing of the last crawl; the listing's features are in gold.fact_listing_snapshot.

@@ -11,7 +11,7 @@ flowchart TD
     Bronze --> Silver[Silver Iceberg: observation, current, history, location, feature]
     Silver --> Gold[Gold Iceberg: dimension, fact, lifecycle, BQ1-BQ3, mô hình giá]
     Gold --> Trino[Trino]
-    Trino --> Superset[Superset: 5 dashboard, 49 biểu đồ]
+    Trino --> Superset[Superset: 8 dashboard, 105 biểu đồ]
     Airflow[Airflow: manifest, Bronze, Silver, verify, Gold, verify] -. điều phối .-> Bronze
     Airflow -. điều phối .-> Silver
     Airflow -. điều phối .-> Gold
@@ -44,9 +44,9 @@ không phải kiểm chứng đọc/ghi đồng thời hoặc catalog nhiều wr
 1. Chọn ngày batch thực sự có đủ ba CSV, kiểm tra manifest và checksum.
    Không đổi ngày dữ liệu cũ và không tự tái tạo một batch lịch sử bị thiếu.
 2. Dừng query/dashboard; khởi động dịch vụ core và orchestration.
-3. Chạy DAG đủ 30 task, gồm mô hình giá, các bảng minh chứng BQ, job Phiếu kiểm tra tin rao và 3 bước BQ4 (snapshot, mô hình, điểm). Xuất trạng thái và thời gian từng task.
+3. Chạy DAG đủ 31 task, gồm mô hình giá, các bảng minh chứng BQ, bảng giá đất TP.HCM 2026, job Phiếu kiểm tra tin rao và 3 bước BQ4 (snapshot, mô hình, điểm). Xuất trạng thái và thời gian từng task.
 4. Rebuild Silver/Gold hai lần từ cùng Bronze, history ở chế độ `rebuild`.
-   Fingerprint phải phủ đủ 47 bảng, so số dòng, khóa grain, schema và SHA256
+   Fingerprint phải phủ đủ 48 bảng, so số dòng, khóa grain, schema và SHA256
    của toàn bộ multiset row hash. Bỏ cột thời điểm build và `check_run_id`, metadata xác định lượt thực thi của phiếu.
    Quarantine giữ đủ các dòng raw bị loại, kể cả dòng giống hệt nhau; kiểm
    tra đủ số lần xuất hiện bằng multiset hash thay vì ép khóa quarantine duy nhất.
@@ -54,7 +54,7 @@ không phải kiểm chứng đọc/ghi đồng thời hoặc catalog nhiều wr
    lifecycle và demo Iceberg trong namespace sandbox riêng.
 6. Sau khi mọi Spark job kết thúc, bật Trino/Superset. Sao lưu dashboard trước
    khi chạy provisioning (script tái tạo các dashboard/dataset do nó quản lý).
-   Đối chiếu đủ 47 bảng, 49 chart và bộ lọc tỉnh; refresh nhận xét dashboard
+   Đối chiếu đủ 48 bảng, 105 chart và bộ lọc tỉnh; refresh nhận xét dashboard
    vì số cặp BQ3 đã thay đổi.
 7. Chạy pytest, compileall và kiểm tra diff; lưu kết quả thực tế trong
    `docs/validation/`, log đầy đủ và bản sao kết quả cũ trong `outputs/`.
@@ -119,7 +119,7 @@ Kiểm tra bổ sung: host/Spark/Airflow có cùng identity, hash một/bốn wo
 
 - Manifest và Bronze audit PASS; dữ liệu đầu vào không đổi qua hai rebuild.
 - Airflow 27/27 SUCCESS, Silver 30/30 và toàn bộ kiểm định Gold hiện hành PASS.
-- Hai rebuild đủ 47 bảng giống schema, grain, số dòng và nội dung nghiệp vụ.
+- Hai rebuild đủ 48 bảng giống schema, grain, số dòng và nội dung nghiệp vụ.
 - Kiểm chứng SCD2, lifecycle, demo Iceberg và dashboard PASS.
 - Unit test và CI trên đúng commit chuẩn bị phát hành đều xanh.
 - Có batch mới nhất thực tế của nhóm, review PR và kiểm chứng cuối trước mốc

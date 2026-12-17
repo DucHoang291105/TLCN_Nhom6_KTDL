@@ -136,6 +136,9 @@ def verify_listing_check(spark, silver, gold):
             "listing_check_model_shap_status": "CHECKED" if shap_rows else "NO_MODEL_SHAP_SUPPLIED",
             "land_price_ref_rows": expected_land_rows,
             "listing_check_land_price_matched_rows": land_matched,
+            "listing_check_land_price_level_counts": {
+                row["land_ref_level"]: row["count"] for row in check.groupBy("land_ref_level").count().collect()
+            },
             "listing_check_land_price_status": "MATCHED" if land_matched else "AWAITING_WARD_MAPPING",
         }
         return checks, metrics

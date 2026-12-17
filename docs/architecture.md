@@ -40,7 +40,7 @@ ghi trong `config/source_gaps.json` và `docs/validation/crawl_inventory.json`.
 ## Tái lập và bản chốt
 
 `scripts/validate_defense.ps1` chạy toàn bộ suite, lưu log riêng trong
-`outputs/defense/<run_id>/`, chạy DAG 30 tác vụ, kiểm tra đủ 47 bảng qua hai rebuild và xuất
+`outputs/defense/<run_id>/`, chạy DAG 31 tác vụ, kiểm tra đủ 48 bảng qua hai rebuild và xuất
 `docs/validation/defense_verification.json`. File này gắn kết quả với checksum
 code/config, toàn bộ input và các JSON minh chứng của đúng lần chạy.
 
@@ -50,5 +50,6 @@ sau đó, chạy lại suite và tạo bản phát hành tiếp theo; không di 
 
 Cửa sổ đọc yêu cầu bản công bố đã kiểm định theo đúng code/input hiện tại; xem [công bố và phục hồi](operations/publication_and_recovery.md).
 
-Job `gold.listing_check` dựng phiếu và hai bảng chi tiết trước `verify_gold`.
+Job `gold.land_price_ref` nạp Bảng giá đất TP.HCM 2026 từ `config/land_price_hcm_2026.csv`.
+Job `gold.listing_check` tra giá đất theo `config/hcm_ward_mapping_2025.csv`, dựng phiếu và hai bảng chi tiết trước `verify_gold`.
 Schema và cách nối với BQ3, mô hình giá và giao diện nằm trong [hợp đồng Phiếu kiểm tra tin rao](data/listing_check_contract.md).

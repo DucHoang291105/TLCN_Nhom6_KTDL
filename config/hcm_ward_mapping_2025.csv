@@ -1,0 +1,1024 @@
+old_district,old_ward,new_ward_name,coverage,is_main,main_votes,source,clause
+Quận 1,Phường Bến Nghé,Phường Sài Gòn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,1
+Quận 1,Phường Đa Kao,Phường Sài Gòn,MOT_PHAN,0,5,NQ 1685/NQ-UBTVQH15,1
+Quận 1,Phường Đa Kao,Phường Tân Định,CON_LAI,1,19,NQ 1685/NQ-UBTVQH15,2
+Quận 1,Phường Nguyễn Thái Bình,Phường Sài Gòn,MOT_PHAN,0,2,NQ 1685/NQ-UBTVQH15,1
+Quận 1,Phường Nguyễn Thái Bình,Phường Bến Thành,CON_LAI,1,25,NQ 1685/NQ-UBTVQH15,3
+Quận 1,Phường Tân Định,Phường Tân Định,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,2
+Quận 1,Phường Bến Thành,Phường Bến Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,3
+Quận 1,Phường Cầu Ông Lãnh,Phường Bến Thành,MOT_PHAN,0,3,NQ 1685/NQ-UBTVQH15,3
+Quận 1,Phường Cầu Ông Lãnh,Phường Cầu Ông Lãnh,CON_LAI,1,29,NQ 1685/NQ-UBTVQH15,4
+Quận 1,Phường Phạm Ngũ Lão,Phường Bến Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,3
+Quận 1,Phường Cầu Kho,Phường Cầu Ông Lãnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,4
+Quận 1,Phường Cô Giang,Phường Cầu Ông Lãnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,4
+Quận 1,Phường Nguyễn Cư Trinh,Phường Cầu Ông Lãnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,4
+Quận 3,Phường 1,Phường Bàn Cờ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,5
+Quận 3,Phường 2,Phường Bàn Cờ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,5
+Quận 3,Phường 3,Phường Bàn Cờ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,5
+Quận 3,Phường 4,Phường Bàn Cờ,MOT_PHAN,1,39,NQ 1685/NQ-UBTVQH15,5
+Quận 3,Phường 4,Phường Xuân Hòa,CON_LAI,0,2,NQ 1685/NQ-UBTVQH15,6
+Quận 3,Phường 5,Phường Bàn Cờ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,5
+Quận 3,Phường Võ Thị Sáu,Phường Xuân Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,6
+Quận 3,Phường 11,Phường Nhiêu Lộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,7
+Quận 3,Phường 12,Phường Nhiêu Lộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,7
+Quận 3,Phường 14,Phường Nhiêu Lộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,7
+Quận 3,Phường 9,Phường Nhiêu Lộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,7
+Quận 4,Phường 13,Phường Xóm Chiếu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,8
+Quận 4,Phường 15,Phường Xóm Chiếu,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,8
+Quận 4,Phường 15,Phường Khánh Hội,CON_LAI,1,5,NQ 1685/NQ-UBTVQH15,9
+Quận 4,Phường 16,Phường Xóm Chiếu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,8
+Quận 4,Phường 18,Phường Xóm Chiếu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,8
+Quận 4,Phường 2,Phường Khánh Hội,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,9
+Quận 4,Phường 2,Phường Vĩnh Hội,CON_LAI,1,5,NQ 1685/NQ-UBTVQH15,10
+Quận 4,Phường 4,Phường Khánh Hội,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,9
+Quận 4,Phường 4,Phường Vĩnh Hội,CON_LAI,1,5,NQ 1685/NQ-UBTVQH15,10
+Quận 4,Phường 8,Phường Khánh Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,9
+Quận 4,Phường 9,Phường Khánh Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,9
+Quận 4,Phường 1,Phường Vĩnh Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,10
+Quận 4,Phường 3,Phường Vĩnh Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,10
+Quận 5,Phường 1,Phường Chợ Quán,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,11
+Quận 5,Phường 2,Phường Chợ Quán,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,11
+Quận 5,Phường 4,Phường Chợ Quán,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,11
+Quận 5,Phường 5,Phường An Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,12
+Quận 5,Phường 7,Phường An Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,12
+Quận 5,Phường 9,Phường An Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,12
+Quận 5,Phường 11,Phường Chợ Lớn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,13
+Quận 5,Phường 12,Phường Chợ Lớn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,13
+Quận 5,Phường 13,Phường Chợ Lớn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,13
+Quận 5,Phường 14,Phường Chợ Lớn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,13
+Quận 6,Phường 2,Phường Bình Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,14
+Quận 6,Phường 9,Phường Bình Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,14
+Quận 6,Phường 1,Phường Bình Tiên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,15
+Quận 6,Phường 7,Phường Bình Tiên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,15
+Quận 6,Phường 8,Phường Bình Tiên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,15
+Quận 6,Phường 10,Phường Bình Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,16
+Quận 6,Phường 11,Phường Bình Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,16
+Quận 8,Phường 16,Phường Bình Phú,MOT_PHAN,0,11,NQ 1685/NQ-UBTVQH15,16
+Quận 8,Phường 16,Phường Phú Định,MOT_PHAN,1,207,NQ 1685/NQ-UBTVQH15,23
+Quận 8,Phường 16,Xã Tân Nhựt,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,116
+Quận 6,Phường 12,Phường Phú Lâm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,17
+Quận 6,Phường 13,Phường Phú Lâm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,17
+Quận 6,Phường 14,Phường Phú Lâm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,17
+Quận 7,Phường Bình Thuận,Phường Tân Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,18
+Quận 7,Phường Tân Thuận Đông,Phường Tân Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,18
+Quận 7,Phường Tân Thuận Tây,Phường Tân Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,18
+Quận 7,Phường Phú Mỹ,Phường Phú Thuận,MOT_PHAN,0,5,NQ 1685/NQ-UBTVQH15,19
+Quận 7,Phường Phú Mỹ,Phường Tân Mỹ,CON_LAI,1,43,NQ 1685/NQ-UBTVQH15,20
+Quận 7,Phường Phú Thuận,Phường Phú Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,19
+Quận 7,Phường Tân Phú,Phường Tân Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,20
+Quận 7,Phường Tân Hưng,Phường Tân Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,21
+Quận 7,Phường Tân Kiểng,Phường Tân Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,21
+Quận 7,Phường Tân Phong,Phường Tân Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,21
+Quận 7,Phường Tân Quy,Phường Tân Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,21
+Quận 8,Phường 4,Phường Chánh Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,22
+Quận 8,Phường 5,Phường Chánh Hưng,MOT_PHAN,1,44,NQ 1685/NQ-UBTVQH15,22
+Quận 8,Phường 5,Phường Bình Đông,CON_LAI,0,9,NQ 1685/NQ-UBTVQH15,24
+Quận 8,Phường Hưng Phú,Phường Chánh Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,22
+Quận 8,Phường Rạch Ông,Phường Chánh Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,22
+Quận 8,Phường 14,Phường Phú Định,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,23
+Quận 8,Phường 15,Phường Phú Định,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,23
+Quận 8,Phường Xóm Củi,Phường Phú Định,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,23
+Huyện Bình Chánh,Xã An Phú Tây,Phường Bình Đông,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,24
+Huyện Bình Chánh,Xã An Phú Tây,Xã Bình Chánh,CON_LAI,1,8,NQ 1685/NQ-UBTVQH15,117
+Quận 8,Phường 6,Phường Bình Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,24
+Quận 8,Phường 7,Phường Bình Đông,MOT_PHAN,1,27,NQ 1685/NQ-UBTVQH15,24
+Quận 8,Phường 7,Xã Bình Hưng,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,119
+Quận 10,Phường 14,Phường Diên Hồng,MOT_PHAN,1,97,NQ 1685/NQ-UBTVQH15,25
+Quận 10,Phường 14,Phường Hòa Hưng,CON_LAI,0,11,NQ 1685/NQ-UBTVQH15,27
+Quận 10,Phường 6,Phường Diên Hồng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,25
+Quận 10,Phường 8,Phường Diên Hồng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,25
+Quận 10,Phường 1,Phường Vườn Lài,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,26
+Quận 10,Phường 10,Phường Vườn Lài,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,26
+Quận 10,Phường 2,Phường Vườn Lài,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,26
+Quận 10,Phường 4,Phường Vườn Lài,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,26
+Quận 10,Phường 9,Phường Vườn Lài,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,26
+Quận 10,Phường 12,Phường Hòa Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,27
+Quận 10,Phường 13,Phường Hòa Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,27
+Quận 10,Phường 15,Phường Hòa Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,27
+Quận 11,Phường 1,Phường Minh Phụng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,28
+Quận 11,Phường 16,Phường Minh Phụng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,28
+Quận 11,Phường 7,Phường Minh Phụng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,28
+Quận 11,Phường 10,Phường Bình Thới,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,29
+Quận 11,Phường 3,Phường Bình Thới,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,29
+Quận 11,Phường 8,Phường Bình Thới,MOT_PHAN,1,31,NQ 1685/NQ-UBTVQH15,29
+Quận 11,Phường 8,Phường Phú Thọ,CON_LAI,0,1,NQ 1685/NQ-UBTVQH15,31
+Quận 11,Phường 14,Phường Hòa Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,30
+Quận 11,Phường 5,Phường Hòa Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,30
+Quận 11,Phường 11,Phường Phú Thọ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,31
+Quận 11,Phường 15,Phường Phú Thọ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,31
+Quận 12,Phường Đông Hưng Thuận,Phường Đông Hưng Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,32
+Quận 12,Phường Tân Hưng Thuận,Phường Đông Hưng Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,32
+Quận 12,Phường Tân Thới Nhất,Phường Đông Hưng Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,32
+Quận 12,Phường Tân Chánh Hiệp,Phường Trung Mỹ Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,33
+Quận 12,Phường Trung Mỹ Tây,Phường Trung Mỹ Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,33
+Quận 12,Phường Hiệp Thành,Phường Tân Thới Hiệp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,34
+Quận 12,Phường Tân Thới Hiệp,Phường Tân Thới Hiệp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,34
+Quận 12,Phường Thạnh Xuân,Phường Thới An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,35
+Quận 12,Phường Thới An,Phường Thới An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,35
+Quận 12,Phường An Phú Đông,Phường An Phú Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,36
+Quận 12,Phường Thạnh Lộc,Phường An Phú Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,36
+Quận Bình Tân,Phường An Lạc,Phường An Lạc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,37
+Quận Bình Tân,Phường An Lạc A,Phường An Lạc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,37
+Quận Bình Tân,Phường Bình Trị Đông B,Phường An Lạc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,37
+Quận Bình Tân,Phường Bình Hưng Hoà B,Phường Bình Tân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,38
+Quận Bình Tân,Phường Bình Trị Đông A,Phường Bình Tân,MOT_PHAN,0,15,NQ 1685/NQ-UBTVQH15,38
+Quận Bình Tân,Phường Bình Trị Đông A,Phường Bình Trị Đông,CON_LAI,1,212,NQ 1685/NQ-UBTVQH15,40
+Quận Bình Tân,Phường Tân Tạo,Phường Bình Tân,MOT_PHAN,0,17,NQ 1685/NQ-UBTVQH15,38
+Quận Bình Tân,Phường Tân Tạo,Phường Tân Tạo,MOT_PHAN,1,283,NQ 1685/NQ-UBTVQH15,39
+Quận Bình Tân,Phường Tân Tạo,Xã Tân Vĩnh Lộc,CON_LAI,0,1,NQ 1685/NQ-UBTVQH15,114
+Huyện Bình Chánh,Xã Tân Kiên,Phường Tân Tạo,MOT_PHAN,0,2,NQ 1685/NQ-UBTVQH15,39
+Huyện Bình Chánh,Xã Tân Kiên,Xã Tân Nhựt,CON_LAI,1,21,NQ 1685/NQ-UBTVQH15,116
+Quận Bình Tân,Phường Tân Tạo A,Phường Tân Tạo,MOT_PHAN,1,21,NQ 1685/NQ-UBTVQH15,39
+Quận Bình Tân,Phường Tân Tạo A,Xã Tân Nhựt,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,116
+Quận Bình Tân,Phường Bình Hưng Hoà A,Phường Bình Trị Đông,MOT_PHAN,0,184,NQ 1685/NQ-UBTVQH15,40
+Quận Bình Tân,Phường Bình Hưng Hoà A,Phường Bình Hưng Hòa,CON_LAI,1,247,NQ 1685/NQ-UBTVQH15,41
+Quận Bình Tân,Phường Bình Trị Đông,Phường Bình Trị Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,40
+Quận Bình Tân,Phường Bình Hưng Hòa,Phường Bình Hưng Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,41
+Quận Tân Phú,Phường Sơn Kỳ,Phường Bình Hưng Hòa,MOT_PHAN,0,6,NQ 1685/NQ-UBTVQH15,41
+Quận Tân Phú,Phường Sơn Kỳ,Phường Tây Thạnh,MOT_PHAN,0,30,NQ 1685/NQ-UBTVQH15,62
+Quận Tân Phú,Phường Sơn Kỳ,Phường Tân Sơn Nhì,CON_LAI,1,84,NQ 1685/NQ-UBTVQH15,63
+Quận Bình Thạnh,Phường 1,Phường Gia Định,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,42
+Quận Bình Thạnh,Phường 17,Phường Gia Định,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,42
+Quận Bình Thạnh,Phường 2,Phường Gia Định,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,42
+Quận Bình Thạnh,Phường 7,Phường Gia Định,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,42
+Quận Bình Thạnh,Phường 12,Phường Bình Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,43
+Quận Bình Thạnh,Phường 14,Phường Bình Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,43
+Quận Bình Thạnh,Phường 26,Phường Bình Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,43
+Quận Bình Thạnh,Phường 11,Phường Bình Lợi Trung,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,44
+Quận Bình Thạnh,Phường 13,Phường Bình Lợi Trung,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,44
+Quận Bình Thạnh,Phường 5,Phường Bình Lợi Trung,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,44
+Quận Bình Thạnh,Phường 19,Phường Thạnh Mỹ Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,45
+Quận Bình Thạnh,Phường 22,Phường Thạnh Mỹ Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,45
+Quận Bình Thạnh,Phường 25,Phường Thạnh Mỹ Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,45
+Quận Bình Thạnh,Phường 27,Phường Bình Quới,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,46
+Quận Bình Thạnh,Phường 28,Phường Bình Quới,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,46
+Quận Gò Vấp,Phường 1,Phường Hạnh Thông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,47
+Quận Gò Vấp,Phường 3,Phường Hạnh Thông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,47
+Quận Gò Vấp,Phường 5,Phường An Nhơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,48
+Quận Gò Vấp,Phường 6,Phường An Nhơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,48
+Quận Gò Vấp,Phường 10,Phường Gò Vấp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,49
+Quận Gò Vấp,Phường 17,Phường Gò Vấp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,49
+Quận Gò Vấp,Phường 15,Phường An Hội Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,50
+Quận Gò Vấp,Phường 16,Phường An Hội Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,50
+Quận Gò Vấp,Phường 11,Phường Thông Tây Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,51
+Quận Gò Vấp,Phường 8,Phường Thông Tây Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,51
+Quận Gò Vấp,Phường 12,Phường An Hội Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,52
+Quận Gò Vấp,Phường 14,Phường An Hội Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,52
+Quận Phú Nhuận,Phường 4,Phường Đức Nhuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,53
+Quận Phú Nhuận,Phường 5,Phường Đức Nhuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,53
+Quận Phú Nhuận,Phường 9,Phường Đức Nhuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,53
+Quận Phú Nhuận,Phường 1,Phường Cầu Kiệu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,54
+Quận Phú Nhuận,Phường 15,Phường Cầu Kiệu,MOT_PHAN,1,22,NQ 1685/NQ-UBTVQH15,54
+Quận Phú Nhuận,Phường 15,Phường Phú Nhuận,CON_LAI,0,9,NQ 1685/NQ-UBTVQH15,55
+Quận Phú Nhuận,Phường 2,Phường Cầu Kiệu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,54
+Quận Phú Nhuận,Phường 7,Phường Cầu Kiệu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,54
+Quận Phú Nhuận,Phường 10,Phường Phú Nhuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,55
+Quận Phú Nhuận,Phường 11,Phường Phú Nhuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,55
+Quận Phú Nhuận,Phường 13,Phường Phú Nhuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,55
+Quận Phú Nhuận,Phường 8,Phường Phú Nhuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,55
+Quận Tân Bình,Phường 1,Phường Tân Sơn Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,56
+Quận Tân Bình,Phường 2,Phường Tân Sơn Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,56
+Quận Tân Bình,Phường 3,Phường Tân Sơn Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,56
+Quận Tân Bình,Phường 4,Phường Tân Sơn Nhất,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,57
+Quận Tân Bình,Phường 5,Phường Tân Sơn Nhất,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,57
+Quận Tân Bình,Phường 7,Phường Tân Sơn Nhất,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,57
+Quận Tân Bình,Phường 6,Phường Tân Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,58
+Quận Tân Bình,Phường 8,Phường Tân Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,58
+Quận Tân Bình,Phường 9,Phường Tân Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,58
+Quận Tân Bình,Phường 10,Phường Bảy Hiền,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,59
+Quận Tân Bình,Phường 11,Phường Bảy Hiền,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,59
+Quận Tân Bình,Phường 12,Phường Bảy Hiền,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,59
+Quận Tân Bình,Phường 13,Phường Tân Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,60
+Quận Tân Bình,Phường 14,Phường Tân Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,60
+Quận Tân Bình,Phường 15,Phường Tân Bình,MOT_PHAN,0,9,NQ 1685/NQ-UBTVQH15,60
+Quận Tân Bình,Phường 15,Phường Tân Sơn,CON_LAI,1,349,NQ 1685/NQ-UBTVQH15,61
+Quận Tân Phú,Phường Tây Thạnh,Phường Tây Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,62
+Quận Tân Phú,Phường Tân Quý,Phường Tân Sơn Nhì,MOT_PHAN,1,201,NQ 1685/NQ-UBTVQH15,63
+Quận Tân Phú,Phường Tân Quý,Phường Phú Thọ Hòa,CON_LAI,0,97,NQ 1685/NQ-UBTVQH15,64
+Quận Tân Phú,Phường Tân Sơn Nhì,Phường Tân Sơn Nhì,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,63
+Quận Tân Phú,Phường Tân Thành,Phường Tân Sơn Nhì,MOT_PHAN,0,4,NQ 1685/NQ-UBTVQH15,63
+Quận Tân Phú,Phường Tân Thành,Phường Phú Thọ Hòa,MOT_PHAN,1,68,NQ 1685/NQ-UBTVQH15,64
+Quận Tân Phú,Phường Tân Thành,Phường Tân Phú,CON_LAI,0,3,NQ 1685/NQ-UBTVQH15,65
+Quận Tân Phú,Phường Phú Thọ Hòa,Phường Phú Thọ Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,64
+Quận Tân Phú,Phường Hòa Thạnh,Phường Tân Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,65
+Quận Tân Phú,Phường Phú Trung,Phường Tân Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,65
+Quận Tân Phú,Phường Tân Thới Hòa,Phường Tân Phú,MOT_PHAN,0,6,NQ 1685/NQ-UBTVQH15,65
+Quận Tân Phú,Phường Tân Thới Hòa,Phường Phú Thạnh,CON_LAI,1,64,NQ 1685/NQ-UBTVQH15,66
+Quận Tân Phú,Phường Hiệp Tân,Phường Phú Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,66
+Quận Tân Phú,Phường Phú Thạnh,Phường Phú Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,66
+Thành phố Thủ Đức,Phường Hiệp Bình Chánh,Phường Hiệp Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,67
+Thành phố Thủ Đức,Phường Hiệp Bình Phước,Phường Hiệp Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,67
+Thành phố Thủ Đức,Phường Linh Đông,Phường Hiệp Bình,MOT_PHAN,1,64,NQ 1685/NQ-UBTVQH15,67
+Thành phố Thủ Đức,Phường Linh Đông,Phường Thủ Đức,CON_LAI,0,14,NQ 1685/NQ-UBTVQH15,68
+Thành phố Thủ Đức,Phường Bình Thọ,Phường Thủ Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,68
+Thành phố Thủ Đức,Phường Linh Chiểu,Phường Thủ Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,68
+Thành phố Thủ Đức,Phường Linh Tây,Phường Thủ Đức,MOT_PHAN,0,8,NQ 1685/NQ-UBTVQH15,68
+Thành phố Thủ Đức,Phường Linh Tây,Phường Linh Xuân,CON_LAI,1,61,NQ 1685/NQ-UBTVQH15,70
+Thành phố Thủ Đức,Phường Trường Thọ,Phường Thủ Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,68
+Thành phố Thủ Đức,Phường Bình Chiểu,Phường Tam Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,69
+Thành phố Thủ Đức,Phường Tam Bình,Phường Tam Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,69
+Thành phố Thủ Đức,Phường Tam Phú,Phường Tam Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,69
+Thành phố Thủ Đức,Phường Linh Trung,Phường Linh Xuân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,70
+Thành phố Thủ Đức,Phường Linh Xuân,Phường Linh Xuân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,70
+Thành phố Thủ Đức,Phường Hiệp Phú,Phường Tăng Nhơn Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,71
+Thành phố Thủ Đức,Phường Long Thạnh Mỹ,Phường Tăng Nhơn Phú,MOT_PHAN,0,2,NQ 1685/NQ-UBTVQH15,71
+Thành phố Thủ Đức,Phường Long Thạnh Mỹ,Phường Long Bình,CON_LAI,1,56,NQ 1685/NQ-UBTVQH15,72
+Thành phố Thủ Đức,Phường Tân Phú,Phường Tăng Nhơn Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,71
+Thành phố Thủ Đức,Phường Tăng Nhơn Phú A,Phường Tăng Nhơn Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,71
+Thành phố Thủ Đức,Phường Tăng Nhơn Phú B,Phường Tăng Nhơn Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,71
+Thành phố Thủ Đức,Phường Long Bình,Phường Long Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,72
+Thành phố Thủ Đức,Phường Long Phước,Phường Long Phước,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,73
+Thành phố Thủ Đức,Phường Trường Thạnh,Phường Long Phước,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,73
+Thành phố Thủ Đức,Phường Long Trường,Phường Long Trường,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,74
+Thành phố Thủ Đức,Phường Phú Hữu,Phường Long Trường,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,74
+Thành phố Thủ Đức,Phường Cát Lái,Phường Cát Lái,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,75
+Thành phố Thủ Đức,Phường Thạnh Mỹ Lợi,Phường Cát Lái,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,75
+Thành phố Thủ Đức,Phường An Phú,Phường Bình Trưng,MOT_PHAN,1,15,NQ 1685/NQ-UBTVQH15,76
+Thành phố Thủ Đức,Phường An Phú,Phường An Khánh,CON_LAI,0,1,NQ 1685/NQ-UBTVQH15,78
+Thành phố Thủ Đức,Phường Bình Trưng Đông,Phường Bình Trưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,76
+Thành phố Thủ Đức,Phường Bình Trưng Tây,Phường Bình Trưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,76
+Thành phố Thủ Đức,Phường Phước Bình,Phường Phước Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,77
+Thành phố Thủ Đức,Phường Phước Long A,Phường Phước Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,77
+Thành phố Thủ Đức,Phường Phước Long B,Phường Phước Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,77
+Thành phố Thủ Đức,Phường An Khánh,Phường An Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,78
+Thành phố Thủ Đức,Phường An Lợi Đông,Phường An Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,78
+Thành phố Thủ Đức,Phường Thảo Điền,Phường An Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,78
+Thành phố Thủ Đức,Phường Thủ Thiêm,Phường An Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,78
+Thành phố Dĩ An,Phường Bình An,Phường Đông Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,79
+Thành phố Dĩ An,Phường Bình Thắng,Phường Đông Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,79
+Thành phố Dĩ An,Phường Đông Hòa,Phường Đông Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,79
+Thành phố Dĩ An,Phường An Bình,Phường Dĩ An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,80
+Thành phố Dĩ An,Phường Dĩ An,Phường Dĩ An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,80
+Thành phố Dĩ An,Phường Tân Đông Hiệp,Phường Dĩ An,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,80
+Thành phố Dĩ An,Phường Tân Đông Hiệp,Phường Tân Đông Hiệp,CON_LAI,1,0,NQ 1685/NQ-UBTVQH15,81
+Thành phố Dĩ An,Phường Tân Bình,Phường Tân Đông Hiệp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,81
+Thành phố Tân Uyên,Phường Thái Hòa,Phường Tân Đông Hiệp,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,81
+Thành phố Tân Uyên,Phường Thái Hòa,Phường Tân Khánh,CON_LAI,1,5,NQ 1685/NQ-UBTVQH15,101
+Thành phố Thuận An,Phường An Phú,Phường An Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,82
+Thành phố Thuận An,Phường Bình Chuẩn,Phường An Phú,MOT_PHAN,0,2,NQ 1685/NQ-UBTVQH15,82
+Thành phố Thuận An,Phường Bình Chuẩn,Phường Thuận Giao,CON_LAI,1,14,NQ 1685/NQ-UBTVQH15,86
+Thành phố Thuận An,Phường Bình Hòa,Phường Bình Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,83
+Thành phố Thuận An,Phường Vĩnh Phú,Phường Bình Hòa,MOT_PHAN,1,5,NQ 1685/NQ-UBTVQH15,83
+Thành phố Thuận An,Phường Vĩnh Phú,Phường Lái Thiêu,CON_LAI,0,1,NQ 1685/NQ-UBTVQH15,84
+Thành phố Thuận An,Phường Bình Nhâm,Phường Lái Thiêu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,84
+Thành phố Thuận An,Phường Lái Thiêu,Phường Lái Thiêu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,84
+Thành phố Thuận An,Xã An Sơn,Phường Thuận An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,85
+Thành phố Thuận An,Phường An Thạnh,Phường Thuận An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,85
+Thành phố Thuận An,Phường Hưng Định,Phường Thuận An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,85
+Thành phố Thuận An,Phường Thuận Giao,Phường Thuận Giao,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,86
+Thành phố Thủ Dầu Một,Phường Chánh Mỹ,Phường Thủ Dầu Một,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,87
+Thành phố Thủ Dầu Một,Phường Chánh Mỹ,Phường Chánh Hiệp,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,89
+Thành phố Thủ Dầu Một,Phường Chánh Nghĩa,Phường Thủ Dầu Một,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,87
+Thành phố Thủ Dầu Một,Phường Hiệp Thành,Phường Thủ Dầu Một,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,87
+Thành phố Thủ Dầu Một,Phường Hiệp Thành,Phường Phú Lợi,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,88
+Thành phố Thủ Dầu Một,Phường Phú Cường,Phường Thủ Dầu Một,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,87
+Thành phố Thủ Dầu Một,Phường Phú Thọ,Phường Thủ Dầu Một,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,87
+Thành phố Thủ Dầu Một,Phường Phú Hòa,Phường Phú Lợi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,88
+Thành phố Thủ Dầu Một,Phường Phú Lợi,Phường Phú Lợi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,88
+Thành phố Thủ Dầu Một,Phường Định Hoà,Phường Chánh Hiệp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,89
+Thành phố Thủ Dầu Một,Phường Hiệp An,Phường Chánh Hiệp,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,89
+Thành phố Thủ Dầu Một,Phường Hiệp An,Phường Phú An,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,92
+Thành phố Thủ Dầu Một,Phường Tương Bình Hiệp,Phường Chánh Hiệp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,89
+Thành phố Thủ Dầu Một,Phường Hoà Phú,Phường Bình Dương,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,90
+Thành phố Thủ Dầu Một,Phường Phú Mỹ,Phường Bình Dương,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,90
+Thành phố Thủ Dầu Một,Phường Phú Tân,Phường Bình Dương,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,90
+Thành phố Tân Uyên,Phường Phú Chánh,Phường Bình Dương,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,90
+Thành phố Bến Cát,Phường Hòa Lợi,Phường Hòa Lợi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,91
+Thành phố Bến Cát,Phường Tân Định,Phường Hòa Lợi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,91
+Thành phố Bến Cát,Xã Phú An,Phường Phú An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,92
+Thành phố Thủ Dầu Một,Phường Tân An,Phường Phú An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,92
+Huyện Dầu Tiếng,Xã An Lập,Phường Tây Nam,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,93
+Huyện Dầu Tiếng,Xã An Lập,Xã Thanh An,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,145
+Huyện Dầu Tiếng,Xã Thanh Tuyền,Phường Tây Nam,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,93
+Huyện Dầu Tiếng,Xã Thanh Tuyền,Xã Thanh An,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,145
+Thành phố Bến Cát,Phường An Tây,Phường Tây Nam,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,93
+Huyện Bàu Bàng,Xã Long Nguyên,Phường Long Nguyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,94
+Thành phố Bến Cát,Phường An Điền,Phường Long Nguyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,94
+Thành phố Bến Cát,Phường Mỹ Phước,Phường Long Nguyên,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,94
+Thành phố Bến Cát,Phường Mỹ Phước,Phường Bến Cát,CON_LAI,1,3,NQ 1685/NQ-UBTVQH15,95
+Huyện Bàu Bàng,Xã Lai Hưng,Phường Bến Cát,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,95
+Huyện Bàu Bàng,Xã Tân Hưng,Phường Bến Cát,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,95
+Huyện Bàu Bàng,Xã Hưng Hòa,Phường Chánh Phú Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,96
+Thành phố Bến Cát,Phường Chánh Phú Hòa,Phường Chánh Phú Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,96
+Huyện Bắc Tân Uyên,Thị trấn Tân Bình,Phường Vĩnh Tân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,97
+Thành phố Tân Uyên,Phường Vĩnh Tân,Phường Vĩnh Tân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,97
+Huyện Bắc Tân Uyên,Xã Bình Mỹ,Phường Bình Cơ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,98
+Thành phố Tân Uyên,Phường Hội Nghĩa,Phường Bình Cơ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,98
+Huyện Bắc Tân Uyên,Xã Tân Lập,Phường Tân Uyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,99
+Huyện Bắc Tân Uyên,Xã Tân Mỹ,Phường Tân Uyên,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,99
+Huyện Bắc Tân Uyên,Xã Tân Mỹ,Xã Thường Tân,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,136
+Thành phố Tân Uyên,Xã Bạch Đằng,Phường Tân Uyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,99
+Thành phố Tân Uyên,Phường Uyên Hưng,Phường Tân Uyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,99
+Thành phố Tân Uyên,Phường Khánh Bình,Phường Tân Hiệp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,100
+Thành phố Tân Uyên,Phường Tân Hiệp,Phường Tân Hiệp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,100
+Thành phố Tân Uyên,Phường Tân Phước Khánh,Phường Tân Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,101
+Thành phố Tân Uyên,Phường Tân Vĩnh Hiệp,Phường Tân Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,101
+Thành phố Tân Uyên,Xã Thạnh Hội,Phường Tân Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,101
+Thành phố Tân Uyên,Phường Thạnh Phước,Phường Tân Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,101
+Thành phố Vũng Tàu,Phường 1,Phường Vũng Tàu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,102
+Thành phố Vũng Tàu,Phường 2,Phường Vũng Tàu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,102
+Thành phố Vũng Tàu,Phường 3,Phường Vũng Tàu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,102
+Thành phố Vũng Tàu,Phường 4,Phường Vũng Tàu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,102
+Thành phố Vũng Tàu,Phường 5,Phường Vũng Tàu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,102
+Thành phố Vũng Tàu,Phường Thắng Nhì,Phường Vũng Tàu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,102
+Thành phố Vũng Tàu,Phường Thắng Tam,Phường Vũng Tàu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,102
+Thành phố Vũng Tàu,Phường 7,Phường Tam Thắng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,103
+Thành phố Vũng Tàu,Phường 8,Phường Tam Thắng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,103
+Thành phố Vũng Tàu,Phường 9,Phường Tam Thắng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,103
+Thành phố Vũng Tàu,Phường Nguyễn An Ninh,Phường Tam Thắng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,103
+Thành phố Vũng Tàu,Phường 10,Phường Rạch Dừa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,104
+Thành phố Vũng Tàu,Phường Rạch Dừa,Phường Rạch Dừa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,104
+Thành phố Vũng Tàu,Phường Thắng Nhất,Phường Rạch Dừa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,104
+Thành phố Vũng Tàu,Phường 11,Phường Phước Thắng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,105
+Thành phố Vũng Tàu,Phường 12,Phường Phước Thắng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,105
+Thành phố Bà Rịa,Phường Kim Dinh,Phường Long Hương,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,106
+Thành phố Bà Rịa,Phường Long Hương,Phường Long Hương,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,106
+Thành phố Bà Rịa,Xã Tân Hưng,Phường Long Hương,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,106
+Thành phố Bà Rịa,Phường Long Toàn,Phường Bà Rịa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,107
+Thành phố Bà Rịa,Phường Phước Hưng,Phường Bà Rịa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,107
+Thành phố Bà Rịa,Phường Phước Nguyên,Phường Bà Rịa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,107
+Thành phố Bà Rịa,Phường Phước Trung,Phường Bà Rịa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,107
+Thành phố Bà Rịa,Xã Hoà Long,Phường Tam Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,108
+Thành phố Bà Rịa,Xã Long Phước,Phường Tam Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,108
+Thành phố Bà Rịa,Phường Long Tâm,Phường Tam Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,108
+Thị xã Phú Mỹ,Xã Tân Hải,Phường Tân Hải,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,109
+Thị xã Phú Mỹ,Xã Tân Hoà,Phường Tân Hải,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,109
+Thị xã Phú Mỹ,Phường Phước Hoà,Phường Tân Phước,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,110
+Thị xã Phú Mỹ,Phường Tân Phước,Phường Tân Phước,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,110
+Thị xã Phú Mỹ,Phường Mỹ Xuân,Phường Phú Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,111
+Thị xã Phú Mỹ,Phường Phú Mỹ,Phường Phú Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,111
+Thị xã Phú Mỹ,Phường Hắc Dịch,Phường Tân Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,112
+Thị xã Phú Mỹ,Xã Sông Xoài,Phường Tân Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,112
+Huyện Bình Chánh,Xã Phạm Văn Hai,Xã Vĩnh Lộc,MOT_PHAN,0,1,NQ 1685/NQ-UBTVQH15,113
+Huyện Bình Chánh,Xã Phạm Văn Hai,Xã Tân Vĩnh Lộc,CON_LAI,1,5,NQ 1685/NQ-UBTVQH15,114
+Huyện Bình Chánh,Xã Vĩnh Lộc A,Xã Vĩnh Lộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,113
+Huyện Bình Chánh,Xã Vĩnh Lộc B,Xã Tân Vĩnh Lộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,114
+Huyện Bình Chánh,Xã Bình Lợi,Xã Bình Lợi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,115
+Huyện Bình Chánh,Xã Lê Minh Xuân,Xã Bình Lợi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,115
+Huyện Bình Chánh,Xã Tân Nhựt,Xã Tân Nhựt,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,116
+Huyện Bình Chánh,Thị trấn Tân Túc,Xã Tân Nhựt,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,116
+Huyện Bình Chánh,Xã Bình Chánh,Xã Bình Chánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,117
+Huyện Bình Chánh,Xã Tân Quý Tây,Xã Bình Chánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,117
+Huyện Bình Chánh,Xã Đa Phước,Xã Hưng Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,118
+Huyện Bình Chánh,Xã Hưng Long,Xã Hưng Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,118
+Huyện Bình Chánh,Xã Quy Đức,Xã Hưng Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,118
+Huyện Bình Chánh,Xã Bình Hưng,Xã Bình Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,119
+Huyện Bình Chánh,Xã Phong Phú,Xã Bình Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,119
+Huyện Cần Giờ,Xã An Thới Đông,Xã Bình Khánh,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,120
+Huyện Cần Giờ,Xã An Thới Đông,Xã An Thới Đông,CON_LAI,1,0,NQ 1685/NQ-UBTVQH15,121
+Huyện Cần Giờ,Xã Bình Khánh,Xã Bình Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,120
+Huyện Cần Giờ,Xã Tam Thôn Hiệp,Xã Bình Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,120
+Huyện Cần Giờ,Xã Lý Nhơn,Xã An Thới Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,121
+Huyện Cần Giờ,Thị trấn Cần Thạnh,Xã Cần Giờ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,122
+Huyện Cần Giờ,Xã Long Hòa,Xã Cần Giờ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,122
+Huyện Củ Chi,Xã Phước Vĩnh An,Xã Củ Chi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,123
+Huyện Củ Chi,Xã Tân Phú Trung,Xã Củ Chi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,123
+Huyện Củ Chi,Xã Tân Thông Hội,Xã Củ Chi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,123
+Huyện Củ Chi,Thị trấn Củ Chi,Xã Tân An Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,124
+Huyện Củ Chi,Xã Phước Hiệp,Xã Tân An Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,124
+Huyện Củ Chi,Xã Tân An Hội,Xã Tân An Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,124
+Huyện Củ Chi,Xã Phước Thạnh,Xã Thái Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,125
+Huyện Củ Chi,Xã Thái Mỹ,Xã Thái Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,125
+Huyện Củ Chi,Xã Trung Lập Thượng,Xã Thái Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,125
+Huyện Củ Chi,Xã An Nhơn Tây,Xã An Nhơn Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,126
+Huyện Củ Chi,Xã An Phú,Xã An Nhơn Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,126
+Huyện Củ Chi,Xã Phú Mỹ Hưng,Xã An Nhơn Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,126
+Huyện Củ Chi,Xã Nhuận Đức,Xã Nhuận Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,127
+Huyện Củ Chi,Xã Phạm Văn Cội,Xã Nhuận Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,127
+Huyện Củ Chi,Xã Trung Lập Hạ,Xã Nhuận Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,127
+Huyện Củ Chi,Xã Phú Hòa Đông,Xã Phú Hòa Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,128
+Huyện Củ Chi,Xã Tân Thạnh Đông,Xã Phú Hòa Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,128
+Huyện Củ Chi,Xã Tân Thạnh Tây,Xã Phú Hòa Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,128
+Huyện Củ Chi,Xã Bình Mỹ,Xã Bình Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,129
+Huyện Củ Chi,Xã Hòa Phú,Xã Bình Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,129
+Huyện Củ Chi,Xã Trung An,Xã Bình Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,129
+Huyện Hóc Môn,Xã Đông Thạnh,Xã Đông Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,130
+Huyện Hóc Môn,Xã Nhị Bình,Xã Đông Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,130
+Huyện Hóc Môn,Xã Thới Tam Thôn,Xã Đông Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,130
+Huyện Hóc Môn,Thị trấn Hóc Môn,Xã Hóc Môn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,131
+Huyện Hóc Môn,Xã Tân Hiệp,Xã Hóc Môn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,131
+Huyện Hóc Môn,Xã Tân Xuân,Xã Hóc Môn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,131
+Huyện Hóc Môn,Xã Tân Thới Nhì,Xã Xuân Thới Sơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,132
+Huyện Hóc Môn,Xã Xuân Thới Đông,Xã Xuân Thới Sơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,132
+Huyện Hóc Môn,Xã Xuân Thới Sơn,Xã Xuân Thới Sơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,132
+Huyện Hóc Môn,Xã Bà Điểm,Xã Bà Điểm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,133
+Huyện Hóc Môn,Xã Trung Chánh,Xã Bà Điểm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,133
+Huyện Hóc Môn,Xã Xuân Thới Thượng,Xã Bà Điểm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,133
+Huyện Nhà Bè,Thị trấn Nhà Bè,Xã Nhà Bè,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,134
+Huyện Nhà Bè,Xã Phú Xuân,Xã Nhà Bè,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,134
+Huyện Nhà Bè,Xã Phước Kiển,Xã Nhà Bè,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,134
+Huyện Nhà Bè,Xã Phước Lộc,Xã Nhà Bè,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,134
+Huyện Nhà Bè,Xã Hiệp Phước,Xã Hiệp Phước,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,135
+Huyện Nhà Bè,Xã Long Thới,Xã Hiệp Phước,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,135
+Huyện Nhà Bè,Xã Nhơn Đức,Xã Hiệp Phước,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,135
+Huyện Bắc Tân Uyên,Xã Hiếu Liêm,Xã Thường Tân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,136
+Huyện Bắc Tân Uyên,Xã Lạc An,Xã Thường Tân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,136
+Huyện Bắc Tân Uyên,Xã Thường Tân,Xã Thường Tân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,136
+Huyện Bắc Tân Uyên,Xã Đất Cuốc,Xã Bắc Tân Uyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,137
+Huyện Bắc Tân Uyên,Xã Tân Định,Xã Bắc Tân Uyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,137
+Huyện Bắc Tân Uyên,Thị trấn Tân Thành,Xã Bắc Tân Uyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,137
+Huyện Phú Giáo,Xã An Bình,Xã Phú Giáo,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,138
+Huyện Phú Giáo,Thị trấn Phước Vĩnh,Xã Phú Giáo,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,138
+Huyện Phú Giáo,Xã Tam Lập,Xã Phú Giáo,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,138
+Huyện Phú Giáo,Xã Tam Lập,Xã Phước Hòa,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,139
+Huyện Phú Giáo,Xã Phước Hoà,Xã Phước Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,139
+Huyện Phú Giáo,Xã Vĩnh Hoà,Xã Phước Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,139
+Huyện Phú Giáo,Xã An Thái,Xã Phước Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,140
+Huyện Phú Giáo,Xã Phước Sang,Xã Phước Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,140
+Huyện Phú Giáo,Xã Tân Hiệp,Xã Phước Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,140
+Huyện Phú Giáo,Xã An Linh,Xã An Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,141
+Huyện Phú Giáo,Xã An Long,Xã An Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,141
+Huyện Phú Giáo,Xã Tân Long,Xã An Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,141
+Huyện Bàu Bàng,Xã Cây Trường II,Xã Trừ Văn Thố,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,142
+Huyện Bàu Bàng,Thị trấn Lai Uyên,Xã Trừ Văn Thố,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,142
+Huyện Bàu Bàng,Thị trấn Lai Uyên,Xã Bàu Bàng,CON_LAI,1,4,NQ 1685/NQ-UBTVQH15,143
+Huyện Bàu Bàng,Xã Trừ Văn Thố,Xã Trừ Văn Thố,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,142
+Huyện Dầu Tiếng,Xã Long Hoà,Xã Long Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,144
+Huyện Dầu Tiếng,Xã Long Tân,Xã Long Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,144
+Huyện Dầu Tiếng,Xã Minh Tân,Xã Long Hòa,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,144
+Huyện Dầu Tiếng,Xã Minh Tân,Xã Minh Thạnh,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,147
+Huyện Dầu Tiếng,Xã Minh Thạnh,Xã Long Hòa,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,144
+Huyện Dầu Tiếng,Xã Minh Thạnh,Xã Minh Thạnh,CON_LAI,1,1,NQ 1685/NQ-UBTVQH15,147
+Huyện Dầu Tiếng,Xã Định Hiệp,Xã Thanh An,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,145
+Huyện Dầu Tiếng,Xã Định Hiệp,Xã Dầu Tiếng,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,146
+Huyện Dầu Tiếng,Xã Thanh An,Xã Thanh An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,145
+Huyện Dầu Tiếng,Thị trấn Dầu Tiếng,Xã Dầu Tiếng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,146
+Huyện Dầu Tiếng,Xã Định An,Xã Dầu Tiếng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,146
+Huyện Dầu Tiếng,Xã Định Thành,Xã Dầu Tiếng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,146
+Huyện Dầu Tiếng,Xã Minh Hoà,Xã Minh Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,147
+Thị xã Phú Mỹ,Xã Châu Pha,Xã Châu Pha,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,148
+Thị xã Phú Mỹ,Xã Tóc Tiên,Xã Châu Pha,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,148
+Huyện Long Đất,Thị trấn Long Hải,Xã Long Hải,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,149
+Huyện Long Đất,Xã Phước Hưng,Xã Long Hải,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,149
+Huyện Long Đất,Xã Phước Tỉnh,Xã Long Hải,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,149
+Huyện Long Đất,Thị trấn Long Điền,Xã Long Điền,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,150
+Huyện Long Đất,Xã Tam An,Xã Long Điền,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,150
+Huyện Long Đất,Thị trấn Phước Hải,Xã Phước Hải,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,151
+Huyện Long Đất,Xã Phước Hội,Xã Phước Hải,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,151
+Huyện Long Đất,Thị trấn Đất Đỏ,Xã Đất Đỏ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,152
+Huyện Long Đất,Xã Láng Dài,Xã Đất Đỏ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,152
+Huyện Long Đất,Xã Long Tân,Xã Đất Đỏ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,152
+Huyện Long Đất,Xã Phước Long Thọ,Xã Đất Đỏ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,152
+Huyện Châu Đức,Xã Đá Bạc,Xã Nghĩa Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,153
+Huyện Châu Đức,Xã Nghĩa Thành,Xã Nghĩa Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,153
+Huyện Châu Đức,Xã Bình Ba,Xã Ngãi Giao,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,154
+Huyện Châu Đức,Thị trấn Ngãi Giao,Xã Ngãi Giao,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,154
+Huyện Châu Đức,Xã Suối Nghệ,Xã Ngãi Giao,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,154
+Huyện Châu Đức,Xã Bàu Chinh,Xã Kim Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,155
+Huyện Châu Đức,Thị trấn Kim Long,Xã Kim Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,155
+Huyện Châu Đức,Xã Láng Lớn,Xã Kim Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,155
+Huyện Châu Đức,Xã Xà Bang,Xã Châu Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,156
+Huyện Châu Đức,Xã Cù Bị,Xã Châu Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,156
+Huyện Châu Đức,Xã Bình Giã,Xã Bình Giã,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,157
+Huyện Châu Đức,Xã Bình Trung,Xã Bình Giã,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,157
+Huyện Châu Đức,Xã Quảng Thành,Xã Bình Giã,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,157
+Huyện Châu Đức,Xã Sơn Bình,Xã Xuân Sơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,158
+Huyện Châu Đức,Xã Suối Rao,Xã Xuân Sơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,158
+Huyện Châu Đức,Xã Xuân Sơn,Xã Xuân Sơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,158
+Huyện Xuyên Mộc,Thị trấn Phước Bửu,Xã Hồ Tràm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,159
+Huyện Xuyên Mộc,Xã Phước Tân,Xã Hồ Tràm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,159
+Huyện Xuyên Mộc,Xã Phước Thuận,Xã Hồ Tràm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,159
+Huyện Xuyên Mộc,Xã Bông Trang,Xã Xuyên Mộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,160
+Huyện Xuyên Mộc,Xã Bưng Riềng,Xã Xuyên Mộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,160
+Huyện Xuyên Mộc,Xã Xuyên Mộc,Xã Xuyên Mộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,160
+Huyện Xuyên Mộc,Xã Hòa Bình,Xã Hòa Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,161
+Huyện Xuyên Mộc,Xã Hòa Hội,Xã Hòa Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,161
+Huyện Xuyên Mộc,Xã Hòa Hưng,Xã Hòa Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,161
+Huyện Xuyên Mộc,Xã Bàu Lâm,Xã Bàu Lâm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,162
+Huyện Xuyên Mộc,Xã Tân Lâm,Xã Bàu Lâm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,162
+Huyện Côn Đảo,Huyện Côn Đảo,Đặc khu Côn Đảo,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,163
+Huyện Cần Giờ,Xã Thạnh An,Xã Thạnh An,KHONG_DOI,1,,NQ 1685/NQ-UBTVQH15,164
+Huyện Xuyên Mộc,Xã Bình Châu,Xã Bình Châu,KHONG_DOI,1,,NQ 1685/NQ-UBTVQH15,164
+Huyện Xuyên Mộc,Xã Hòa Hiệp,Xã Hòa Hiệp,KHONG_DOI,1,,NQ 1685/NQ-UBTVQH15,164
+Thành phố Bến Cát,Phường Thới Hòa,Phường Thới Hòa,KHONG_DOI,1,,NQ 1685/NQ-UBTVQH15,164
+Thành phố Vũng Tàu,Xã Long Sơn,Xã Long Sơn,KHONG_DOI,1,,NQ 1685/NQ-UBTVQH15,164
+Quận 3,Phường 10,Phường Nhiêu Lộc,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,7
+Quận 3,Phường 13,Phường Nhiêu Lộc,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,7
+Quận 4,Phường 6,Phường Khánh Hội,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,9
+Quận 4,Phường 10,Phường Khánh Hội,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,9
+Quận 4,Phường 14,Phường Xóm Chiếu,MOT_PHAN,1,0,NQ 1278/NQ-UBTVQH15,8
+Quận 4,Phường 14,Phường Khánh Hội,CON_LAI,0,0,NQ 1278/NQ-UBTVQH15,9
+Quận 5,Phường 3,Phường Chợ Quán,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,11
+Quận 5,Phường 6,Phường An Đông,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,12
+Quận 5,Phường 8,Phường An Đông,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,12
+Quận 5,Phường 10,Phường Chợ Lớn,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,13
+Quận 6,Phường 3,Phường Bình Tiên,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,15
+Quận 6,Phường 4,Phường Bình Tiên,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,15
+Quận 6,Phường 6,Phường Bình Tây,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,14
+Quận 6,Phường 5,Phường Bình Tây,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,14
+Quận 8,Phường 1,Phường Chánh Hưng,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,22
+Quận 8,Phường 2,Phường Chánh Hưng,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,22
+Quận 8,Phường 3,Phường Chánh Hưng,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,22
+Quận 8,Phường 8,Phường Chánh Hưng,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,22
+Quận 8,Phường 9,Phường Chánh Hưng,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,22
+Quận 8,Phường 10,Phường Chánh Hưng,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,22
+Quận 8,Phường 11,Phường Phú Định,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,23
+Quận 8,Phường 12,Phường Phú Định,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,23
+Quận 8,Phường 13,Phường Phú Định,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,23
+Quận 10,Phường 7,Phường Diên Hồng,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,25
+Quận 10,Phường 5,Phường Diên Hồng,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,25
+Quận 10,Phường 11,Phường Vườn Lài,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,26
+Quận 11,Phường 2,Phường Minh Phụng,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,28
+Quận 11,Phường 4,Phường Minh Phụng,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,28
+Quận 11,Phường 6,Phường Minh Phụng,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,28
+Quận 11,Phường 12,Phường Bình Thới,MOT_PHAN,0,0,NQ 1278/NQ-UBTVQH15,29
+Quận 11,Phường 12,Phường Phú Thọ,CON_LAI,1,2,NQ 1278/NQ-UBTVQH15,31
+Quận 11,Phường 9,Phường Bình Thới,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,29
+Quận 11,Phường 13,Phường Phú Thọ,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,31
+Quận Bình Thạnh,Phường 3,Phường Gia Định,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,42
+Quận Bình Thạnh,Phường 6,Phường Bình Lợi Trung,TOAN_BO,1,7,NQ 1278/NQ-UBTVQH15,44
+Quận Bình Thạnh,Phường 6,Phường Gia Định,TOAN_BO,0,4,NQ 1278/NQ-UBTVQH15,42
+Quận Bình Thạnh,Phường 15,Phường Gia Định,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,42
+Quận Bình Thạnh,Phường 21,Phường Thạnh Mỹ Tây,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,45
+Quận Bình Thạnh,Phường 24,Phường Bình Thạnh,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,43
+Quận Gò Vấp,Phường 4,Phường Hạnh Thông,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,47
+Quận Gò Vấp,Phường 7,Phường Hạnh Thông,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,47
+Quận Gò Vấp,Phường 9,Phường Thông Tây Hội,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,51
+Quận Gò Vấp,Phường 13,Phường An Hội Tây,TOAN_BO,0,12,NQ 1278/NQ-UBTVQH15,52
+Quận Gò Vấp,Phường 13,Phường An Hội Đông,TOAN_BO,1,62,NQ 1278/NQ-UBTVQH15,50
+Quận Phú Nhuận,Phường 3,Phường Đức Nhuận,TOAN_BO,1,,NQ 1278/NQ-UBTVQH15,53
+Quận Phú Nhuận,Phường 17,Phường Cầu Kiệu,MOT_PHAN,1,34,NQ 1278/NQ-UBTVQH15,54
+Quận Phú Nhuận,Phường 17,Phường Phú Nhuận,CON_LAI,0,16,NQ 1278/NQ-UBTVQH15,55
+Quận 3,Phường 6,Phường Xuân Hòa,TOAN_BO,1,,NQ 1111/NQ-UBTVQH14,6
+Quận 3,Phường 7,Phường Xuân Hòa,TOAN_BO,1,,NQ 1111/NQ-UBTVQH14,6
+Quận 3,Phường 8,Phường Xuân Hòa,TOAN_BO,1,,NQ 1111/NQ-UBTVQH14,6
+Quận 4,Phường 5,Phường Khánh Hội,MOT_PHAN,1,0,NQ 1111/NQ-UBTVQH14,9
+Quận 4,Phường 5,Phường Vĩnh Hội,CON_LAI,0,0,NQ 1111/NQ-UBTVQH14,10
+Quận 4,Phường 12,Phường Xóm Chiếu,TOAN_BO,1,,NQ 1111/NQ-UBTVQH14,8
+Quận 5,Phường 15,Phường Chợ Lớn,TOAN_BO,1,,NQ 1111/NQ-UBTVQH14,13
+Quận 10,Phường 3,Phường Vườn Lài,TOAN_BO,1,,NQ 1111/NQ-UBTVQH14,26
+Quận Phú Nhuận,Phường 12,Phường Phú Nhuận,TOAN_BO,1,,NQ 1111/NQ-UBTVQH14,55
+Quận Phú Nhuận,Phường 14,Phường Phú Nhuận,TOAN_BO,1,,NQ 1111/NQ-UBTVQH14,55
+Thành phố Thủ Đức,Phường Bình Khánh,Phường An Khánh,TOAN_BO,1,,NQ 1111/NQ-UBTVQH14,78
+Thành phố Thủ Đức,Phường Bình An,Phường An Khánh,TOAN_BO,1,,NQ 1111/NQ-UBTVQH14,78
+Huyện Bình Chánh,Xã Qui Đức,Xã Hưng Long,TOAN_BO,1,,Cách viết khác,118
+Quận 1,Phường Sài Gòn,Phường Sài Gòn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,1
+Quận 3,Phường Bàn Cờ,Phường Bàn Cờ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,5
+Quận 3,Phường Xuân Hòa,Phường Xuân Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,6
+Quận 3,Phường Nhiêu Lộc,Phường Nhiêu Lộc,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,7
+Quận 4,Phường Xóm Chiếu,Phường Xóm Chiếu,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,8
+Quận 4,Phường Khánh Hội,Phường Khánh Hội,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,9
+Quận 4,Phường Vĩnh Hội,Phường Vĩnh Hội,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,10
+Quận 5,Phường Chợ Quán,Phường Chợ Quán,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,11
+Quận 5,Phường An Đông,Phường An Đông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,12
+Quận 5,Phường Chợ Lớn,Phường Chợ Lớn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,13
+Quận 6,Phường Bình Tây,Phường Bình Tây,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,14
+Quận 6,Phường Bình Tiên,Phường Bình Tiên,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,15
+Quận 6,Phường Bình Phú,Phường Bình Phú,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,16
+Quận 8,Phường Bình Phú,Phường Bình Phú,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,16
+Quận 8,Phường Phú Định,Phường Phú Định,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,23
+Quận 8,Xã Tân Nhựt,Xã Tân Nhựt,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,116
+Quận 6,Phường Phú Lâm,Phường Phú Lâm,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,17
+Quận 7,Phường Tân Thuận,Phường Tân Thuận,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,18
+Quận 7,Phường Tân Mỹ,Phường Tân Mỹ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,20
+Quận 8,Phường Chánh Hưng,Phường Chánh Hưng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,22
+Quận 8,Phường Bình Đông,Phường Bình Đông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,24
+Quận 8,Xã Bình Hưng,Xã Bình Hưng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,119
+Huyện Bình Chánh,Phường Bình Đông,Phường Bình Đông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,24
+Quận 10,Phường Diên Hồng,Phường Diên Hồng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,25
+Quận 10,Phường Hòa Hưng,Phường Hòa Hưng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,27
+Quận 10,Phường Vườn Lài,Phường Vườn Lài,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,26
+Quận 11,Phường Minh Phụng,Phường Minh Phụng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,28
+Quận 11,Phường Bình Thới,Phường Bình Thới,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,29
+Quận 11,Phường Phú Thọ,Phường Phú Thọ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,31
+Quận 11,Phường Hòa Bình,Phường Hòa Bình,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,30
+Quận Bình Tân,Phường Bình Tân,Phường Bình Tân,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,38
+Quận Bình Tân,Xã Tân Vĩnh Lộc,Xã Tân Vĩnh Lộc,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,114
+Quận Bình Tân,Xã Tân Nhựt,Xã Tân Nhựt,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,116
+Huyện Bình Chánh,Phường Tân Tạo,Phường Tân Tạo,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,39
+Quận Tân Phú,Phường Bình Hưng Hòa,Phường Bình Hưng Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,41
+Quận Bình Thạnh,Phường Gia Định,Phường Gia Định,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,42
+Quận Bình Thạnh,Phường Bình Thạnh,Phường Bình Thạnh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,43
+Quận Bình Thạnh,Phường Bình Lợi Trung,Phường Bình Lợi Trung,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,44
+Quận Bình Thạnh,Phường Thạnh Mỹ Tây,Phường Thạnh Mỹ Tây,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,45
+Quận Bình Thạnh,Phường Bình Quới,Phường Bình Quới,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,46
+Quận Gò Vấp,Phường Hạnh Thông,Phường Hạnh Thông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,47
+Quận Gò Vấp,Phường An Nhơn,Phường An Nhơn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,48
+Quận Gò Vấp,Phường Gò Vấp,Phường Gò Vấp,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,49
+Quận Gò Vấp,Phường An Hội Đông,Phường An Hội Đông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,50
+Quận Gò Vấp,Phường Thông Tây Hội,Phường Thông Tây Hội,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,51
+Quận Gò Vấp,Phường An Hội Tây,Phường An Hội Tây,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,52
+Quận Phú Nhuận,Phường Đức Nhuận,Phường Đức Nhuận,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,53
+Quận Phú Nhuận,Phường Cầu Kiệu,Phường Cầu Kiệu,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,54
+Quận Phú Nhuận,Phường Phú Nhuận,Phường Phú Nhuận,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,55
+Quận Tân Bình,Phường Tân Sơn Hòa,Phường Tân Sơn Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,56
+Quận Tân Bình,Phường Tân Sơn Nhất,Phường Tân Sơn Nhất,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,57
+Quận Tân Bình,Phường Tân Hòa,Phường Tân Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,58
+Quận Tân Bình,Phường Bảy Hiền,Phường Bảy Hiền,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,59
+Quận Tân Bình,Phường Tân Bình,Phường Tân Bình,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,60
+Quận Tân Bình,Phường Tân Sơn,Phường Tân Sơn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,61
+Quận Tân Phú,Phường Tân Phú,Phường Tân Phú,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,65
+Thành phố Thủ Đức,Phường Hiệp Bình,Phường Hiệp Bình,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,67
+Thành phố Thủ Đức,Phường Thủ Đức,Phường Thủ Đức,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,68
+Thành phố Thủ Đức,Phường Tăng Nhơn Phú,Phường Tăng Nhơn Phú,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,71
+Thành phố Thủ Đức,Phường Bình Trưng,Phường Bình Trưng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,76
+Thành phố Thủ Đức,Phường Phước Long,Phường Phước Long,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,77
+Thành phố Tân Uyên,Phường Tân Đông Hiệp,Phường Tân Đông Hiệp,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,81
+Thành phố Tân Uyên,Phường Tân Khánh,Phường Tân Khánh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,101
+Thành phố Thuận An,Phường Thuận An,Phường Thuận An,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,85
+Thành phố Thủ Dầu Một,Phường Thủ Dầu Một,Phường Thủ Dầu Một,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,87
+Thành phố Thủ Dầu Một,Phường Chánh Hiệp,Phường Chánh Hiệp,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,89
+Thành phố Thủ Dầu Một,Phường Phú An,Phường Phú An,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,92
+Thành phố Thủ Dầu Một,Phường Bình Dương,Phường Bình Dương,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,90
+Thành phố Tân Uyên,Phường Bình Dương,Phường Bình Dương,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,90
+Thành phố Bến Cát,Phường Tây Nam,Phường Tây Nam,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,93
+Huyện Dầu Tiếng,Phường Tây Nam,Phường Tây Nam,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,93
+Thành phố Bến Cát,Phường Long Nguyên,Phường Long Nguyên,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,94
+Thành phố Bến Cát,Phường Bến Cát,Phường Bến Cát,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,95
+Huyện Bàu Bàng,Phường Bến Cát,Phường Bến Cát,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,95
+Huyện Bàu Bàng,Phường Chánh Phú Hòa,Phường Chánh Phú Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,96
+Huyện Bắc Tân Uyên,Phường Vĩnh Tân,Phường Vĩnh Tân,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,97
+Huyện Bắc Tân Uyên,Phường Bình Cơ,Phường Bình Cơ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,98
+Thành phố Tân Uyên,Phường Bình Cơ,Phường Bình Cơ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,98
+Thành phố Tân Uyên,Phường Tân Uyên,Phường Tân Uyên,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,99
+Huyện Bắc Tân Uyên,Phường Tân Uyên,Phường Tân Uyên,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,99
+Thành phố Vũng Tàu,Phường Vũng Tàu,Phường Vũng Tàu,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,102
+Thành phố Vũng Tàu,Phường Tam Thắng,Phường Tam Thắng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,103
+Thành phố Vũng Tàu,Phường Phước Thắng,Phường Phước Thắng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,105
+Thành phố Bà Rịa,Phường Bà Rịa,Phường Bà Rịa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,107
+Thành phố Bà Rịa,Phường Tam Long,Phường Tam Long,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,108
+Thị xã Phú Mỹ,Phường Tân Thành,Phường Tân Thành,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,112
+Huyện Bình Chánh,Xã Vĩnh Lộc,Xã Vĩnh Lộc,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,113
+Huyện Bình Chánh,Xã Tân Vĩnh Lộc,Xã Tân Vĩnh Lộc,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,114
+Huyện Cần Giờ,Xã Cần Giờ,Xã Cần Giờ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,122
+Huyện Bắc Tân Uyên,Xã Bắc Tân Uyên,Xã Bắc Tân Uyên,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,137
+Huyện Phú Giáo,Xã Phú Giáo,Xã Phú Giáo,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,138
+Huyện Phú Giáo,Xã Phước Thành,Xã Phước Thành,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,140
+Huyện Bàu Bàng,Xã Bàu Bàng,Xã Bàu Bàng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,143
+Huyện Châu Đức,Xã Châu Đức,Xã Châu Đức,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,156
+Huyện Xuyên Mộc,Xã Hồ Tràm,Xã Hồ Tràm,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,159
+,Phường Sài Gòn,Phường Sài Gòn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,1
+,Phường Tân Định,Phường Tân Định,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,2
+,Phường Bến Thành,Phường Bến Thành,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,3
+,Phường Cầu Ông Lãnh,Phường Cầu Ông Lãnh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,4
+,Phường Bàn Cờ,Phường Bàn Cờ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,5
+,Phường Xuân Hòa,Phường Xuân Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,6
+,Phường Nhiêu Lộc,Phường Nhiêu Lộc,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,7
+,Phường Xóm Chiếu,Phường Xóm Chiếu,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,8
+,Phường Khánh Hội,Phường Khánh Hội,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,9
+,Phường Vĩnh Hội,Phường Vĩnh Hội,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,10
+,Phường Chợ Quán,Phường Chợ Quán,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,11
+,Phường An Đông,Phường An Đông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,12
+,Phường Chợ Lớn,Phường Chợ Lớn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,13
+,Phường Bình Tây,Phường Bình Tây,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,14
+,Phường Bình Tiên,Phường Bình Tiên,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,15
+,Phường Bình Phú,Phường Bình Phú,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,16
+,Phường Phú Lâm,Phường Phú Lâm,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,17
+,Phường Tân Thuận,Phường Tân Thuận,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,18
+,Phường Phú Thuận,Phường Phú Thuận,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,19
+,Phường Tân Mỹ,Phường Tân Mỹ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,20
+,Phường Tân Hưng,Phường Tân Hưng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,21
+,Phường Chánh Hưng,Phường Chánh Hưng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,22
+,Phường Phú Định,Phường Phú Định,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,23
+,Phường Bình Đông,Phường Bình Đông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,24
+,Phường Diên Hồng,Phường Diên Hồng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,25
+,Phường Vườn Lài,Phường Vườn Lài,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,26
+,Phường Hòa Hưng,Phường Hòa Hưng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,27
+,Phường Minh Phụng,Phường Minh Phụng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,28
+,Phường Bình Thới,Phường Bình Thới,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,29
+,Phường Hòa Bình,Phường Hòa Bình,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,30
+,Phường Phú Thọ,Phường Phú Thọ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,31
+,Phường Đông Hưng Thuận,Phường Đông Hưng Thuận,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,32
+,Phường Trung Mỹ Tây,Phường Trung Mỹ Tây,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,33
+,Phường Tân Thới Hiệp,Phường Tân Thới Hiệp,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,34
+,Phường Thới An,Phường Thới An,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,35
+,Phường An Phú Đông,Phường An Phú Đông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,36
+,Phường An Lạc,Phường An Lạc,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,37
+,Phường Bình Tân,Phường Bình Tân,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,38
+,Phường Tân Tạo,Phường Tân Tạo,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,39
+,Phường Bình Trị Đông,Phường Bình Trị Đông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,40
+,Phường Bình Hưng Hòa,Phường Bình Hưng Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,41
+,Phường Gia Định,Phường Gia Định,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,42
+,Phường Bình Thạnh,Phường Bình Thạnh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,43
+,Phường Bình Lợi Trung,Phường Bình Lợi Trung,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,44
+,Phường Thạnh Mỹ Tây,Phường Thạnh Mỹ Tây,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,45
+,Phường Bình Quới,Phường Bình Quới,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,46
+,Phường Hạnh Thông,Phường Hạnh Thông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,47
+,Phường An Nhơn,Phường An Nhơn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,48
+,Phường Gò Vấp,Phường Gò Vấp,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,49
+,Phường An Hội Đông,Phường An Hội Đông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,50
+,Phường Thông Tây Hội,Phường Thông Tây Hội,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,51
+,Phường An Hội Tây,Phường An Hội Tây,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,52
+,Phường Đức Nhuận,Phường Đức Nhuận,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,53
+,Phường Cầu Kiệu,Phường Cầu Kiệu,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,54
+,Phường Phú Nhuận,Phường Phú Nhuận,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,55
+,Phường Tân Sơn Hòa,Phường Tân Sơn Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,56
+,Phường Tân Sơn Nhất,Phường Tân Sơn Nhất,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,57
+,Phường Tân Hòa,Phường Tân Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,58
+,Phường Bảy Hiền,Phường Bảy Hiền,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,59
+,Phường Tân Bình,Phường Tân Bình,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,60
+,Phường Tân Sơn,Phường Tân Sơn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,61
+,Phường Tây Thạnh,Phường Tây Thạnh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,62
+,Phường Tân Sơn Nhì,Phường Tân Sơn Nhì,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,63
+,Phường Phú Thọ Hòa,Phường Phú Thọ Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,64
+,Phường Tân Phú,Phường Tân Phú,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,65
+,Phường Phú Thạnh,Phường Phú Thạnh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,66
+,Phường Hiệp Bình,Phường Hiệp Bình,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,67
+,Phường Thủ Đức,Phường Thủ Đức,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,68
+,Phường Tam Bình,Phường Tam Bình,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,69
+,Phường Linh Xuân,Phường Linh Xuân,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,70
+,Phường Tăng Nhơn Phú,Phường Tăng Nhơn Phú,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,71
+,Phường Long Bình,Phường Long Bình,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,72
+,Phường Long Phước,Phường Long Phước,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,73
+,Phường Long Trường,Phường Long Trường,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,74
+,Phường Cát Lái,Phường Cát Lái,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,75
+,Phường Bình Trưng,Phường Bình Trưng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,76
+,Phường Phước Long,Phường Phước Long,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,77
+,Phường An Khánh,Phường An Khánh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,78
+,Phường Đông Hòa,Phường Đông Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,79
+,Phường Dĩ An,Phường Dĩ An,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,80
+,Phường Tân Đông Hiệp,Phường Tân Đông Hiệp,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,81
+,Phường An Phú,Phường An Phú,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,82
+,Phường Bình Hòa,Phường Bình Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,83
+,Phường Lái Thiêu,Phường Lái Thiêu,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,84
+,Phường Thuận An,Phường Thuận An,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,85
+,Phường Thuận Giao,Phường Thuận Giao,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,86
+,Phường Thủ Dầu Một,Phường Thủ Dầu Một,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,87
+,Phường Phú Lợi,Phường Phú Lợi,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,88
+,Phường Chánh Hiệp,Phường Chánh Hiệp,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,89
+,Phường Bình Dương,Phường Bình Dương,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,90
+,Phường Hòa Lợi,Phường Hòa Lợi,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,91
+,Phường Phú An,Phường Phú An,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,92
+,Phường Tây Nam,Phường Tây Nam,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,93
+,Phường Long Nguyên,Phường Long Nguyên,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,94
+,Phường Bến Cát,Phường Bến Cát,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,95
+,Phường Chánh Phú Hòa,Phường Chánh Phú Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,96
+,Phường Vĩnh Tân,Phường Vĩnh Tân,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,97
+,Phường Bình Cơ,Phường Bình Cơ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,98
+,Phường Tân Uyên,Phường Tân Uyên,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,99
+,Phường Tân Hiệp,Phường Tân Hiệp,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,100
+,Phường Tân Khánh,Phường Tân Khánh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,101
+,Phường Vũng Tàu,Phường Vũng Tàu,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,102
+,Phường Tam Thắng,Phường Tam Thắng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,103
+,Phường Rạch Dừa,Phường Rạch Dừa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,104
+,Phường Phước Thắng,Phường Phước Thắng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,105
+,Phường Long Hương,Phường Long Hương,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,106
+,Phường Bà Rịa,Phường Bà Rịa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,107
+,Phường Tam Long,Phường Tam Long,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,108
+,Phường Tân Hải,Phường Tân Hải,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,109
+,Phường Tân Phước,Phường Tân Phước,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,110
+,Phường Phú Mỹ,Phường Phú Mỹ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,111
+,Phường Tân Thành,Phường Tân Thành,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,112
+,Xã Vĩnh Lộc,Xã Vĩnh Lộc,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,113
+,Xã Tân Vĩnh Lộc,Xã Tân Vĩnh Lộc,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,114
+,Xã Bình Lợi,Xã Bình Lợi,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,115
+,Xã Tân Nhựt,Xã Tân Nhựt,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,116
+,Xã Bình Chánh,Xã Bình Chánh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,117
+,Xã Hưng Long,Xã Hưng Long,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,118
+,Xã Bình Hưng,Xã Bình Hưng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,119
+,Xã Bình Khánh,Xã Bình Khánh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,120
+,Xã An Thới Đông,Xã An Thới Đông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,121
+,Xã Cần Giờ,Xã Cần Giờ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,122
+,Xã Củ Chi,Xã Củ Chi,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,123
+,Xã Tân An Hội,Xã Tân An Hội,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,124
+,Xã Thái Mỹ,Xã Thái Mỹ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,125
+,Xã An Nhơn Tây,Xã An Nhơn Tây,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,126
+,Xã Nhuận Đức,Xã Nhuận Đức,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,127
+,Xã Phú Hòa Đông,Xã Phú Hòa Đông,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,128
+,Xã Bình Mỹ,Xã Bình Mỹ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,129
+,Xã Đông Thạnh,Xã Đông Thạnh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,130
+,Xã Hóc Môn,Xã Hóc Môn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,131
+,Xã Xuân Thới Sơn,Xã Xuân Thới Sơn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,132
+,Xã Bà Điểm,Xã Bà Điểm,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,133
+,Xã Nhà Bè,Xã Nhà Bè,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,134
+,Xã Hiệp Phước,Xã Hiệp Phước,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,135
+,Xã Thường Tân,Xã Thường Tân,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,136
+,Xã Bắc Tân Uyên,Xã Bắc Tân Uyên,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,137
+,Xã Phú Giáo,Xã Phú Giáo,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,138
+,Xã Phước Hòa,Xã Phước Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,139
+,Xã Phước Thành,Xã Phước Thành,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,140
+,Xã An Long,Xã An Long,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,141
+,Xã Trừ Văn Thố,Xã Trừ Văn Thố,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,142
+,Xã Bàu Bàng,Xã Bàu Bàng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,143
+,Xã Long Hòa,Xã Long Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,144
+,Xã Thanh An,Xã Thanh An,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,145
+,Xã Dầu Tiếng,Xã Dầu Tiếng,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,146
+,Xã Minh Thạnh,Xã Minh Thạnh,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,147
+,Xã Châu Pha,Xã Châu Pha,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,148
+,Xã Long Hải,Xã Long Hải,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,149
+,Xã Long Điền,Xã Long Điền,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,150
+,Xã Phước Hải,Xã Phước Hải,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,151
+,Xã Đất Đỏ,Xã Đất Đỏ,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,152
+,Xã Nghĩa Thành,Xã Nghĩa Thành,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,153
+,Xã Ngãi Giao,Xã Ngãi Giao,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,154
+,Xã Kim Long,Xã Kim Long,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,155
+,Xã Châu Đức,Xã Châu Đức,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,156
+,Xã Bình Giã,Xã Bình Giã,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,157
+,Xã Xuân Sơn,Xã Xuân Sơn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,158
+,Xã Hồ Tràm,Xã Hồ Tràm,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,159
+,Xã Xuyên Mộc,Xã Xuyên Mộc,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,160
+,Xã Hòa Hội,Xã Hòa Hội,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,161
+,Xã Bàu Lâm,Xã Bàu Lâm,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,162
+,Đặc khu Côn Đảo,Đặc khu Côn Đảo,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,163
+,Phường Thới Hòa,Phường Thới Hòa,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,164
+,Xã Long Sơn,Xã Long Sơn,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,164
+,Xã Hòa Hiệp,Xã Hòa Hiệp,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,164
+,Xã Bình Châu,Xã Bình Châu,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,164
+,Xã Thạnh An,Xã Thạnh An,TEN_MOI,1,,NQ 1685/NQ-UBTVQH15,164
+,Phường An Điền,Phường Long Nguyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,94
+,Phường An Lạc A,Phường An Lạc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,37
+,Xã An Lập,Phường Tây Nam,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,93
+,Xã An Lập,Xã Thanh An,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,145
+,Xã An Linh,Xã An Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,141
+,Phường An Lợi Đông,Phường An Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,78
+,Xã An Phú Tây,Phường Bình Đông,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,24
+,Xã An Phú Tây,Xã Bình Chánh,CON_LAI,1,8,NQ 1685/NQ-UBTVQH15,117
+,Xã An Sơn,Phường Thuận An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,85
+,Phường An Tây,Phường Tây Nam,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,93
+,Xã An Thái,Xã Phước Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,140
+,Phường An Thạnh,Phường Thuận An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,85
+,Xã Bạch Đằng,Phường Tân Uyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,99
+,Xã Xà Bang,Xã Châu Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,156
+,Xã Bàu Chinh,Xã Kim Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,155
+,Phường Bến Nghé,Phường Sài Gòn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,1
+,Xã Bình Ba,Xã Ngãi Giao,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,154
+,Phường Bình Chiểu,Phường Tam Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,69
+,Phường Bình Chuẩn,Phường An Phú,MOT_PHAN,0,2,NQ 1685/NQ-UBTVQH15,82
+,Phường Bình Chuẩn,Phường Thuận Giao,CON_LAI,1,14,NQ 1685/NQ-UBTVQH15,86
+,Phường Bình Hưng Hoà A,Phường Bình Trị Đông,MOT_PHAN,0,184,NQ 1685/NQ-UBTVQH15,40
+,Phường Bình Hưng Hoà A,Phường Bình Hưng Hòa,CON_LAI,1,247,NQ 1685/NQ-UBTVQH15,41
+,Phường Bình Hưng Hoà B,Phường Bình Tân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,38
+,Phường Bình Nhâm,Phường Lái Thiêu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,84
+,Phường Bình Thắng,Phường Đông Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,79
+,Phường Bình Thọ,Phường Thủ Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,68
+,Phường Bình Thuận,Phường Tân Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,18
+,Phường Bình Trị Đông A,Phường Bình Tân,MOT_PHAN,0,15,NQ 1685/NQ-UBTVQH15,38
+,Phường Bình Trị Đông A,Phường Bình Trị Đông,CON_LAI,1,212,NQ 1685/NQ-UBTVQH15,40
+,Phường Bình Trị Đông B,Phường An Lạc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,37
+,Phường Bình Trưng Đông,Phường Bình Trưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,76
+,Phường Bình Trưng Tây,Phường Bình Trưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,76
+,Xã Bông Trang,Xã Xuyên Mộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,160
+,Xã Bưng Riềng,Xã Xuyên Mộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,160
+,Thị trấn Cần Thạnh,Xã Cần Giờ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,122
+,Phường Cầu Kho,Phường Cầu Ông Lãnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,4
+,Xã Cây Trường II,Xã Trừ Văn Thố,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,142
+,Phường Chánh Mỹ,Phường Thủ Dầu Một,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,87
+,Phường Chánh Mỹ,Phường Chánh Hiệp,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,89
+,Phường Chánh Nghĩa,Phường Thủ Dầu Một,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,87
+,Phường Cô Giang,Phường Cầu Ông Lãnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,4
+,Xã Cù Bị,Xã Châu Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,156
+,Xã Đá Bạc,Xã Nghĩa Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,153
+,Phường Đa Kao,Phường Sài Gòn,MOT_PHAN,0,5,NQ 1685/NQ-UBTVQH15,1
+,Phường Đa Kao,Phường Tân Định,CON_LAI,1,19,NQ 1685/NQ-UBTVQH15,2
+,Xã Đa Phước,Xã Hưng Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,118
+,Xã Đất Cuốc,Xã Bắc Tân Uyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,137
+,Xã Định An,Xã Dầu Tiếng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,146
+,Xã Định Hiệp,Xã Thanh An,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,145
+,Xã Định Hiệp,Xã Dầu Tiếng,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,146
+,Phường Định Hoà,Phường Chánh Hiệp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,89
+,Xã Định Thành,Xã Dầu Tiếng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,146
+,Phường Hắc Dịch,Phường Tân Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,112
+,Phường Hiệp An,Phường Chánh Hiệp,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,89
+,Phường Hiệp An,Phường Phú An,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,92
+,Phường Hiệp Bình Chánh,Phường Hiệp Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,67
+,Phường Hiệp Bình Phước,Phường Hiệp Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,67
+,Phường Hiệp Phú,Phường Tăng Nhơn Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,71
+,Phường Hiệp Tân,Phường Phú Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,66
+,Xã Hiếu Liêm,Xã Thường Tân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,136
+,Xã Hoà Long,Phường Tam Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,108
+,Phường Hòa Thạnh,Phường Tân Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,65
+,Phường Hội Nghĩa,Phường Bình Cơ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,98
+,Phường Hưng Định,Phường Thuận An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,85
+,Xã Hưng Hòa,Phường Chánh Phú Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,96
+,Phường Hưng Phú,Phường Chánh Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,22
+,Phường Khánh Bình,Phường Tân Hiệp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,100
+,Phường Kim Dinh,Phường Long Hương,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,106
+,Xã Lạc An,Xã Thường Tân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,136
+,Xã Lai Hưng,Phường Bến Cát,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,95
+,Thị trấn Lai Uyên,Xã Trừ Văn Thố,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,142
+,Thị trấn Lai Uyên,Xã Bàu Bàng,CON_LAI,1,4,NQ 1685/NQ-UBTVQH15,143
+,Xã Láng Dài,Xã Đất Đỏ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,152
+,Xã Láng Lớn,Xã Kim Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,155
+,Xã Lê Minh Xuân,Xã Bình Lợi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,115
+,Phường Linh Chiểu,Phường Thủ Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,68
+,Phường Linh Đông,Phường Hiệp Bình,MOT_PHAN,1,64,NQ 1685/NQ-UBTVQH15,67
+,Phường Linh Đông,Phường Thủ Đức,CON_LAI,0,14,NQ 1685/NQ-UBTVQH15,68
+,Phường Linh Tây,Phường Thủ Đức,MOT_PHAN,0,8,NQ 1685/NQ-UBTVQH15,68
+,Phường Linh Tây,Phường Linh Xuân,CON_LAI,1,61,NQ 1685/NQ-UBTVQH15,70
+,Phường Linh Trung,Phường Linh Xuân,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,70
+,Phường Long Tâm,Phường Tam Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,108
+,Phường Long Thạnh Mỹ,Phường Tăng Nhơn Phú,MOT_PHAN,0,2,NQ 1685/NQ-UBTVQH15,71
+,Phường Long Thạnh Mỹ,Phường Long Bình,CON_LAI,1,56,NQ 1685/NQ-UBTVQH15,72
+,Xã Long Thới,Xã Hiệp Phước,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,135
+,Phường Long Toàn,Phường Bà Rịa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,107
+,Xã Lý Nhơn,Xã An Thới Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,121
+,Xã Minh Hoà,Xã Minh Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,147
+,Xã Minh Tân,Xã Long Hòa,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,144
+,Xã Minh Tân,Xã Minh Thạnh,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,147
+,Phường Mỹ Phước,Phường Long Nguyên,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,94
+,Phường Mỹ Phước,Phường Bến Cát,CON_LAI,1,3,NQ 1685/NQ-UBTVQH15,95
+,Phường Mỹ Xuân,Phường Phú Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,111
+,Phường Nguyễn An Ninh,Phường Tam Thắng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,103
+,Phường Nguyễn Cư Trinh,Phường Cầu Ông Lãnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,4
+,Phường Nguyễn Thái Bình,Phường Sài Gòn,MOT_PHAN,0,2,NQ 1685/NQ-UBTVQH15,1
+,Phường Nguyễn Thái Bình,Phường Bến Thành,CON_LAI,1,25,NQ 1685/NQ-UBTVQH15,3
+,Xã Nhị Bình,Xã Đông Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,130
+,Xã Nhơn Đức,Xã Hiệp Phước,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,135
+,Phường Phạm Ngũ Lão,Phường Bến Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,3
+,Xã Phạm Văn Cội,Xã Nhuận Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,127
+,Xã Phạm Văn Hai,Xã Vĩnh Lộc,MOT_PHAN,0,1,NQ 1685/NQ-UBTVQH15,113
+,Xã Phạm Văn Hai,Xã Tân Vĩnh Lộc,CON_LAI,1,5,NQ 1685/NQ-UBTVQH15,114
+,Xã Phong Phú,Xã Bình Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,119
+,Phường Phú Chánh,Phường Bình Dương,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,90
+,Phường Phú Cường,Phường Thủ Dầu Một,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,87
+,Phường Phú Hòa,Phường Phú Lợi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,88
+,Phường Phú Hữu,Phường Long Trường,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,74
+,Xã Phú Mỹ Hưng,Xã An Nhơn Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,126
+,Phường Phú Tân,Phường Bình Dương,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,90
+,Phường Phú Trung,Phường Tân Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,65
+,Xã Phú Xuân,Xã Nhà Bè,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,134
+,Phường Phước Bình,Phường Phước Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,77
+,Thị trấn Phước Bửu,Xã Hồ Tràm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,159
+,Xã Phước Hiệp,Xã Tân An Hội,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,124
+,Xã Phước Hội,Xã Phước Hải,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,151
+,Xã Phước Kiển,Xã Nhà Bè,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,134
+,Xã Phước Lộc,Xã Nhà Bè,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,134
+,Phường Phước Long A,Phường Phước Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,77
+,Phường Phước Long B,Phường Phước Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,77
+,Xã Phước Long Thọ,Xã Đất Đỏ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,152
+,Phường Phước Nguyên,Phường Bà Rịa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,107
+,Xã Phước Sang,Xã Phước Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,140
+,Xã Phước Tân,Xã Hồ Tràm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,159
+,Xã Phước Thuận,Xã Hồ Tràm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,159
+,Xã Phước Tỉnh,Xã Long Hải,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,149
+,Phường Phước Trung,Phường Bà Rịa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,107
+,Thị trấn Phước Vĩnh,Xã Phú Giáo,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,138
+,Xã Phước Vĩnh An,Xã Củ Chi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,123
+,Xã Quảng Thành,Xã Bình Giã,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,157
+,Xã Qui Đức,Xã Hưng Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,118
+,Xã Quy Đức,Xã Hưng Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,118
+,Phường Rạch Ông,Phường Chánh Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,22
+,Xã Sơn Bình,Xã Xuân Sơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,158
+,Phường Sơn Kỳ,Phường Bình Hưng Hòa,MOT_PHAN,0,6,NQ 1685/NQ-UBTVQH15,41
+,Phường Sơn Kỳ,Phường Tây Thạnh,MOT_PHAN,0,30,NQ 1685/NQ-UBTVQH15,62
+,Phường Sơn Kỳ,Phường Tân Sơn Nhì,CON_LAI,1,84,NQ 1685/NQ-UBTVQH15,63
+,Xã Sông Xoài,Phường Tân Thành,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,112
+,Xã Suối Nghệ,Xã Ngãi Giao,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,154
+,Xã Suối Rao,Xã Xuân Sơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,158
+,Xã Tam An,Xã Long Điền,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,150
+,Xã Tam Lập,Xã Phú Giáo,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,138
+,Xã Tam Lập,Xã Phước Hòa,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,139
+,Phường Tam Phú,Phường Tam Bình,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,69
+,Xã Tam Thôn Hiệp,Xã Bình Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,120
+,Phường Tân An,Phường Phú An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,92
+,Phường Tân Chánh Hiệp,Phường Trung Mỹ Tây,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,33
+,Phường Tân Hưng Thuận,Phường Đông Hưng Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,32
+,Xã Tân Kiên,Phường Tân Tạo,MOT_PHAN,0,2,NQ 1685/NQ-UBTVQH15,39
+,Xã Tân Kiên,Xã Tân Nhựt,CON_LAI,1,21,NQ 1685/NQ-UBTVQH15,116
+,Phường Tân Kiểng,Phường Tân Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,21
+,Xã Tân Lâm,Xã Bàu Lâm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,162
+,Xã Tân Lập,Phường Tân Uyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,99
+,Xã Tân Long,Xã An Long,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,141
+,Phường Tân Phong,Phường Tân Hưng,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,21
+,Xã Tân Phú Trung,Xã Củ Chi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,123
+,Phường Tân Phước Khánh,Phường Tân Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,101
+,Xã Tân Quý Tây,Xã Bình Chánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,117
+,Phường Tân Tạo A,Phường Tân Tạo,MOT_PHAN,1,21,NQ 1685/NQ-UBTVQH15,39
+,Phường Tân Tạo A,Xã Tân Nhựt,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,116
+,Xã Tân Thạnh Đông,Xã Phú Hòa Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,128
+,Xã Tân Thạnh Tây,Xã Phú Hòa Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,128
+,Phường Tân Thới Hòa,Phường Tân Phú,MOT_PHAN,0,6,NQ 1685/NQ-UBTVQH15,65
+,Phường Tân Thới Hòa,Phường Phú Thạnh,CON_LAI,1,64,NQ 1685/NQ-UBTVQH15,66
+,Phường Tân Thới Nhất,Phường Đông Hưng Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,32
+,Xã Tân Thới Nhì,Xã Xuân Thới Sơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,132
+,Xã Tân Thông Hội,Xã Củ Chi,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,123
+,Phường Tân Thuận Đông,Phường Tân Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,18
+,Phường Tân Thuận Tây,Phường Tân Thuận,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,18
+,Thị trấn Tân Túc,Xã Tân Nhựt,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,116
+,Phường Tân Vĩnh Hiệp,Phường Tân Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,101
+,Xã Tân Xuân,Xã Hóc Môn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,131
+,Phường Tăng Nhơn Phú A,Phường Tăng Nhơn Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,71
+,Phường Tăng Nhơn Phú B,Phường Tăng Nhơn Phú,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,71
+,Phường Thái Hòa,Phường Tân Đông Hiệp,MOT_PHAN,0,0,NQ 1685/NQ-UBTVQH15,81
+,Phường Thái Hòa,Phường Tân Khánh,CON_LAI,1,5,NQ 1685/NQ-UBTVQH15,101
+,Phường Thắng Nhất,Phường Rạch Dừa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,104
+,Phường Thắng Nhì,Phường Vũng Tàu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,102
+,Phường Thắng Tam,Phường Vũng Tàu,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,102
+,Xã Thạnh Hội,Phường Tân Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,101
+,Phường Thạnh Lộc,Phường An Phú Đông,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,36
+,Phường Thạnh Mỹ Lợi,Phường Cát Lái,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,75
+,Phường Thạnh Phước,Phường Tân Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,101
+,Xã Thanh Tuyền,Phường Tây Nam,MOT_PHAN,1,0,NQ 1685/NQ-UBTVQH15,93
+,Xã Thanh Tuyền,Xã Thanh An,CON_LAI,0,0,NQ 1685/NQ-UBTVQH15,145
+,Phường Thạnh Xuân,Phường Thới An,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,35
+,Phường Thảo Điền,Phường An Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,78
+,Xã Thới Tam Thôn,Xã Đông Thạnh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,130
+,Phường Thủ Thiêm,Phường An Khánh,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,78
+,Xã Tóc Tiên,Xã Châu Pha,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,148
+,Xã Trung An,Xã Bình Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,129
+,Xã Trung Chánh,Xã Bà Điểm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,133
+,Xã Trung Lập Hạ,Xã Nhuận Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,127
+,Xã Trung Lập Thượng,Xã Thái Mỹ,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,125
+,Phường Trường Thạnh,Phường Long Phước,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,73
+,Phường Trường Thọ,Phường Thủ Đức,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,68
+,Phường Tương Bình Hiệp,Phường Chánh Hiệp,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,89
+,Phường Uyên Hưng,Phường Tân Uyên,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,99
+,Xã Vĩnh Hoà,Xã Phước Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,139
+,Xã Vĩnh Lộc A,Xã Vĩnh Lộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,113
+,Xã Vĩnh Lộc B,Xã Tân Vĩnh Lộc,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,114
+,Phường Vĩnh Phú,Phường Bình Hòa,MOT_PHAN,1,5,NQ 1685/NQ-UBTVQH15,83
+,Phường Vĩnh Phú,Phường Lái Thiêu,CON_LAI,0,1,NQ 1685/NQ-UBTVQH15,84
+,Phường Võ Thị Sáu,Phường Xuân Hòa,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,6
+,Phường Xóm Củi,Phường Phú Định,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,23
+,Xã Xuân Thới Đông,Xã Xuân Thới Sơn,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,132
+,Xã Xuân Thới Thượng,Xã Bà Điểm,TOAN_BO,1,,NQ 1685/NQ-UBTVQH15,133

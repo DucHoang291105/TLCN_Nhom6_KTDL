@@ -121,6 +121,8 @@ COMMUTE_LISTING = f"""
         JOIN {G}.dim_price_band pb ON pb.band_key = r.price_band_key"""
 # link_tin is an HTML link the table renders as "Mở tin" (Superset table: render HTML columns).
 LINK_TIN = """CASE WHEN f.ad_url LIKE 'http%' THEN '<a href="' || replace(f.ad_url, '"', '%22') || '" target="_blank">Mở tin</a>' END"""
+# Titles sometimes carry the seller's phone number: hide it on the dashboard.
+PHONE_MASK = r"regexp_replace(f.title, '(\+?84|0)[1-9]([ .-]?[0-9]){7,9}', '[SĐT ẩn]')"
 # The named places of work/study (they have road distances), from a small table: the filter
 # options, the card and the map's place dot read this instead of the 1M-row listing join.
 BQ3_PLACES = f"(SELECT DISTINCT destination_name AS noi_den, destination_lat, destination_lon FROM {G}.agg_commute_district WHERE road_km IS NOT NULL)"
@@ -630,6 +632,11 @@ DATASETS.update({
         FROM k LEFT JOIN s ON s.noi_den = k.noi_den AND s.category_label = k.category_label""",
 })
 
+LAND_DEEP = 0.32  # NQ 87/2025, article 6: position 4 (the lowest) = 50% x 80% x 80% of position 1 (the street front, the price in the table)
+# Land price table of HCMC 2026, one row per street segment. The gazette PDF misprints two commune names (src/gold/land_price_rules.py).
+LAND_STREETS = f"""SELECT CASE ward_name WHEN 'XÃ PHÚ BÌNH MỸ' THEN 'XÃ BÌNH MỸ' WHEN 'XÃ XUÂN THÁI SƠN' THEN 'XÃ XUÂN THỚI SƠN' ELSE ward_name END AS phuong_gia_dat,
+    street_name AS duong_gia_dat, residential_price_vnd_m2 / 1e6 AS gia_dat_tr FROM {G}.dim_land_price_hcm_2026 WHERE residential_price_vnd_m2 > 0"""
+
 # ---- BQ2 tool: is the asking price of the listing I am looking at high for its peers?
 # The buyer types the floor area and the asking price (range filters in "exact" mode, read here with
 # get_filters); peers are listings of the same type in the chosen province / districts with a floor
@@ -639,6 +646,13 @@ TOOL_INPUT = ("{% set g = get_filters('gia_can_xem_ty', remove_filter=True) %}{%
               "{% set gia = [((g[0].val if g else " + str(TOOL_DEFAULT["gia_can_xem_ty"]) + ")|float), 0.01]|max %}"
               "{% set dt = [((d[0].val if d else " + str(TOOL_DEFAULT["dt_can_xem"]) + ")|float), 1]|max %}"
               "{% set x = gia * 1000 / dt %}")
+# Channel 2 of the tool: the ward and street chosen in the filters, else the peers' own land prices.
+TOOL_INPUT += "{% set lp = filter_values('phuong_gia_dat', remove_filter=True) %}{% set ld = filter_values('duong_gia_dat', remove_filter=True) %}"
+_LAND_ROWS = ("{% if ld %} AND duong_gia_dat IN {{ ld|where_in }}{% endif %}")
+LAND_PICK = ("{% if lp %}(SELECT " + quantile("gia_dat_tr", 0.5) + " FROM ({LAND_STREETS}) WHERE phuong_gia_dat IN {{ lp|where_in }}" + _LAND_ROWS
+             + "){% else %}CAST(NULL AS double){% endif %}")
+LAND_FROM = ("{% if lp %}(SELECT array_join(array_agg(DISTINCT {% if ld %}duong_gia_dat || ', ' || {% endif %}phuong_gia_dat), '; ') FROM ({LAND_STREETS}) "
+             "WHERE phuong_gia_dat IN {{ lp|where_in }}" + _LAND_ROWS + "){% else %}'trung vị của các căn tương đồng'{% endif %}")
 _PPM2, _X = "f.price_per_m2 / 1e6", _j("x")
 _BIN = (f"CASE WHEN {_PPM2} < 0.7 * {_X} THEN '{TOOL_BINS[0]}' WHEN {_PPM2} < 0.9 * {_X} THEN '{TOOL_BINS[1]}' "
         f"WHEN {_PPM2} <= 1.1 * {_X} THEN '{TOOL_BINS[2]}' WHEN {_PPM2} <= 1.3 * {_X} THEN '{TOOL_BINS[3]}' ELSE '{TOOL_BINS[4]}' END")
@@ -647,19 +661,32 @@ _SIXTH = f"({_X} / 6e0)"
 _POW = f"power(10e0, floor(log10({_SIXTH})))"
 _STEP = f"({_POW} * CASE WHEN {_SIXTH} / {_POW} >= 5 THEN 5 WHEN {_SIXTH} / {_POW} >= 2 THEN 2 ELSE 1 END)"
 # nhom_mau repeats the bin so the bar chart colours each bin (series) through label_colors.
+LAND_PICK, LAND_FROM = (part.replace("{LAND_STREETS}", LAND_STREETS) for part in (LAND_PICK, LAND_FROM))
 DATASETS["price_tool"] = TOOL_INPUT + f"""
         SELECT l.province_name, NULLIF(l.district_name, 'Unknown') AS district_name, c.category_label,
                f.price / 1e9 AS gia_ty, f.area, {_PPM2} AS gia_m2_tr, f.rooms, f.title, f.ad_url, {LINK_TIN} AS link_tin,
                CAST({_j('gia')} AS double) AS gia_can_xem_ty, CAST({_j('dt')} AS double) AS dt_can_xem, CAST({_X} AS double) AS gia_m2_can_xem_tr,
                ({_PPM2} / {_X} - 1) * 100 AS chenh_so_voi_can_xem_pct, {_BIN} AS so_voi_can_xem, {_BIN} AS nhom_mau,
                floor({_PPM2} / {_STEP}) * {_STEP} AS khoang_gia_m2,
-               f.price_per_m2 / approx_percentile(f.price_per_m2, 0.5) OVER () AS so_voi_median_nhom
+               f.price_per_m2 / approx_percentile(f.price_per_m2, 0.5) OVER () AS so_voi_median_nhom,
+               k.land_ref_price_per_m2 / 1e6 AS gia_dat_tr, CASE WHEN c.model_category <> 'can_ho' THEN {LAND_PICK} END AS gia_dat_can_xem_tr,
+               {LAND_FROM} AS nguon_gia_dat, CAST(NULL AS varchar) AS phuong_gia_dat, CAST(NULL AS varchar) AS duong_gia_dat
         FROM {G}.fact_listing f
         JOIN {G}.dim_location l ON l.location_key = f.location_key
         JOIN {G}.dim_property_category c ON c.property_category_key = f.property_category_key
+        LEFT JOIN {G}.fact_listing_check k ON k.source_id = f.source_id
         WHERE f.is_dup_representative AND f.price_per_m2 > 0
               AND f.area BETWEEN {_j(f'dt * {1 - TOOL_AREA_TOLERANCE}')} AND {_j(f'dt * {1 + TOOL_AREA_TOLERANCE}')}
               {chosen('province_name', 'l.province_name', HCM)}{chosen('district_name', 'l.district_name')}{chosen('category_label', 'c.category_label', HOUSE)}"""
+_LAND = f"COALESCE(MAX(gia_dat_can_xem_tr), {quantile('gia_dat_tr', 0.5)})"  # triệu/m², street front
+# One bar per reference: the listing looked at, channel 1 (its peers), channel 2 (land price, street front and the lowest alley position).
+TOOL_REFS = ("1. Căn bạn nhập", "2. Kênh 1: trung vị căn tương đồng", "3. Kênh 2: giá đất mặt tiền", "4. Kênh 2: giá đất hẻm, mức thấp nhất (32%)")
+DATASETS["tool_refs"] = DATASETS["price_tool"].replace("SELECT l.province_name", "WITH p AS (SELECT l.province_name", 1) + f"""),
+        q AS (SELECT MAX(gia_m2_can_xem_tr) AS x, {quantile('gia_m2_tr', 0.5)} AS nhom, {_LAND} AS dat FROM p)
+        SELECT t.nhan, t.nhan AS nhom_mau, t.gia_m2_tr, {picked('province_name', HCM)} AS province_name, {picked('district_name', '')} AS district_name,
+               {picked('category_label', HOUSE)} AS category_label, CAST(NULL AS varchar) AS phuong_gia_dat, CAST(NULL AS varchar) AS duong_gia_dat
+        FROM q CROSS JOIN UNNEST(ARRAY[{", ".join(f"'{label}'" for label in TOOL_REFS)}], ARRAY[q.x, q.nhom, q.dat, q.dat * {LAND_DEEP}]) AS t(nhan, gia_m2_tr)
+        WHERE t.gia_m2_tr IS NOT NULL"""
 _P = {q: quantile("gia_m2_tr", q) for q in (0.25, 0.5, 0.75)}
 _XM, _DT = "MAX(gia_m2_can_xem_tr)", "MAX(dt_can_xem)"
 # One row: every number of the verdict, formatted Vietnamese style (metric label = Handlebars field).
@@ -680,6 +707,11 @@ TOOL_CARD_METRICS = [
     m(f"CASE WHEN {_XM} > {_P[0.75]} THEN '🔴 Cao hơn P75 của nhóm' WHEN {_XM} < {_P[0.25]} THEN '🟢 Thấp hơn P25 của nhóm' "
       "ELSE '⚪ Trong khoảng phổ biến P25–P75' END", "huy_hieu"),
     *[m(vnf(f"{_P[q]} * {_DT} / 1e3", 2), f"gia_p{int(q * 100)}") for q in _P],
+    m(f"{_LAND} IS NOT NULL", "co_gia_dat"), m("MAX(nguon_gia_dat)", "nguon_gia_dat"), m(vnf(_LAND), "dat_mt"), m(vnf(f"{_LAND} * {LAND_DEEP}"), "dat_hem"),
+    m(vnf(f"{_XM} / {_LAND}", 1), "dat_lan"),
+    m(f"CASE WHEN {_XM} < {LAND_DEEP} * {_LAND} THEN '🔴 thấp hơn cả mức thấp nhất của bảng giá: hỏi kỹ pháp lý, diện tích thật' "
+      f"WHEN {_XM} < {_LAND} THEN '🟡 hợp lý nếu nhà trong hẻm; nếu là nhà mặt tiền thì rẻ bất thường, cần hỏi kỹ' "
+      "ELSE '⚪ cao hơn giá đất Nhà nước, như phần lớn tin rao' END", "ket_luan_dat"),
 ]
 
 CARD_TEMPLATES.update({
@@ -703,10 +735,50 @@ CARD_TEMPLATES.update({
 TOOL_TEMPLATE = """{{#each data}}<div>{{#if du}}<h3>{{huy_hieu}}</h3>{{/if}}<b>Căn bạn nhập: {{dt}} m², {{gia}} tỷ → {{x}} triệu/m²</b> · so với {{so_can}} căn {{loai}} rộng {{dt_lo}}–{{dt_hi}} m² ở {{pham_vi}} ({{tinh}})
 {{#if du}}<ul><li>Giá chào/m² của nhóm tương đồng: P25 <b>{{p25}}</b> · median <b>{{p50}}</b> · P75 <b>{{p75}}</b> triệu/m². Căn này <b>{{chenh}}</b> so với median; {{re_hon}} căn tương đồng rao rẻ hơn.</li>
 <li>Kết luận: <b>{{ket_luan}}</b>.</li>
-<li>Với {{dt}} m², giá chào phổ biến của nhóm là <b>{{gia_p25}}–{{gia_p75}} tỷ</b> (median {{gia_p50}} tỷ).</li></ul>
+<li>Với {{dt}} m², giá chào phổ biến của nhóm là <b>{{gia_p25}}–{{gia_p75}} tỷ</b> (median {{gia_p50}} tỷ).</li>
+{{#if co_gia_dat}}<li>Kênh 2, bảng giá đất TP.HCM 2026 ({{nguon_gia_dat}}): mặt tiền <b>{{dat_mt}}</b>, hẻm thấp nhất <b>{{dat_hem}}</b> triệu/m². Căn này bằng <b>{{dat_lan}} lần</b> giá mặt tiền: <b>{{ket_luan_dat}}</b>.</li>{{/if}}</ul>
 {{else}}<ul><li>Chưa đủ căn tương đồng để so (cần ≥ 5): chọn thêm quận lân cận hoặc bỏ chọn quận.</li></ul>{{/if}}
 {{#if mac_dinh}}<div><b>Đây đang là số ví dụ.</b> Gõ diện tích và giá chào của căn bạn đang cân nhắc vào hai ô “Căn cần kiểm tra” ở thanh lọc bên trái.</div>{{/if}}
-<div><small>“Căn bạn nhập” là căn có diện tích và giá bạn gõ ở thanh lọc – lấy từ tin rao ở sàn bất kỳ hoặc căn môi giới giới thiệu, không cần có trong dữ liệu. Giá chào trên tin rao, không phải giá giao dịch: kết quả là vùng tham khảo để thương lượng.</small></div></div>{{/each}}"""
+<div><small>So trên giá chào, không phải giá giao dịch: chỉ để tham khảo khi thương lượng.</small></div></div>{{/each}}"""
+
+# ---- BQ2, channel 2: the land price table of HCMC 2026 (NQ 87/2025/NQ-HĐND, Gold dim_land_price_hcm_2026).
+# The table prices position 1 (street front). Article 6 sets positions 2, 3 and 4 at 50%, 40% and 32% of it,
+# so a house in an alley can be asked below the street-front price without being cheap.
+LAND_BANDS = ("1. Dưới mức thấp nhất của bảng giá (< 0,32 lần)", "2. Dưới giá mặt tiền (0,32–1 lần)", "3. Gấp 1–2 lần giá mặt tiền",
+              "4. Gấp 2–4 lần", "5. Từ 4 lần trở lên")
+LAND_PLACES = ("1. Tin ghi “mặt tiền”", "2. Tin ghi “hẻm”", "3. Không ghi")
+LAND_FLAGS = {"BELOW_STATE_PRICE": "1. Dưới giá đất mặt tiền", "LOW_OUTLIER": "1. Thấp bất thường (dưới P5)", "NORMAL": "2. Mức thường gặp",
+              "HIGH_OUTLIER": "3. Cao bất thường (trên P95)"}
+LAND_MIN_WARD = 30  # listings behind a ward median
+LAND_WRONG_UNIT = 0.05  # below this, 11 of the 13 titles that state a price (batch 20/11) are 3 times or more above the stored price
+LAND_PEERS = {"duoi_p25": "1. Rẻ hơn P25 nhóm", "p25_p75": "2. Trong P25–P75", "tren_p75": "3. Đắt hơn P75 nhóm"}
+LAND_LEVELS = {"DUONG": "Theo đường", "PHUONG": "Theo phường mới", "QUAN": "Theo quận cũ", "KHONG": "Chưa có"}
+
+
+def land_case(expr: str, labels: dict[str, str]) -> str:
+    return f"CASE {expr} " + " ".join(f"WHEN '{code}' THEN '{label}'" for code, label in labels.items()) + " END"
+
+
+_RATIO = "k.land_price_ratio"
+_LAND_BAND = (f"CASE WHEN {_RATIO} IS NULL THEN NULL WHEN {_RATIO} < {LAND_DEEP} THEN '{LAND_BANDS[0]}' WHEN {_RATIO} < 1 THEN '{LAND_BANDS[1]}' "
+              f"WHEN {_RATIO} < 2 THEN '{LAND_BANDS[2]}' WHEN {_RATIO} < 4 THEN '{LAND_BANDS[3]}' ELSE '{LAND_BANDS[4]}' END")
+LAND_SCOPE = f"""FROM {G}.fact_listing f
+        JOIN {G}.fact_listing_check k ON k.source_id = f.source_id
+        JOIN {G}.dim_location l ON l.location_key = f.location_key
+        JOIN {G}.dim_property_category c ON c.property_category_key = f.property_category_key
+        LEFT JOIN {G}.fact_listing_price_assessment a ON a.source_id = f.source_id
+        WHERE f.is_dup_representative AND f.price_per_m2 > 0 AND l.province_name = '{HCM}' AND c.model_category IN ('nha_pho', 'dat', 'biet_thu')"""
+DATASETS["land_check"] = f"""
+        SELECT l.province_name, NULLIF(l.district_name, 'Unknown') AS district_name, c.category_label, k.land_ref_ward AS phuong_moi,
+               {land_case('k.land_ref_level', LAND_LEVELS)} AS muc_khop, k.land_ref_price_per_m2 / 1e6 AS gia_dat_tr, {_RATIO} AS ty_le_gia_dat,
+               {_LAND_BAND} AS muc_gia_dat, {_LAND_BAND} AS nhom_mau,
+               least(floor({_RATIO} / 0.25) * 0.25, 5e0) AS khoang_ty_le,
+               CASE WHEN regexp_like(normalize(lower(f.title), NFC), 'hẻm|hẽm|hxh|ngõ') THEN '{LAND_PLACES[1]}' WHEN f.title_has_frontage THEN '{LAND_PLACES[0]}'
+                    ELSE '{LAND_PLACES[2]}' END AS vi_tri_rao,
+               {land_case('a.price_position', LAND_PEERS)} AS kenh_1, {land_case('k.land_price_flag', LAND_FLAGS)} AS kenh_2,
+               f.price / 1e9 AS gia_ty, f.area, f.price_per_m2 / 1e6 AS gia_m2_tr, {PHONE_MASK} AS title, {LINK_TIN} AS link_tin
+        {LAND_SCOPE}"""
+DATASETS["land_streets"] = LAND_STREETS
 
 # ---- "Lời rao": do the words of a title (gấp, ngộp, giá rẻ, chính chủ…) come with a lower asking price?
 # The claim is checked against the listing's own asking price (no model estimate): each listing is
@@ -722,8 +794,6 @@ CLAIM_CELL_MIN = 30   # listings per claim (and per claim × site) before a medi
 CLAIM_YES, CLAIM_NO = "Tin ghi lời này", "Tin không ghi lời này"
 _CLAIM_ARRAY = ("filter(ARRAY[" + ", ".join(f"IF(regexp_like(normalize(lower(f.title), NFC), '{rx}'), '{label}')"
                                          for label, rx in CLAIMS.items()) + "], v -> v IS NOT NULL)")
-# Titles sometimes carry the seller's phone number: hide it on the dashboard.
-PHONE_MASK = r"regexp_replace(f.title, '(\+?84|0)[1-9]([ .-]?[0-9]){7,9}', '[SĐT ẩn]')"
 CLAIM_GROUP = ("source_key", "location_key", "property_category_key", "area_band_key")
 DATASETS.update({
     # Tab "Bảng kiểm": one row per listing × claim (a listing without any claim is the reference group).
@@ -888,7 +958,11 @@ DATASETS["claim_labels"] = values_sql(["loi_rao"], [(label,) for label in CLAIMS
 # (src/quality/bq4_reprice_model.py, scikit-learn, rolling-origin test) -> gold.fact_reprice_score (Spark).
 # The dashboard reads the two Gold tables, and the evaluation of the models (docs/validation/bq4_reprice_model.json).
 REPRICE_JSON = PROJECT_ROOT / "docs/validation/bq4_reprice_model.json"
-REPRICE_LEVELS = ("1. Cao – hay bị hạ giá", "2. Trung bình", "3. Thấp – ít khi hạ")
+REPRICE_LEVELS = ("1. Cao", "2. Trung bình", "3. Thấp")
+# What the buyer can do with a listing: its level (how likely a cut is) and its price/m² against its peers (±10%).
+REPRICE_ACTIONS = ("1. Chờ hoặc trả thấp", "2. Trả giá ngay", "3. Chốt sớm nếu ưng", "4. So thêm căn khác")
+REPRICE_HERE, REPRICE_OTHER, REPRICE_PEERS, REPRICE_ALL = "Tin đang xem", "Nhóm khác", "Trung vị nhóm", "Mọi tin"
+REPRICE_EASIER, REPRICE_HARDER = "Dễ hạ giá hơn", "Ít hạ giá hơn"
 REPRICE_FEATURES = {  # model inputs, in the buyer's words
     "source": "Sàn đăng tin", "province_top": "Tỉnh/thành", "category_label": "Loại hình",
     "change_since_first": "Giá đã đổi bao nhiêu từ lần đầu thấy", "log_price": "Giá chào", "log_area": "Diện tích",
@@ -910,9 +984,8 @@ def _vpct(value: float | None, digits: int = 1) -> str:
 
 # Inputs of one listing, grouped as in the model's explanation (EXPLAIN in src/gold/reprice_rules.py).
 REPRICE_GROUPS = tuple(REPRICE_EXPLAIN)
-REPRICE_MODEL_COLORS = {"Rừng ngẫu nhiên": "#1a9850", "Hồi quy logistic": "#2c7fb8", "Gradient boosting": "#fdae61",
-                        "Luật: tin rao càng cao so với nhóm càng dễ hạ": "#bdbdbd", "Luật: tin đã hạ giá / rao lâu dễ hạ tiếp": "#969696",
-                        "Đoán mò": "#2b2b2b"}
+REPRICE_SHORT = {"Luật: tin rao càng cao so với nhóm càng dễ hạ": "Luật: rao cao hơn nhóm", "Luật: tin đã hạ giá / rao lâu dễ hạ tiếp": "Luật: đã hạ / rao lâu"}
+REPRICE_MODEL_COLORS = {"Rừng ngẫu nhiên": "#00702f", "Hồi quy logistic": "#3b8fd0", "Gradient boosting": "#f4a03a", "Đoán mò": "#8c8c8c"}
 
 
 def reprice_score_sql() -> str:
@@ -924,6 +997,7 @@ def reprice_score_sql() -> str:
                CAST(s.prior_cuts AS integer) AS so_lan_ha, round(100 * s.change_since_first, 1) AS doi_gia_pct,
                CASE WHEN s.has_peer THEN round(100 * s.peer_gap, 1) END AS chenh_nhom_pct, round(100 * s.peer_cut_rate, 1) AS thi_truong_pct,
                CAST(s.peer_n AS integer) AS so_tin_nhom, COALESCE(s.page, -1) AS trang, {claims} AS loi, r.typical_rank_pct AS hang_dh,
+               s.price_per_m2 / 1e6 AS gia_m2_crawl, IF(s.has_peer, s.peer_median_per_m2 / 1e6) AS nhom_m2,
                {contributions}
         FROM {G}.fact_reprice_score r
         JOIN {G}.fact_listing_snapshot s ON s.source_id = r.source_id AND s.snapshot_date = r.snapshot_date"""
@@ -931,37 +1005,37 @@ def reprice_score_sql() -> str:
 
 def reprice_tables(ev: dict) -> dict[str, list[tuple]]:
     """Evaluation rows of the BQ4 models, from docs/validation/bq4_reprice_model.json."""
-    keys = ("models", "levels", "gap", "importance", "facts", "roc", "gains", "deciles", "describe")
+    keys = ("models", "auc", "sites", "importance", "facts", "roc", "gains", "deciles")
     if not ev:
         return {k: [] for k in keys}
     day = lambda s: f"{s[8:10]}/{s[5:7]}"  # noqa: E731
     models = []
     for i, w in enumerate(ev["test_windows"], start=1):
-        lan = f"Lần {i}: học tới {day(w['train_snapshots'][1])}, kiểm tra {day(w['test_snapshots'][0])}–{day(w['test_snapshots'][1])}"
+        lan = f"Lần {i}: {day(w['test_snapshots'][0])}–{day(w['test_snapshots'][1])}"
         for name, r in w["models"].items():
             by_source = r.get("roc_auc_by_source", {})
             diff = r.get("auc_minus_logistic_ci95") or [None, None]
-            models.append((lan, name, r["roc_auc"], *r["roc_auc_ci95"], r["pr_auc"], r["brier"], r["top10_cut_rate"], r["lift_top10"],
+            models.append((lan, REPRICE_SHORT.get(name, name), r["roc_auc"], *r["roc_auc_ci95"], r["pr_auc"], r["brier"], r["top10_cut_rate"], r["lift_top10"],
                            by_source.get("batdongsan"), by_source.get("guland"), *diff, w["test_cut_rate"], r["top20_cut_rate"],
                            r["top20_recall"]))
-    whole, bds = ev["levels_last_window"], ev["levels_last_window_by_source"].get("batdongsan", {})
-    label = dict(zip(("1. Cao", "2. Trung bình", "3. Thấp"), REPRICE_LEVELS))
-    group_all = f"Cả hai sàn ({sum(v['rows'] for v in whole.values()):,} lượt)".replace(",", ".")
-    group_bds = f"Riêng Batdongsan ({sum(v['rows'] for v in bds.values()):,} lượt)".replace(",", ".")
-    levels = [(group, label[k], v["cut_rate"], v["rows"]) for group, part in ((group_all, whole), (group_bds, bds)) for k, v in part.items()]
-    short = {"1. Thấp hơn nhóm > 10%": "1. Rẻ hơn > 10%", "2. Trong ±10%": "2. Trong ±10%", "3. Cao hơn nhóm 10–30%": "3. Đắt hơn 10–30%",
-             "4. Cao hơn nhóm > 30%": "4. Đắt hơn > 30%"}
-    gap = [(short.get(k, k), v["cut_rate"], v["rows"]) for k, v in ev["cut_rate_by_peer_gap"].items()]
+    bds = ev["levels_last_window_by_source"].get("batdongsan", {})
     importance = [(REPRICE_FEATURES.get(k, k), v) for k, v in ev["permutation_importance_last_window"][:10]]
     curves = ev["curves_last_window"]
     # The x axis in percent (0–100): Superset prints a numeric x axis without a percent format.
     roc = [("Đoán mò", round(100 * x), x) for x in curves["roc_fpr"]]
     gains = [("Đoán mò", 0, 0.0)] + [("Đoán mò", round(100 * x), x) for x in curves["gain_steps"]]
     for name, c in curves["by_model"].items():
+        if name.startswith("Luật"):
+            continue  # the two rules are compared in the AUC bars; the curves keep the three models
         roc += [(name, round(100 * x), t) for x, t in zip(curves["roc_fpr"], c["roc_tpr"])]
         gains += [(name, 0, 0.0)] + [(name, round(100 * x), g) for x, g in zip(curves["gain_steps"], c["gains"])]
-    deciles = [(f"{d['decile']:02d}", d["cut_rate"], d["rows"]) for d in ev["deciles_last_window"]]
-    describe = [(topic, band, v["cut_rate"], v["rows"]) for topic, part in ev["batdongsan_cut_rate_by"].items() for band, v in part.items()]
+    # Same cuts as the levels: rank ≥ 80 "Cao", ≥ 50 "Trung bình".
+    deciles = [(f"{10 * (d['decile'] - 1)}–{10 * d['decile']}", REPRICE_LEVELS[0 if d["decile"] > 8 else 1 if d["decile"] > 5 else 2], d["cut_rate"], d["rows"])
+               for d in ev["deciles_last_window"]]
+    auc = [(lan, name, value) for lan, name, value, *_ in models] + [(lan, "Đoán mò", 0.5) for lan in dict.fromkeys(row[0] for row in models)]
+    sites = [(name, label, r["roc_auc"] if site is None else r["roc_auc_by_source"].get(site))
+             for name, r in ev["test_windows"][-1]["models"].items() if not name.startswith("Luật")
+             for site, label in ((None, "1. Cả hai sàn"), ("batdongsan", "2. Riêng Batdongsan"), ("guland", "3. Riêng Guland"))]
     depth = ev["cut_depth_pct"]
     cuts = sum(v["cuts"] for v in depth.values())
     median = sum(v["median_pct"] * v["cuts"] for v in depth.values()) / cuts  # both sites: about the same depth
@@ -978,14 +1052,15 @@ def reprice_tables(ev: dict) -> dict[str, list[tuple]]:
               if rules else None),
              ("top20_bat_duoc", last[chosen]["top20_recall"]), ("top20_ty_le_ha", last[chosen]["top20_cut_rate"]),
              ("ty_le_ha_kiem_tra", ev["test_windows"][-1]["test_cut_rate"])]
-    return {"models": models, "levels": levels, "gap": gap, "importance": importance, "facts": facts, "roc": roc, "gains": gains,
-            "deciles": deciles, "describe": describe}
+    return {"models": models, "auc": auc, "sites": sites, "importance": importance, "facts": facts, "roc": roc, "gains": gains, "deciles": deciles}
 
 
 _RT = reprice_tables(REPRICE)
+# The decile bars end with one bar for all listings, the rate to compare with.
+_DECILE_BARS = _RT["deciles"] + [(REPRICE_ALL, REPRICE_ALL, dict(_RT["facts"]).get("ty_le_ha_kiem_tra"), sum(r[3] for r in _RT["deciles"]))] * bool(_RT["deciles"])
 # The rate of cuts seen in the last test window among the listings of the same score decile.
-_DECILE_RATE = ("CASE " + " ".join(f"WHEN s.hang > {(int(d) - 1) * 10} THEN {rate}e0" for d, rate, _ in reversed(_RT["deciles"][1:]))
-                + (f" ELSE {_RT['deciles'][0][1]}e0 END" if _RT["deciles"] else " ELSE CAST(NULL AS double) END"))
+_DECILE_RATE = ("CASE " + " ".join(f"WHEN s.hang > {d.split('–')[0]} THEN {rate}e0" for d, _, rate, _ in reversed(_RT["deciles"][1:]))
+                + (f" ELSE {_RT['deciles'][0][2]}e0 END" if _RT["deciles"] else " ELSE CAST(NULL AS double) END"))
 
 
 def _money(ty: str) -> str:
@@ -1005,6 +1080,8 @@ REPRICE_BASE = f"""
         SELECT s.*, {TIN_LABEL} AS ma_tin, s.source_id AS ma_so, f.ad_url, src.source, l.province_name, NULLIF(l.district_name, 'Unknown') AS district_name, c.category_label,
                f.price / 1e9 AS gia_ty, f.area, f.price_per_m2 / 1e6 AS gia_m2_tr, {PHONE_MASK} AS title, {LINK_TIN} AS link_tin,
                CASE s.muc_so {" ".join(f"WHEN {i} THEN '{label}'" for i, label in enumerate(REPRICE_LEVELS, start=1))} END AS muc_kha_nang,
+               CASE WHEN s.muc_so = 1 THEN '{REPRICE_ACTIONS[0]}' WHEN s.chenh_nhom_pct > 10 THEN '{REPRICE_ACTIONS[1]}'
+                    WHEN s.muc_so = 3 AND s.chenh_nhom_pct < -10 THEN '{REPRICE_ACTIONS[2]}' ELSE '{REPRICE_ACTIONS[3]}' END AS hanh_dong,
                s.hang AS xep_hang_pct, s.hang_dh AS hang_dien_hinh, {_DECILE_RATE} AS ty_le_ha_nhom
         FROM s
         JOIN {G}.fact_listing f ON f.source_id = s.source_id
@@ -1025,22 +1102,74 @@ _FACTOR_TEXT = [
     f"CASE WHEN b.so_lan_ha = 0 AND abs(b.doi_gia_pct) < 0.05 THEN 'Chưa đổi giá từ lần đầu thấy' "
     f"ELSE 'Đã hạ giá ' || CAST(b.so_lan_ha AS varchar) || ' lần, giá ' || {_signed('b.doi_gia_pct', 1)} || ' từ lần đầu thấy' END",
     f"CASE WHEN b.ngay_dang_uoc < 0 THEN 'Không ước được ngày đăng' ELSE 'Đăng khoảng ' || {vnf('b.ngay_dang_uoc')} || ' ngày trước' END",
-    f"'Thị trường: ' || {vnf('b.thi_truong_pct', 1)} || '% tin cùng nhóm vừa hạ giá (15 ngày)'",
-    f"{vnf('b.so_tin_nhom')} || ' tin cùng nhóm đang rao cùng lúc'",
+    f"{vnf('b.thi_truong_pct', 1)} || '% tin cùng nhóm vừa hạ giá'",
+    f"{vnf('b.so_tin_nhom')} || ' tin cùng nhóm đang rao'",
     f"'Giá ' || {vn_trim('b.gia_ty')} || ' tỷ, ' || {vnf('b.area')} || ' m²'",
     "'Loại hình: ' || b.category_label",
     "b.province_name || CASE WHEN b.district_name IS NULL THEN ', tin không ghi quận' ELSE ', ' || b.district_name END",
-    f"CASE WHEN b.trang < 0 THEN 'Không rõ vị trí trang' ELSE 'Nằm ở trang ' || {vnf('b.trang')} || ' khi crawl' END",
-    "CASE WHEN b.loi = 0 THEN 'Tiêu đề không ghi “gấp”, “ngộp”, “giá rẻ”…' ELSE 'Tiêu đề ghi: ' || array_join(filter(ARRAY["
+    f"CASE WHEN b.trang < 0 THEN 'Không rõ vị trí trang' ELSE 'Trang ' || {vnf('b.trang')} || ' trên sàn' END",
+    "CASE WHEN b.loi = 0 THEN 'Tiêu đề không ghi “gấp”, “ngộp”…' ELSE 'Tiêu đề ghi: ' || array_join(filter(ARRAY["
     + ", ".join(f"IF(bitwise_and(b.loi, {1 << i}) > 0, '{w}')" for i, w in enumerate(_CLAIM_WORDS)) + "], v -> v IS NOT NULL), ', ') END",
 ]
+# Signs a buyer can see on a listing. Each is tested on Batdongsan (where cuts are frequent enough): the share of its
+# listings cut within 14 days against the average, with a standard error clustered by listing.
+_SIGNS = (("s.peer_cut_rate >= 0.05", "Cả nhóm đang hạ giá (≥ 5% tin)"), ("s.prior_cuts >= 1", "Người bán đã từng hạ giá"),
+          ("s.has_peer AND s.peer_gap > 0.1", "Rao đắt hơn nhóm > 10%"), ("s.has_peer AND s.peer_gap < -0.1", "Rao rẻ hơn nhóm > 10%"),
+          ("s.posted_days_est BETWEEN 0 AND 7", "Mới đăng dưới 1 tuần"), ("s.posted_days_est > 365", "Đã đăng trên 1 năm"),
+          ("c.category_label LIKE 'Căn hộ%'", "Căn hộ chung cư"), ("c.category_label LIKE 'Nhà phố%'", "Nhà phố"),
+          ("c.category_label LIKE 'Biệt thự%'", "Biệt thự / liền kề"), ("l.province_name = 'Hà Nội'", "Ở Hà Nội"),
+          (f"l.province_name = '{HCM}'", "Ở TP.HCM"), ("l.province_name = 'Đà Nẵng'", "Ở Đà Nẵng"),
+          ("s.claim_distress", "Tiêu đề ghi “ngộp / cắt lỗ”"), ("s.claim_urgent", "Tiêu đề ghi “gấp”"),
+          ("s.claim_cheap", "Tiêu đề ghi “giá rẻ”"), ("s.claim_good_price", "Tiêu đề ghi “giá tốt”"), ("s.claim_owner", "Tiêu đề ghi “chính chủ”"))
+_SNAPSHOT_JOIN = f"""{G}.fact_listing_snapshot s
+        JOIN {G}.dim_source src ON src.source_key = s.source_key
+        JOIN {G}.dim_location l ON l.location_key = s.location_key
+        JOIN {G}.dim_property_category c ON c.property_category_key = s.property_category_key"""
+REPRICE_SIGNS = f"""
+        WITH p AS (SELECT s.source_id, CAST(s.cut_within_14d AS double) AS y,
+                          ARRAY[{", ".join(f"IF({rule}, '{name}')" for rule, name in _SIGNS)}] AS ds
+                   FROM {_SNAPSHOT_JOIN}
+                   WHERE s.label_known AND src.source = 'batdongsan'),
+             chung AS (SELECT AVG(y) AS r FROM p),
+             tin AS (SELECT u.ten, p.source_id, SUM(p.y) AS y, COUNT(*) AS n FROM p CROSS JOIN UNNEST(p.ds) AS u(ten)
+                     WHERE u.ten IS NOT NULL GROUP BY 1, 2),
+             gop AS (SELECT ten, COUNT(*) AS so_tin, SUM(n) AS n, SUM(y) / SUM(n) AS r FROM tin GROUP BY 1),
+             sai_so AS (SELECT tin.ten, sqrt(SUM(power(tin.y - gop.r * tin.n, 2))) / MAX(gop.n) AS se
+                        FROM tin JOIN gop ON gop.ten = tin.ten GROUP BY 1)
+        SELECT gop.ten AS dau_hieu, gop.r / chung.r - 1 AS chenh, gop.r AS ty_le_ha, gop.so_tin,
+               CASE WHEN gop.r > chung.r THEN '{REPRICE_EASIER}' ELSE '{REPRICE_HARDER}' END AS huong
+        FROM gop JOIN sai_so ON sai_so.ten = gop.ten CROSS JOIN chung
+        WHERE gop.so_tin >= 200 AND abs(gop.r - chung.r) > 1.96 * sai_so.se"""
 DATASETS.update({
     "reprice_listing": REPRICE_BASE,
+    "reprice_signs": REPRICE_SIGNS,
+    # Every price cut seen between two crawls, by its depth (2-point bins).
+    "reprice_cuts": f"""
+        SELECT src.source, l.province_name, NULLIF(l.district_name, 'Unknown') AS district_name, c.category_label,
+               CASE WHEN b.lo >= 15 THEN '≥ 15' ELSE IF(b.lo < 10, ' ', '') || CAST(b.lo AS varchar) || '–' || CAST(b.lo + 2 AS varchar) END AS khoang_ha
+        FROM {_SNAPSHOT_JOIN}
+        CROSS JOIN UNNEST(ARRAY[2 * CAST(floor((-100 * s.price_step_pct - 1) / 2) AS integer) + 1]) AS b(lo)
+        WHERE s.is_cut""",
+    # The listing looked at, on the model's own check: how often the listings ranked like it were really cut.
+    "reprice_one_decile": f"""
+        SELECT b.ma_tin, d.nhom_diem, d.ty_le_ha,
+               CASE WHEN d.nhom_diem = '{REPRICE_ALL}' THEN '{REPRICE_ALL}'
+                    WHEN TRY_CAST(split_part(d.nhom_diem, '–', 1) AS integer) = 10 * greatest(0, CAST(ceiling(b.xep_hang_pct / 10) AS integer) - 1)
+                    THEN '{REPRICE_HERE}' ELSE '{REPRICE_OTHER}' END AS la_tin
+        FROM ({REPRICE_BASE}) b
+        CROSS JOIN ({values_sql(["nhom_diem", "muc", "ty_le_ha", "so_luot"], _DECILE_BARS)}) d""",
+    # Its price per m² beside the median of its peers on the same crawl.
+    "reprice_one_peer": f"""
+        SELECT b.ma_tin, u.ten, u.ten AS mau, u.gia_m2
+        FROM ({REPRICE_BASE}) b
+        CROSS JOIN UNNEST(ARRAY['{REPRICE_HERE}', '{REPRICE_PEERS}'], ARRAY[b.gia_m2_crawl, b.nhom_m2]) AS u(ten, gia_m2)
+        WHERE u.gia_m2 IS NOT NULL""",
     # One row per listing × group of inputs: how far the group moves the listing's rank (see EXPLAIN in the model).
     "reprice_factors": f"""
-        SELECT b.ma_tin, u.yeu_to, u.dong_gop
+        SELECT b.ma_tin, u.yeu_to, u.dong_gop, CASE WHEN u.dong_gop > 0 THEN '{REPRICE_EASIER}' ELSE '{REPRICE_HARDER}' END AS huong
         FROM ({REPRICE_BASE}) b
-        CROSS JOIN UNNEST(ARRAY[{", ".join(_FACTOR_TEXT)}], ARRAY[{", ".join(f"b.dg_{g}" for g in REPRICE_GROUPS)}]) AS u(yeu_to, dong_gop)""",
+        CROSS JOIN UNNEST(ARRAY[{", ".join(_FACTOR_TEXT)}], ARRAY[{", ".join(f"b.dg_{g}" for g in REPRICE_GROUPS)}]) AS u(yeu_to, dong_gop)
+        WHERE abs(u.dong_gop) >= 1""",
     # The asking price of one listing on every crawl it was seen (gold.fact_listing_snapshot).
     "reprice_history": f"""
         SELECT t.ma_tin, date_format(s.snapshot_date, '%Y-%m-%d') AS ngay, s.price / 1e9 AS gia_ty
@@ -1052,46 +1181,37 @@ DATASETS.update({
         JOIN {G}.fact_listing_snapshot s ON s.source_id = t.source_id""",
     "reprice_models": values_sql(["lan", "mo_hinh", "auc", "auc_lo", "auc_hi", "pr_auc", "brier", "top10", "lift", "auc_bds", "auc_guland",
                                   "hon_logistic_lo", "hon_logistic_hi", "ty_le_ha_kiem_tra", "top20", "top20_bat_duoc"], _RT["models"]),
-    "reprice_levels": values_sql(["nhom", "muc", "ty_le_ha", "so_luot"], _RT["levels"]),
-    "reprice_gap": values_sql(["khoang", "ty_le_ha", "so_luot"], _RT["gap"]),
+    "reprice_auc": values_sql(["lan", "mo_hinh", "auc"], _RT["auc"]),
+    "reprice_sites": values_sql(["mo_hinh", "san", "auc"], _RT["sites"]),
     "reprice_importance": values_sql(["dac_trung", "giam_auc"], _RT["importance"]),
     "reprice_facts": values_sql(["chi_so", "gia_tri"], _RT["facts"]),
     "reprice_roc": values_sql(["mo_hinh", "ty_le_bao_nham", "ty_le_bat_dung"], _RT["roc"]),
     "reprice_gains": values_sql(["mo_hinh", "ty_le_tin_xem", "ty_le_bat_duoc"], _RT["gains"]),
-    "reprice_deciles": values_sql(["nhom_diem", "ty_le_ha", "so_luot"], _RT["deciles"]),
-    "reprice_describe": values_sql(["chu_de", "nhom", "ty_le_ha", "so_luot"], _RT["describe"]),
+    "reprice_deciles": values_sql(["nhom_diem", "muc", "ty_le_ha", "so_luot"], _DECILE_BARS),
 })
+_FACTS = dict(_RT["facts"])
+
+
+def _dec(value: float | None, digits: int = 2) -> str:
+    """0.5498 -> '0,55'."""
+    return "--" if value is None else f"{value:.{digits}f}".replace(".", ",")
+
+
 # How deep a cut usually is (P25–P75 of the cuts of both sites, %).
 _DEPTH = ((round(min(v["p25_pct"] for v in REPRICE["cut_depth_pct"].values())), round(max(v["p75_pct"] for v in REPRICE["cut_depth_pct"].values())))
           if REPRICE else (3, 9))
-_GAP, _LEVEL = "MAX(chenh_nhom_pct)", "MAX(muc_so)"
+_ACTION = "MAX(hanh_dong)"
 REPRICE_CARD_METRICS = [
-    m(f"CASE {_LEVEL} WHEN 1 THEN '🟢 Tin dễ bị hạ giá: xếp hạng ' WHEN 2 THEN '⚪ Khả năng bị hạ giá trung bình: xếp hạng ' "
-      f"ELSE '🔴 Tin ít khi tự hạ giá: xếp hạng ' END || {vnf('MAX(xep_hang_pct)')} || '/100'", "huy_hieu"),
+    m(f"CASE substr({_ACTION}, 1, 1) WHEN '1' THEN '🟢' WHEN '2' THEN '🟠' WHEN '3' THEN '🔵' ELSE '⚪' END || ' ' || substr({_ACTION}, 4)", "goi_y"),
+    m(f"CASE substr({_ACTION}, 1, 1) WHEN '1' THEN 'Tin dễ bị hạ giá' WHEN '2' THEN 'Đắt hơn nhóm, ít khi tự hạ' "
+      "WHEN '3' THEN 'Đã rẻ hơn nhóm, ít khi tự hạ' ELSE 'Chưa có dấu hiệu rõ' END", "ly_do"),
     m("MAX(category_label)", "loai"), m("MAX(COALESCE(district_name || ', ', '') || province_name)", "khu_vuc"),
-    m(vn_trim("MAX(gia_ty)"), "gia"), m(vnf("MAX(area)"), "dt"), m("MAX(source)", "nguon"), m("MAX(ma_so)", "ma"), m("MAX(title)", "tieu_de"), m("MAX(ad_url)", "url"),
-    m(vnp("MAX(ty_le_ha_nhom)"), "ty_le"), m(vnf("MAX(hang_dien_hinh)"), "hang_dh"),
-    m(f"'{_vpct(dict(_RT['facts']).get('ty_le_ha_kiem_tra'), 0)}'", "ty_le_chung"),
+    m(vn_trim("MAX(gia_ty)"), "gia"), m(vnf("MAX(area)"), "dt"), m("MAX(ad_url)", "url"),
     m(_money(f"MAX(gia_ty) * {_DEPTH[0] / 100}"), "ha_lo"), m(_money(f"MAX(gia_ty) * {_DEPTH[1] / 100}"), "ha_hi"),
-    m(f"CASE WHEN {_GAP} IS NULL THEN 'không đủ tin để so' ELSE {_signed(_GAP)} END", "chenh"),
-    m("CAST(MAX(so_lan_ha) AS varchar)", "so_lan"), m(_signed("MAX(doi_gia_pct)", 1), "doi"),
-    m("CASE WHEN MAX(ngay_dang_uoc) < 0 THEN 'không rõ' ELSE " + vnf("MAX(ngay_dang_uoc)") + " END", "ngay"),
-    m(f"CASE WHEN {_LEVEL} = 1 AND {_GAP} > 10 THEN 'giá đang cao hơn nhóm và tin dễ bị hạ: nếu chưa cần chốt, có thể chờ 1–2 tuần hoặc trả thấp hơn "
-      f"khoảng một lần hạ thường gặp ({_DEPTH[0]}–{_DEPTH[1]}%)' "
-      f"WHEN {_LEVEL} = 1 THEN 'tin dễ bị hạ: có thể chờ thêm, hoặc trả thấp hơn khoảng một lần hạ thường gặp ({_DEPTH[0]}–{_DEPTH[1]}%)' "
-      f"WHEN {_LEVEL} = 2 AND {_GAP} > 10 THEN 'giá cao hơn nhóm: có cơ sở để trả giá; so thêm với căn tương đồng ở Bước 3' "
-      f"WHEN {_LEVEL} = 2 THEN 'so giá với căn tương đồng ở Bước 3 trước khi quyết định' "
-      f"WHEN {_GAP} < -10 THEN 'giá đã thấp hơn nhóm và tin ít khi tự hạ: nếu ưng căn, nên chốt sớm' "
-      "ELSE 'tin ít khi tự hạ: chờ ít có lợi, muốn giá tốt hơn thì thương lượng trực tiếp' END", "goi_y"),
 ]
-REPRICE_CARD_TEMPLATE = """{{#each data}}<div><h3>{{huy_hieu}}</h3><b>{{loai}} · {{khu_vuc}} · {{gia}} tỷ · {{dt}} m²</b> · {{nguon}} · mã {{ma}}{{#if url}} · <a href="{{url}}" target="_blank">Mở tin gốc để đối chiếu</a>{{/if}}
-<div><small>{{tieu_de}}</small></div>
-<ul><li>Ở lần kiểm tra trên dữ liệu mô hình chưa học, trong các tin xếp hạng ngang tin này có <b>{{ty_le}}</b> tin bị hạ giá trong 14 ngày (tính chung mọi tin: {{ty_le_chung}}).</li>
-<li>Một tin điển hình cùng sàn xếp hạng {{hang_dh}}/100. Biểu đồ “Vì sao” bên dưới cho biết điều gì đẩy tin này lên hay kéo xuống.</li>
-<li>Nếu người bán hạ, mức hạ thường là """ + f"{_DEPTH[0]}–{_DEPTH[1]}" + """%: với giá này là khoảng <b>{{ha_lo}} – {{ha_hi}}</b>.</li>
-<li>Giá/m² so với tin cùng nhóm: <b>{{chenh}}</b> · đã hạ giá {{so_lan}} lần · giá {{doi}} từ lần đầu thấy · đăng khoảng {{ngay}} ngày trước.</li>
-<li>Gợi ý: <b>{{goi_y}}</b>.</li></ul>
-<div><small>Giá chào, không phải giá giao dịch. Mô hình chỉ phân biệt ở mức vừa phải (tab “Mô hình”); tin biến mất khỏi sàn không biết là đã bán hay đã rút.</small></div></div>{{/each}}"""
+REPRICE_CARD_TEMPLATE = """{{#each data}}<div><h2>{{goi_y}}</h2><h4>{{ly_do}}</h4>
+<p>{{loai}} · {{khu_vuc}}<br/><b>{{gia}} tỷ · {{dt}} m²</b>{{#if url}} · <a href="{{url}}" target="_blank">Mở tin gốc</a>{{/if}}</p>
+<p>Nếu hạ, thường bớt<br/><b>{{ha_lo}} – {{ha_hi}}</b></p></div>{{/each}}"""
 
 
 # Scope of each default scenario, for the checks of the charts against Trino and against
@@ -1196,6 +1316,9 @@ LABEL_COLORS = {
     "PASS": "#1a9850", "WARN": "#fee08b", "REJECT": "#d73027",
     # BQ2 tool: peers cheaper than the listing looked at (green) or dearer (red).
     **dict(zip(TOOL_BINS, ("#1a9850", "#91cf60", "#bdbdbd", "#fc8d59", "#d73027"))),
+    # BQ2 channel 2: green = asked below the land price, red = far above it.
+    **dict(zip(LAND_BANDS, ("#1a9850", "#91cf60", "#bdbdbd", "#fc8d59", "#d73027"))),
+    **dict(zip(TOOL_REFS, ("#2b2b2b", "#2c7fb8", "#d95f0e", "#fec44f"))),
     # Trade-off charts: listings worth a look stand out, the beaten ones are grey.
     FRONTIER_SERIES[0]: "#1a9850", FRONTIER_SERIES[1]: "#cfcfcf", BQ3_BEATEN: "#cfcfcf",
     # BQ3 distance rings: dark near the place, lighter further out.
@@ -1203,7 +1326,10 @@ LABEL_COLORS = {
     # Claims: the listing looked at in black, listings with the claim orange, without it grey.
     CLAIM_YES: "#e6550d", CLAIM_NO: "#bdbdbd", "Căn bạn nhập": "#2b2b2b",
     "Median tin ghi lời này": "#e6550d", "Median tin không ghi lời này": "#bdbdbd",
-    **dict(zip(REPRICE_LEVELS, ("#1a9850", "#a6d96a", "#d9d9d9"))), **REPRICE_MODEL_COLORS,
+    # BQ4: green = likely to be cut (wait), orange = dear but unlikely (haggle now), blue = unlikely (do not wait), grey = the rest.
+    **dict(zip(REPRICE_LEVELS, ("#00702f", "#8fc7a1", "#d0d0d0"))), **dict(zip(REPRICE_ACTIONS, ("#00702f", "#f4a03a", "#3b8fd0", "#c4c4c4"))),
+    REPRICE_EASIER: "#00702f", REPRICE_HARDER: "#3b8fd0", REPRICE_HERE: "#2b2b2b", REPRICE_OTHER: "#c4c4c4", REPRICE_PEERS: "#c4c4c4",
+    "Tỷ lệ số lần hạ": "#3b8fd0", "Giảm ROC AUC": "#3b8fd0", "Giá chào (tỷ)": "#2b2b2b", **REPRICE_MODEL_COLORS, REPRICE_ALL: "#8c8c8c",
     **dict(zip(sorted({row[0] for row in _RT["models"]}), ("#9ecae1", "#2171b5"))),
 }
 
@@ -1330,12 +1456,52 @@ CHARTS: list[dict[str, Any]] = [
      "cond": [{"column": "chenh_uoc_tinh_pct", "operator": "≤", "targetValue": -30, "colorScheme": "#1a9850"},
               {"column": "chenh_uoc_tinh_pct", "operator": "≥", "targetValue": 30, "colorScheme": "#d73027"}],
      "where": "uoc_tinh_tr IS NOT NULL AND NOT is_outlier_trimmed AND ABS(chenh_uoc_tinh_pct) <= 200"},
+    # ---------------------------------------------------------- BQ2 channel 2 (tab "So với bảng giá đất Nhà nước")
+    {"key": "land_ratio", "name": "Giá chào so với giá đất mặt tiền", "dataset": "land_check", "viz": "kpi", "format": ",.2f", "scenario": "tlcn-bq2",
+     "metric": m(quantile("ty_le_gia_dat", 0.5), "lần"), "sub": "lần – trung vị, tính trên giá/m²",
+     "check_sql": f"SELECT {quantile('k.land_price_ratio', 0.5)} {LAND_SCOPE} AND c.category_label = '{HOUSE}'"},
+    {"key": "land_below", "name": "Tin rao dưới giá đất mặt tiền", "dataset": "land_check", "viz": "kpi", "format": ".1%", "scenario": "tlcn-bq2",
+     "metric": m("AVG(CASE WHEN ty_le_gia_dat < 1 THEN 1e0 ELSE 0e0 END)", "Tỷ lệ"), "where": "ty_le_gia_dat IS NOT NULL",
+     "sub": "bình thường nếu nhà trong hẻm"},
+    {"key": "land_deep", "name": "Tin rao dưới cả mức đất hẻm thấp nhất", "dataset": "land_check", "viz": "kpi", "format": ".1%", "scenario": "tlcn-bq2",
+     "metric": m(f"AVG(CASE WHEN ty_le_gia_dat < {LAND_DEEP} THEN 1e0 ELSE 0e0 END)", "Tỷ lệ"), "where": "ty_le_gia_dat IS NOT NULL",
+     "sub": "dưới 32% giá mặt tiền: nên hỏi kỹ"},
+    {"key": "land_cover", "name": "Tin tra được giá đất", "dataset": "land_check", "viz": "kpi", "format": ".0%", "scenario": "tlcn-bq2",
+     "metric": m("AVG(CASE WHEN ty_le_gia_dat IS NOT NULL THEN 1e0 ELSE 0e0 END)", "Tỷ lệ"), "sub": "theo đường, phường mới hoặc quận cũ",
+     "check_sql": f"SELECT AVG(CASE WHEN k.land_price_ratio IS NOT NULL THEN 1e0 ELSE 0e0 END) {LAND_SCOPE} AND c.category_label = '{HOUSE}'"},
+    {"key": "land_hist", "name": "Giá chào gấp mấy lần giá đất mặt tiền? (cột cuối gộp từ 5 lần trở lên)", "title_from_insights": True, "dataset": "land_check",
+     "viz": "bar", "x": "khoang_ty_le", "groupby": ["nhom_mau"], "stack": "Stack", "show_value": False, "metric": m("COUNT(*)", "Số tin"), "sort_x": True,
+     "format": ",.0f", "where": "ty_le_gia_dat IS NOT NULL", "legend_type": "plain", "x_title": "Giá chào/m² chia giá đất mặt tiền (lần)", "scenario": "tlcn-bq2",
+     "width": 7, "height": 75, "desc": "Mỗi cột rộng 0,25 lần. Giá đất: cột đất ở, vị trí 1 (mặt tiền) trong bảng giá đất TP.HCM 2026, Nghị quyết 87/2025/NQ-HĐND."},
+    {"key": "land_place", "name": "Vì sao nhiều tin dưới giá đất mặt tiền?", "title_from_insights": True, "dataset": "land_check",
+     "viz": "hbar", "x": "vi_tri_rao", "groupby": ["nhom_mau"], "stack": "Stack", "show_value": False, "legend": False, "sort_x": True, "format": ".0%",
+     "metric": m("COUNT(*) * 1e0 / SUM(COUNT(*)) OVER (PARTITION BY vi_tri_rao)", "Tỷ lệ tin"), "where": "ty_le_gia_dat IS NOT NULL AND muc_khop = 'Theo đường'",
+     "bounds": [0, 1], "scenario": "tlcn-bq2", "width": 5, "height": 75,
+     "desc": "Chỉ dùng tin khớp được đúng tên đường. Màu như biểu đồ bên trái. Điều 6 Nghị quyết 87/2025: vị trí 2, 3, 4 bằng 50%, 40%, 32% giá mặt tiền."},
+    {"key": "land_ward", "name": f"Phường có giá chào vượt giá đất Nhà nước nhiều nhất (trung vị, phường ≥ {LAND_MIN_WARD} tin)", "title_from_insights": True,
+     "dataset": "land_check", "viz": "hbar", "x": "phuong_moi", "metric": m(quantile("ty_le_gia_dat", 0.5), "Giá chào / giá đất (lần)"), "format": ",.1f",
+     "limit": 20, "where": "phuong_moi IS NOT NULL AND ty_le_gia_dat IS NOT NULL", "having": f"COUNT(*) >= {LAND_MIN_WARD}", "scenario": "tlcn-bq2",
+     "width": 6, "height": 95, "desc": "Phường, xã theo tên mới từ 01/7/2025 (Nghị quyết 1685/NQ-UBTVQH15). Chọn quận cũ ở thanh lọc để xem các phường trong quận đó."},
+    {"key": "land_cross", "name": "Hai kênh có cùng báo rẻ, báo đắt không? (% theo hàng)", "title_from_insights": True, "dataset": "land_check", "viz": "heatmap",
+     "x": "kenh_2", "y": "kenh_1", "metric": m("COUNT(*) * 1e0 / SUM(COUNT(*)) OVER (PARTITION BY kenh_1)", "Tỷ lệ tin"), "legend": False, "format": ".0%",
+     "where": "kenh_1 IS NOT NULL AND kenh_2 IS NOT NULL", "scenario": "tlcn-bq2", "width": 6, "height": 95,
+     "desc": "Hàng: vị trí của tin trong nhóm tương đồng (kênh 1). Cột: giá chào so với bảng giá đất (kênh 2)."},
+    {"key": "land_table", "name": "Tin nên hỏi kỹ: rao dưới 32% giá đất mặt tiền của khu vực", "dataset": "land_check", "viz": "table", "scenario": "tlcn-bq2",
+     "columns": ["phuong_moi", "title", "gia_ty", "area", "gia_m2_tr", "gia_dat_tr", "ty_le_gia_dat", "muc_khop", "link_tin"],
+     "order": [["ty_le_gia_dat", True]], "row_limit": 500, "col_formats": {"gia_dat_tr": ",.1f", "ty_le_gia_dat": ",.2f"},
+     "where": f"ty_le_gia_dat >= {LAND_WRONG_UNIT} AND ty_le_gia_dat < {LAND_DEEP}",
+     "desc": "Đã bỏ tin dưới 0,05 lần vì phần lớn sai đơn vị giá (tiêu đề ghi 1.300 tỷ, dữ liệu là 1,3 tỷ)."},
     # ---------------------------------------------------------- BQ2 tool (tab "Kiểm tra giá căn đang xem")
     {"key": "tool_n", "name": "Căn tương đồng", "dataset": "price_tool", "viz": "kpi", "scenario": "tlcn-bq2", "metric": m("COUNT(*)", "Căn"),
      "sub": "cùng loại hình, khu vực đã chọn, diện tích ±20%", "check_sql": f"SELECT COUNT(*) {TOOL_SCOPE}"},
     {"key": "tool_median", "name": "Median giá chào/m² của nhóm (triệu)", "dataset": "price_tool", "viz": "kpi", "format": ",.1f",
      "scenario": "tlcn-bq2", "metric": m(quantile("gia_m2_tr", 0.5), "Triệu/m²"), "sub": "so với giá/m² của căn bạn nhập ở thẻ bên dưới",
      "check_py": expected_tool_median},
+    {"key": "tool_land", "name": "Giá đất Nhà nước, mặt tiền (triệu/m²)", "dataset": "price_tool", "viz": "kpi", "format": ",.0f", "scenario": "tlcn-bq2",
+     "metric": m(_LAND, "Triệu/m²"), "sub": "chọn phường, đường để tra đúng chỗ"},
+    {"key": "tool_refs", "name": "Căn bạn nhập so với hai kênh tham chiếu (triệu/m²)", "dataset": "tool_refs", "viz": "hbar", "x": "nhan", "groupby": ["nhom_mau"],
+     "stack": "Stack", "show_value": True, "legend": False, "sort_x": True, "format": ",.0f", "metric": m("MAX(gia_m2_tr)", "Triệu/m²"), "scenario": "tlcn-bq2",
+     "width": 12, "height": 40, "all_labels": True},
     # Percentile rank of the listing looked at among its peers; the bands are P25 and P75 (green / grey / red).
     {"key": "tool_gauge", "name": "Căn bạn nhập đắt hơn bao nhiêu % căn tương đồng? (giá/m²; xanh: dưới P25 · xám: P25–P75 · đỏ: trên P75)",
      "dataset": "price_tool", "viz": "gauge", "scenario": "tlcn-bq2",
@@ -1343,7 +1509,7 @@ CHARTS: list[dict[str, Any]] = [
      "check_sql": (f"SELECT AVG(CASE WHEN f.price_per_m2 / 1e6 < {TOOL_DEFAULT['gia_can_xem_ty'] * 1000 / TOOL_DEFAULT['dt_can_xem']} "
                    f"THEN 100e0 ELSE 0e0 END) {TOOL_SCOPE}"), "width": 4, "height": 48},
     {"key": "tool_card", "name": "Kết luận cho căn bạn nhập", "dataset": "price_tool", "viz": "card", "scenario": "tlcn-bq2",
-     "metrics": TOOL_CARD_METRICS, "template": TOOL_TEMPLATE, "width": 8, "height": 48},
+     "metrics": TOOL_CARD_METRICS, "template": TOOL_TEMPLATE, "width": 8, "height": 54},
     # Histogram of the peers' price per m², each bucket coloured by its position against the listing looked at.
     {"key": "tool_hist", "name": "Giá chào/m² của các căn tương đồng (triệu/m²; mỗi cột: từ mức ghi dưới cột): căn bạn nhập nằm ở vùng xám ±10%, "
                                  "xanh là căn rẻ hơn, đỏ là căn đắt hơn (bỏ tin lệch > 3 lần median nhóm)",
@@ -1418,108 +1584,104 @@ CHARTS: list[dict[str, Any]] = [
      "columns": ["loi_rao", "source", "district_name", "title", "gia_ty", "area", "gia_m2_tr", "median_nhom_tr", "chenh_nhom_pct", "link_tin"],
      "where": "loi_rao IN (" + ", ".join(f"'{k}'" for k in PRICE_CLAIMS[:3]) + ") AND chenh_nhom_pct BETWEEN 20 AND 50",
      "order": [["chenh_nhom_pct", False]], "row_limit": 300, "bars": ["chenh_nhom_pct"]},
-    # ---------------------------------------------------------- BQ4, tab 1: one listing (the buyer types its id)
-    {"key": "bq4_one_gauge", "name": "Xếp hạng khả năng bị hạ giá trong 14 ngày (0–100; xám: thấp · xanh nhạt: trung bình · xanh: cao)",
-     "dataset": "reprice_listing", "viz": "gauge", "scenario": "tlcn-bq4", "metric": m("MAX(xep_hang_pct)", "Xếp hạng"),
-     "intervals": "50,80,100", "interval_colors": "15,13,3", "value_formatter": "{value}", "width": 4, "height": 52},
-    {"key": "bq4_one_card", "name": "Kết luận cho tin đang xem", "dataset": "reprice_listing", "viz": "card", "scenario": "tlcn-bq4",
-     "metrics": REPRICE_CARD_METRICS, "template": REPRICE_CARD_TEMPLATE, "width": 8, "height": 52},
-    {"key": "bq4_one_factors", "name": "Vì sao tin này ở mức đó? Mỗi thanh là một nhóm thông tin của tin: sang phải = làm tin dễ bị hạ giá hơn "
-                                   "một tin điển hình cùng sàn, sang trái = khó hơn (điểm xếp hạng thay đổi)",
-     "dataset": "reprice_factors", "viz": "hbar", "x": "yeu_to", "metric": m("MAX(dong_gop)", "Điểm xếp hạng"), "format": ",.0f",
-     "show_value": True, "scenario": "tlcn-bq4", "width": 7, "height": 75},
-    {"key": "bq4_one_history", "name": "Giá chào của tin qua các lần crawl (tỷ đồng)", "dataset": "reprice_history", "viz": "line",
-     "x": "ngay", "metric": m("MAX(gia_ty)", "Giá chào (tỷ)"), "sort_x": True, "format": ",.2f", "show_value": False, "rotate": 30,
-     "truncate_y": True,
-     "scenario": "tlcn-bq4", "width": 5, "height": 75},
-    # ---------------------------------------------------------- BQ4, tab 2: the listings on sale (filters: province, type, site, level)
-    {"key": "bq4_rate", "name": "Tin Batdongsan bị hạ giá chào trong 14 ngày", "dataset": "reprice_facts", "viz": "kpi", "format": ".1%",
-     "metric": m("MAX(CASE WHEN chi_so = 'ty_le_ha_bds' THEN gia_tri END)", "Tỷ lệ"),
-     "sub": f"Guland: {_vpct(dict(_RT['facts']).get('ty_le_ha_guland'))}"},
-    {"key": "bq4_depth", "name": "Khi hạ, giá chào thường giảm", "dataset": "reprice_facts", "viz": "kpi", "format": ".1%",
-     "metric": m("MAX(CASE WHEN chi_so = 'muc_ha_median' THEN gia_tri END)", "Mức hạ (median)"),
-     "sub": f"một nửa số lần hạ: {_DEPTH[0]}–{_DEPTH[1]}%"},
-    {"key": "bq4_ratio", "name": "Tin mức “Cao” bị hạ giá nhiều gấp mấy lần mức “Thấp”?", "dataset": "reprice_facts", "viz": "kpi",
+    # ---------------------------------------------------------- BQ4, tab 1: the result and how accurate it is, side by side
+    {"key": "bq4_best_auc", "name": "Độ chính xác (ROC AUC)", "dataset": "reprice_facts", "viz": "kpi",
+     "format": ",.2f", "metric": m("MAX(CASE WHEN chi_so = 'auc_tot_nhat' THEN gia_tri END)", "ROC AUC"),
+     "sub": f"đoán mò 0,50 · luật đơn giản {_dec(_FACTS.get('auc_luat_tot_nhat'))}",
+     "desc": f"Mô hình tốt nhất ({REPRICE.get('chosen_model', '--')}), trung bình {len(REPRICE.get('test_windows', []))} lần kiểm tra trên dữ liệu mô hình chưa học. "
+             "Lấy ngẫu nhiên một tin bị hạ giá và một tin không bị hạ: ROC AUC là tỷ lệ mô hình xếp đúng tin bị hạ lên trên."},
+    {"key": "bq4_ratio", "name": "Tin mức Cao bị hạ giá gấp", "dataset": "reprice_facts", "viz": "kpi",
      "format": ",.1f", "metric": m("MAX(CASE WHEN chi_so = 'cao_chia_thap_bds' THEN gia_tri END)", "Lần"),
-     "sub": f"{_vpct(dict(_RT['facts']).get('cao_bds'), 0)} so với {_vpct(dict(_RT['facts']).get('thap_bds'), 0)} (Batdongsan)"},
-    {"key": "bq4_high_now", "name": "Tin đang rao ở mức “Cao”", "dataset": "reprice_listing", "viz": "kpi", "scenario": "tlcn-bq4",
-     "metric": m(f"COUNT_IF(muc_kha_nang = '{REPRICE_LEVELS[0]}')", "Tin"),
-     "sub": "theo bộ lọc; crawl " + "/".join(reversed(REPRICE.get("scores", {}).get("crawl_dates", ["--"])[0].split("-"))),
-     "check_sql": f"SELECT COUNT(*) FROM ({DATASETS['reprice_listing']}) t WHERE muc_kha_nang = '{REPRICE_LEVELS[0]}' "
-                  f"AND province_name = '{HCM}'"},
-    {"key": "bq4_levels", "name": "(Cố định) Mức khả năng có ý nghĩa gì? Tỷ lệ tin bị hạ giá trong 14 ngày theo mức mô hình xếp, đo trên dữ liệu chưa học",
-     "title_from_insights": True, "dataset": "reprice_levels", "viz": "bar", "x": "nhom", "groupby": ["muc"], "show_value": True,
-     "metric": m("MAX(ty_le_ha)", "Tỷ lệ bị hạ giá trong 14 ngày"), "format": ".0%", "sort_x": True, "legend_type": "plain",
-     "width": 6, "height": 70},
-    {"key": "bq4_category", "name": "Tin đang rao theo loại hình và mức khả năng hạ giá (theo bộ lọc; loại hình ≥ 30 tin) – bấm vào cột để lọc bảng tin",
-     "dataset": "reprice_listing", "viz": "hbar", "x": "category_label", "groupby": ["muc_kha_nang"], "stack": "Expand",
-     "scenario": "tlcn-bq4", "metric": m("COUNT(*)", "Số tin"), "format": ".0%", "show_value": False, "having": "COUNT(*) >= 30",
-     "legend_type": "plain", "width": 6, "height": 70},
-    {"key": "bq4_posted", "name": "(Cố định) Tin đăng lâu có hay bị hạ giá hơn? Tỷ lệ hạ giá trong 14 ngày theo thời gian đã đăng (Batdongsan)",
-     "title_from_insights": True, "dataset": "reprice_describe", "viz": "bar", "x": "nhom", "where": "chu_de = 'posted'",
-     "metric": m("MAX(ty_le_ha)", "Tỷ lệ bị hạ giá"), "format": ".1%", "show_value": True, "sort_x": True, "rotate": 30,
-     "width": 6, "height": 70},
-    {"key": "bq4_prior", "name": "(Cố định) Tin đã hạ giá rồi có hạ tiếp không? Tỷ lệ hạ giá trong 14 ngày theo số lần đã hạ (Batdongsan)",
-     "title_from_insights": True, "dataset": "reprice_describe", "viz": "bar", "x": "nhom", "where": "chu_de = 'prior_cuts'",
-     "metric": m("MAX(ty_le_ha)", "Tỷ lệ bị hạ giá"), "format": ".1%", "show_value": True, "sort_x": True, "width": 6, "height": 70},
-    {"key": "bq4_gap", "name": "(Cố định) Tin rao cao hơn nhóm có hay bị hạ giá hơn? Tỷ lệ hạ giá trong 14 ngày theo giá/m² so với tin cùng sàn, "
-                            "cùng ngày, cùng tỉnh, loại hình, khoảng diện tích",
-     "title_from_insights": True, "dataset": "reprice_gap", "viz": "bar", "x": "khoang", "metric": m("MAX(ty_le_ha)", "Tỷ lệ bị hạ giá"),
-     "format": ".1%", "show_value": True, "sort_x": True, "rotate": 30, "width": 6, "height": 70},
-    {"key": "bq4_market", "name": "(Cố định) Khi thị trường đang hạ giá nhiều, tin có hay hạ theo không? Tỷ lệ hạ giá trong 14 ngày theo % tin cùng nhóm "
-                               "vừa hạ giá 15 ngày trước đó (Batdongsan)",
-     "title_from_insights": True, "dataset": "reprice_describe", "viz": "bar", "x": "nhom", "where": "chu_de = 'market'",
-     "metric": m("MAX(ty_le_ha)", "Tỷ lệ bị hạ giá"), "format": ".1%", "show_value": True, "sort_x": True, "width": 6, "height": 70},
-    {"key": "bq4_table", "name": "Tin đang rao, dễ bị hạ giá nhất trước (gõ dãy số của mã tin vào ô “Tin bạn đang xem” để xem chi tiết ở tab 1)",
-     "dataset": "reprice_listing", "viz": "table", "scenario": "tlcn-bq4",
-     "columns": ["ma_so", "muc_kha_nang", "xep_hang_pct", "ty_le_ha_nhom", "district_name", "title", "gia_ty", "area", "gia_m2_tr",
-                 "chenh_nhom_pct", "so_lan_ha", "doi_gia_pct", "ngay_dang_uoc", "link_tin"],
-     "col_formats": {"xep_hang_pct": ",.0f", "ty_le_ha_nhom": ".0%", "chenh_nhom_pct": ",.0f", "doi_gia_pct": ",.1f",
-                     "ngay_dang_uoc": ",.0f", "so_lan_ha": ",.0f"},
+     "sub": f"lần mức Thấp: {_vpct(_FACTS.get('cao_bds'), 0)} so với {_vpct(_FACTS.get('thap_bds'), 0)}",
+     "desc": "Tỷ lệ tin Batdongsan thật sự bị hạ giá trong 14 ngày, đo trên lần kiểm tra gần nhất. Mức Cao: 20% tin điểm cao nhất; Trung bình: 30% kế tiếp; Thấp: còn lại."},
+    {"key": "bq4_depth", "name": "Khi hạ, giá thường giảm", "dataset": "reprice_facts", "viz": "kpi", "format": ".1%",
+     "metric": m("MAX(CASE WHEN chi_so = 'muc_ha_median' THEN gia_tri END)", "Mức hạ (median)"),
+     "sub": f"một nửa số lần: {_DEPTH[0]}–{_DEPTH[1]}%"},
+    {"key": "bq4_high_now", "name": "Tin nên chờ hoặc trả thấp", "dataset": "reprice_listing", "viz": "kpi", "scenario": "tlcn-bq4",
+     "metric": m(f"COUNT_IF(hanh_dong = '{REPRICE_ACTIONS[0]}')", "Tin"), "sub": "đang rao, theo bộ lọc",
+     "check_sql": f"SELECT COUNT(*) FROM {G}.fact_reprice_score r JOIN {G}.fact_listing f ON f.source_id = r.source_id "
+                  f"JOIN {G}.dim_location l ON l.location_key = f.location_key "
+                  f"WHERE r.reprice_level = 1 AND f.price > 0 AND f.area > 0 AND l.province_name = '{HCM}'"},
+    {"key": "bq4_map", "name": "Nên chờ, trả giá ngay hay chốt sớm? Mỗi chấm là một tin đang rao", "dataset": "reprice_listing", "viz": "bubble",
+     "entity": "ma_tin", "series": "hanh_dong", "x_metric": m("MAX(chenh_nhom_pct)", "Giá/m² so với tin cùng nhóm (%)"),
+     "y_metric": m("MAX(xep_hang_pct)", "Xếp hạng dễ bị hạ giá (0–100)"), "size_metric": m("COUNT(*)", "Số tin"), "max_bubble": "5",
+     "x_format": ",.0f", "y_format": ",.0f", "x_bounds": [-50, 150], "x_step": 50, "draw_last": m("MIN(hanh_dong)", "Thứ tự"), "where": "chenh_nhom_pct BETWEEN -50 AND 150", "row_limit": 5000,
+     "scenario": "tlcn-bq4", "width": 7, "height": 84,
+     "desc": "Chờ hoặc trả thấp: mức Cao (xếp hạng từ 80). Trả giá ngay: đắt hơn nhóm trên 10% nhưng ít khi tự hạ. Chốt sớm: rẻ hơn nhóm trên 10% và mức Thấp "
+             "(xếp hạng dưới 50). Còn lại: so thêm căn khác. Nhóm: cùng sàn, ngày crawl, tỉnh, loại hình, khoảng diện tích. Bỏ tin lệch dưới −50% hoặc trên 150%."},
+    {"key": "bq4_category", "name": "Loại hình nào nên chờ? (bấm vào màu để lọc bảng tin)", "dataset": "reprice_listing", "viz": "hbar",
+     "x": "category_label", "groupby": ["hanh_dong"], "stack": "Expand", "scenario": "tlcn-bq4", "metric": m("COUNT(*)", "Số tin"),
+     "format": ".0%", "show_value": False, "legend_type": "plain", "legend_margin": 60, "width": 5, "height": 84},
+    {"key": "bq4_deciles", "name": "Tỷ lệ bị hạ giá thật theo xếp hạng của mô hình", "title_from_insights": True, "dataset": "reprice_deciles",
+     "viz": "bar", "x": "nhom_diem", "groupby": ["muc"], "stack": "Stack", "metric": m("MAX(ty_le_ha)", "Bị hạ giá thật"), "format": ".0%",
+     "show_value": True, "sort_x": True, "legend_type": "plain", "legend_margin": 60, "all_labels": True, "rotate": 45, "width": 4, "height": 72,
+     "desc": "Trục ngang: tin chia 10 nhóm bằng nhau theo xếp hạng của mô hình, 90–100 là cao nhất. Cột: tỷ lệ tin thật sự bị hạ giá trong 14 ngày. "
+             "Lần kiểm tra gần nhất, trên các lần crawl mô hình chưa học. Cột cuối: tỷ lệ chung của mọi tin."},
+    {"key": "bq4_models", "name": "ROC AUC: học máy so với luật đơn giản", "title_from_insights": True, "dataset": "reprice_auc", "viz": "hbar",
+     "x": "mo_hinh", "groupby": ["lan"], "sort_sum": True, "show_value": True, "metric": m("MAX(auc)", "ROC AUC"), "format": ",.2f", "bounds": [0, 0.8],
+     "legend_type": "plain", "width": 4, "height": 72,
+     "desc": "Mỗi lần kiểm tra, mô hình chỉ học từ các lần crawl trước đó rồi đoán cho các lần crawl sau. 0,5 là đoán mò, 1 là xếp đúng hết. "
+             "Khoảng tin cậy 95% ở tab 3. Cùng hướng với Grybauskas và cộng sự (2021): 15 mô hình học máy đoán tin rao điều chỉnh giá."},
+    {"key": "bq4_roc", "name": "Đường ROC trên dữ liệu chưa học", "title_from_insights": True, "dataset": "reprice_roc", "viz": "line", "x": "ty_le_bao_nham",
+     "groupby": ["mo_hinh"], "metric": m("MAX(ty_le_bat_dung)", "Bắt đúng"), "sort_x": True, "format": ".0%", "show_value": False, "markers": False,
+     "legend_type": "plain", "legend_margin": 60, "x_title": "Báo nhầm (%)", "width": 4, "height": 72,
+     "desc": "Trục ngang: % tin không hạ giá bị báo nhầm. Trục đứng: % tin hạ giá được bắt đúng. Càng cong lên góc trên bên trái càng tốt. Lần kiểm tra gần nhất."},
+    {"key": "bq4_signs", "name": "Dấu hiệu tin sắp hạ giá (chênh so với tin trung bình)", "title_from_insights": True, "dataset": "reprice_signs", "viz": "hbar",
+     "x": "dau_hieu", "groupby": ["huong"], "stack": "Stack", "sort_sum": True, "metric": m("MAX(chenh)", "So với tin trung bình"), "format": "+.0%",
+     "show_value": True, "legend_type": "plain", "width": 7, "height": 76,
+     "desc": "Tỷ lệ bị hạ giá trong 14 ngày của nhóm tin có dấu hiệu đó, so với mọi tin Batdongsan. Chỉ hiện dấu hiệu có từ 200 tin và lệch khỏi trung bình ngoài "
+             "khoảng tin cậy 95% (sai số tính theo từng tin). Các lời rao “gấp”, “giá rẻ”, “giá tốt”, “chính chủ” cũng được thử, vắng mặt là do không qua ngưỡng này. "
+             "Đây là tương quan, không phải nguyên nhân."},
+    {"key": "bq4_depths", "name": "Khi hạ, người bán bớt bao nhiêu % giá?", "dataset": "reprice_cuts", "viz": "bar", "x": "khoang_ha", "scenario": "tlcn-bq4",
+     "metric": m("COUNT(*) * 1e0 / SUM(COUNT(*)) OVER ()", "Tỷ lệ số lần hạ"), "format": ".0%", "show_value": True, "sort_x": True, "all_labels": True, "width": 5, "height": 76,
+     "desc": "Mọi lần giá chào giảm 1–50% giữa hai lần crawl, theo bộ lọc tỉnh, loại hình, sàn."},
+    {"key": "bq4_table", "name": "Danh sách tin theo bộ lọc, dễ bị hạ giá nhất trước", "dataset": "reprice_listing", "viz": "table", "scenario": "tlcn-bq4",
+     "columns": ["ma_so", "hanh_dong", "xep_hang_pct", "chenh_nhom_pct", "gia_ty", "area", "gia_m2_tr", "so_lan_ha", "ngay_dang_uoc", "district_name", "link_tin"],
+     "col_formats": {"xep_hang_pct": ",.0f", "chenh_nhom_pct": "+,.0f", "ngay_dang_uoc": ",.0f", "so_lan_ha": ",.0f"},
      "bars": ["xep_hang_pct"],
      "cond": [{"column": "chenh_nhom_pct", "operator": "<", "targetValue": -10, "colorScheme": "#1a9850"},
               {"column": "chenh_nhom_pct", "operator": ">", "targetValue": 10, "colorScheme": "#d73027"}],
      "where": "chenh_nhom_pct IS NULL OR chenh_nhom_pct BETWEEN -67 AND 200",
-     "order": [["xep_hang_pct", False]], "row_limit": 500, "height": 80},
-    # ---------------------------------------------------------- BQ4, tab 3: how accurate are the models? (fixed: last training run)
-    {"key": "bq4_best_auc", "name": "Mô hình tốt nhất: độ chính xác xếp hạng (ROC AUC)", "dataset": "reprice_facts", "viz": "kpi",
-     "format": ",.2f", "metric": m("MAX(CASE WHEN chi_so = 'auc_tot_nhat' THEN gia_tri END)", "ROC AUC"),
-     "sub": f"{REPRICE.get('chosen_model', '--')}, trung bình 2 lần kiểm tra; 0,5 = đoán mò"},
-    {"key": "bq4_rule_auc", "name": "Luật đơn giản tốt nhất (ROC AUC)", "dataset": "reprice_facts", "viz": "kpi", "format": ",.2f",
-     "metric": m("MAX(CASE WHEN chi_so = 'auc_luat_tot_nhat' THEN gia_tri END)", "ROC AUC"), "sub": "luật người mua tự áp dụng được"},
-    {"key": "bq4_top20_found", "name": "Xem 20% tin mô hình xếp cao nhất: bắt được", "dataset": "reprice_facts", "viz": "kpi", "format": ".0%",
-     "metric": m("MAX(CASE WHEN chi_so = 'top20_bat_duoc' THEN gia_tri END)", "Tỷ lệ"),
-     "sub": "số tin thật sự bị hạ giá (đoán mò: 20%), lần kiểm tra 2"},
-    {"key": "bq4_top20_rate", "name": "Trong 20% tin đó, tỷ lệ bị hạ giá", "dataset": "reprice_facts", "viz": "kpi", "format": ".1%",
-     "metric": m("MAX(CASE WHEN chi_so = 'top20_ty_le_ha' THEN gia_tri END)", "Tỷ lệ"),
-     "sub": f"tỷ lệ chung của lần kiểm tra 2: {_vpct(dict(_RT['facts']).get('ty_le_ha_kiem_tra'))}"},
-    {"key": "bq4_models", "name": "(Cố định) Ba mô hình học máy và hai luật đơn giản: ROC AUC trên dữ liệu chưa học (0,5 = đoán mò; 1 = xếp đúng hết)",
-     "title_from_insights": True, "dataset": "reprice_models", "viz": "hbar", "x": "mo_hinh", "groupby": ["lan"], "show_value": True,
-     "metric": m("MAX(auc)", "ROC AUC"), "format": ",.2f", "bounds": [0.3, 0.8], "legend_type": "plain", "width": 6, "height": 75},
-    {"key": "bq4_roc", "name": "(Cố định) Đường ROC (lần kiểm tra 2): đường càng cong lên góc trên bên trái càng tốt; đường chéo đen là đoán mò. "
-                            "Trục ngang: % tin không hạ bị báo nhầm; trục đứng: % tin hạ được bắt đúng",
-     "dataset": "reprice_roc", "viz": "line", "x": "ty_le_bao_nham", "groupby": ["mo_hinh"], "metric": m("MAX(ty_le_bat_dung)", "Bắt đúng"),
-     "sort_x": True, "format": ".0%", "show_value": False, "legend_type": "plain", "legend_margin": 80, "width": 6, "height": 80},
-    {"key": "bq4_gains", "name": "(Cố định) Nếu chỉ xem x% tin được xếp cao nhất, bắt được bao nhiêu % số tin thật sự bị hạ giá? (lần kiểm tra 2)",
-     "title_from_insights": True, "dataset": "reprice_gains", "viz": "line", "x": "ty_le_tin_xem", "groupby": ["mo_hinh"],
-     "metric": m("MAX(ty_le_bat_duoc)", "Bắt được"), "sort_x": True, "format": ".0%", "show_value": False, "legend_type": "plain",
-     "legend_margin": 80, "width": 6, "height": 80},
-    {"key": "bq4_deciles", "name": "(Cố định) Điểm càng cao, tin càng hay bị hạ giá? Tỷ lệ hạ giá thật theo 10 nhóm điểm của mô hình tốt nhất "
-                                "(nhóm 10 = 10% tin điểm cao nhất; lần kiểm tra 2)",
-     "title_from_insights": True, "dataset": "reprice_deciles", "viz": "bar", "x": "nhom_diem", "metric": m("MAX(ty_le_ha)", "Tỷ lệ bị hạ giá"),
-     "format": ".0%", "show_value": True, "sort_x": True, "width": 6, "height": 80},
-    {"key": "bq4_model_table", "name": "(Cố định) Kiểm chứng đầy đủ: ROC AUC và khoảng tin cậy 95% (bootstrap theo tin), PR AUC, Brier, tỷ lệ hạ giá trong 10% / 20% tin "
-                                   "xếp cao nhất, AUC từng sàn, chênh AUC so với hồi quy logistic",
-     "dataset": "reprice_models", "viz": "table",
+     "order": [["xep_hang_pct", False]], "row_limit": 500, "height": 66},
+    # ---------------------------------------------------------- BQ4, tab 2: one listing
+    {"key": "bq4_one_gauge", "name": "Xếp hạng dễ bị hạ giá (0–100)", "dataset": "reprice_listing", "viz": "gauge", "scenario": "tlcn-bq4",
+     "metric": m("MAX(xep_hang_pct)", "Xếp hạng"), "intervals": "50,80,100", "interval_colors": "15,13,3", "value_formatter": "{value}", "width": 4, "height": 56,
+     "desc": "90 nghĩa là tin này dễ bị hạ giá hơn 90% tin đang rao. Xám: mức Thấp; xanh nhạt: Trung bình; xanh đậm: Cao."},
+    {"key": "bq4_one_card", "name": "Gợi ý cho tin này", "dataset": "reprice_listing", "viz": "card", "scenario": "tlcn-bq4",
+     "metrics": REPRICE_CARD_METRICS, "template": REPRICE_CARD_TEMPLATE, "width": 4, "height": 56,
+     "desc": "Giá chào, không phải giá giao dịch. Mức bớt thường gặp là khoảng giữa (P25–P75) của mọi lần hạ giá đã thấy."},
+    {"key": "bq4_one_decile", "name": "Tin cùng hạng đã bị hạ giá bao nhiêu?", "dataset": "reprice_one_decile", "viz": "bar", "x": "nhom_diem",
+     "groupby": ["la_tin"], "stack": "Stack", "metric": m("MAX(ty_le_ha)", "Bị hạ giá thật"), "format": ".0%", "show_value": True, "sort_x": True,
+     "legend_type": "plain", "all_labels": True, "rotate": 45, "scenario": "tlcn-bq4", "width": 4, "height": 56,
+     "desc": "Kiểm chứng trên dữ liệu mô hình chưa học: tỷ lệ tin thật sự bị hạ giá trong 14 ngày của từng nhóm xếp hạng (90–100 là cao nhất). Cột đậm là nhóm của tin đang xem, cột cuối là mọi tin."},
+    {"key": "bq4_one_factors", "name": "Vì sao? Điểm xếp hạng cộng thêm hoặc trừ đi", "dataset": "reprice_factors", "viz": "hbar", "x": "yeu_to",
+     "groupby": ["huong"], "stack": "Stack", "sort_sum": True, "metric": m("MAX(dong_gop)", "Điểm xếp hạng"), "format": "+,.0f", "show_value": True,
+     "legend_type": "plain", "scenario": "tlcn-bq4", "width": 5, "height": 66,
+     "desc": "So với một tin điển hình cùng sàn: thay từng nhóm thông tin của tin bằng giá trị điển hình rồi xem xếp hạng đổi bao nhiêu điểm. Bỏ các thông tin không làm đổi điểm."},
+    {"key": "bq4_one_peer", "name": "Giá/m² so với nhóm (triệu)", "dataset": "reprice_one_peer", "viz": "bar", "x": "ten", "groupby": ["mau"], "stack": "Stack",
+     "metric": m("MAX(gia_m2)", "Triệu/m²"), "format": ",.0f", "show_value": True, "sort_x": True, "legend": False, "all_labels": True, "scenario": "tlcn-bq4", "width": 3, "height": 66,
+     "desc": "Nhóm: tin cùng sàn, cùng ngày crawl, cùng tỉnh, loại hình và khoảng diện tích."},
+    {"key": "bq4_one_history", "name": "Giá chào qua các lần crawl (tỷ)", "dataset": "reprice_history", "viz": "line",
+     "x": "ngay", "metric": m("MAX(gia_ty)", "Giá chào (tỷ)"), "sort_x": True, "format": ",.2f", "show_value": False, "rotate": 30,
+     "truncate_y": True, "scenario": "tlcn-bq4", "width": 4, "height": 66},
+    # ---------------------------------------------------------- BQ4, tab 3: the full check of the models (fixed: last training run)
+    {"key": "bq4_sites", "name": "ROC AUC riêng từng sàn", "title_from_insights": True, "dataset": "reprice_sites", "viz": "bar", "x": "san", "groupby": ["mo_hinh"],
+     "metric": m("MAX(auc)", "ROC AUC"), "format": ",.2f", "show_value": True, "sort_x": True, "bounds": [0, 1], "legend_type": "plain",
+     "baseline": (0.5, "Đoán mò"), "width": 6, "height": 72,
+     "desc": "Batdongsan có nhiều tin hạ giá hơn Guland, nên một phần điểm chung đến từ việc nhận ra sàn. Đo riêng trong từng sàn thì bỏ được phần đó. Lần kiểm tra gần nhất."},
+    {"key": "bq4_gains", "name": "Xem x% tin điểm cao nhất, bắt được bao nhiêu % tin hạ giá?", "title_from_insights": True, "dataset": "reprice_gains", "viz": "line",
+     "x": "ty_le_tin_xem", "groupby": ["mo_hinh"], "metric": m("MAX(ty_le_bat_duoc)", "Bắt được"), "sort_x": True, "format": ".0%", "show_value": False,
+     "markers": False, "legend_type": "plain", "x_title": "Số tin xem (%)", "width": 6, "height": 72},
+    {"key": "bq4_importance", "name": "Mô hình dựa vào thông tin nào? (mức giảm ROC AUC khi xáo trộn)", "dataset": "reprice_importance", "viz": "hbar", "x": "dac_trung",
+     "metric": m("MAX(giam_auc)", "Giảm ROC AUC"), "format": ",.3f", "show_value": True, "height": 60},
+    {"key": "bq4_model_table", "name": "Bảng số đầy đủ", "dataset": "reprice_models", "viz": "table",
      "columns": ["lan", "mo_hinh", "auc", "auc_lo", "auc_hi", "pr_auc", "brier", "top10", "top20", "top20_bat_duoc", "ty_le_ha_kiem_tra", "lift",
                  "auc_bds", "auc_guland", "hon_logistic_lo", "hon_logistic_hi"],
      "col_formats": {"auc": ",.3f", "auc_lo": ",.3f", "auc_hi": ",.3f", "pr_auc": ",.3f", "brier": ",.3f", "top10": ".1%", "top20": ".1%",
                      "top20_bat_duoc": ".0%", "ty_le_ha_kiem_tra": ".1%", "lift": ",.2f", "auc_bds": ",.3f", "auc_guland": ",.3f",
                      "hon_logistic_lo": "+,.3f", "hon_logistic_hi": "+,.3f"},
-     "order": [["lan", True], ["auc", False]], "row_limit": 20, "height": 110},
-    {"key": "bq4_importance", "name": "(Cố định) Mô hình dựa vào gì? Mức giảm ROC AUC khi xáo trộn từng thông tin (lần kiểm tra 2)",
-     "dataset": "reprice_importance", "viz": "hbar", "x": "dac_trung", "metric": m("MAX(giam_auc)", "Giảm ROC AUC"),
-     "format": ",.3f", "show_value": True, "height": 60},
+     "order": [["lan", True], ["auc", False]], "row_limit": 20, "height": 110,
+     "desc": "Khoảng tin cậy 95% lấy bằng bootstrap theo tin."},
     # ---------------------------------------------------------- BQ3 (live: the buyer types budget, area and road km)
     {"key": "bq3_n", "name": "Tin thỏa điều kiện (có tọa độ)", "dataset": "commute_listing", "viz": "kpi",
      "metric": m("COUNT(*)", "Tin"), "scenario": "tlcn-bq3",
@@ -1625,8 +1787,10 @@ DASHBOARDS = [
      "tabs": [{"title": "Phân tích: tin nào rao cao, rao thấp?",
                "rows": [["bq2_h1", "bq2_front", "bq2_error", "bq2_over"], ["bq2_card"], ["bq2_reprice", "bq2_calib"], ["bq2_flags"],
                         ["bq2_map", "bq2_district"], ["bq2_cuts"], ["bq2_table"]]},
+              {"title": "So với bảng giá đất Nhà nước (TP.HCM)",
+               "rows": [["land_ratio", "land_below", "land_deep", "land_cover"], ["land_hist", "land_place"], ["land_ward", "land_cross"], ["land_table"]]},
               {"title": "Công cụ: kiểm tra giá một căn bạn đang cân nhắc",
-               "rows": [["md:tool"], ["tool_n", "tool_median"], ["tool_gauge", "tool_card"], ["tool_hist", "tool_bins"], ["tool_table"]]}],
+               "rows": [["md:tool"], ["tool_n", "tool_median", "tool_land"], ["tool_refs"], ["tool_gauge", "tool_card"], ["tool_hist", "tool_bins"], ["tool_table"]]}],
      # A district bar narrows the map, the error KPIs and the lookup table; a map dot narrows the table to the listings around it.
      "cross_filters": {"bq2_district": ["bq2_error", "bq2_over", "bq2_map", "bq2_table"], "bq2_map": ["bq2_table"]}},
     {"slug": "tlcn-bq3", "title": "Bước 2 – Làm/học ở đây thì nên chọn căn nào? Giá, quãng đường, tiện ích quanh nhà (BQ3)",
@@ -1637,17 +1801,16 @@ DASHBOARDS = [
      "cross_filters": {"bq3_geo": ["bq3_listings"],
                        "bq3_rings": ["bq3_n", "bq3_worth", "bq3_full_share", "bq3_frontier", "bq3_listings"]}},
     {"slug": "tlcn-bq4", "title": "Bước 4 – Nên trả giá ngay hay chờ người bán hạ giá? (BQ4)",
-     "rows": [["md"]],
-     "tabs": [{"title": "1. Kiểm tra một tin",
-               "rows": [["md:reprice_one"], ["bq4_one_gauge", "bq4_one_card"], ["bq4_one_factors", "bq4_one_history"]]},
-              {"title": "2. Tin đang rao: tin nào hay bị hạ giá?",
-               "rows": [["md:reprice"], ["bq4_rate", "bq4_depth", "bq4_ratio", "bq4_high_now"], ["bq4_levels", "bq4_category"],
-                        ["bq4_posted", "bq4_prior"], ["bq4_gap", "bq4_market"], ["bq4_table"]]},
-              {"title": "3. Mô hình học máy chính xác đến đâu?",
-               "rows": [["md:reprice_check"], ["bq4_best_auc", "bq4_rule_auc", "bq4_top20_found", "bq4_top20_rate"], ["bq4_models", "bq4_roc"],
-                        ["bq4_gains", "bq4_deciles"], ["bq4_model_table"], ["bq4_importance"]]}],
-     # A type bar narrows the listing table and the count to that type.
-     "cross_filters": {"bq4_category": ["bq4_table", "bq4_high_now"]}},
+     "rows": [["md"]], "md_height": 13, "tab_md_height": 6,
+     # The result and the check of the models share the first tab; the methods are in the charts' descriptions (⋮ menu).
+     "tabs": [{"title": "1. Kết quả và độ chính xác",
+               "rows": [["bq4_best_auc", "bq4_ratio", "bq4_depth", "bq4_high_now"], ["bq4_map", "bq4_category"],
+                        ["bq4_deciles", "bq4_models", "bq4_roc"], ["bq4_signs", "bq4_depths"], ["bq4_table"]]},
+              {"title": "2. Kiểm tra một tin",
+               "rows": [["bq4_one_card", "bq4_one_gauge", "bq4_one_decile"], ["bq4_one_factors", "bq4_one_peer", "bq4_one_history"]]},
+              {"title": "3. Chi tiết kiểm chứng", "rows": [["bq4_sites", "bq4_gains"], ["bq4_importance"], ["bq4_model_table"]]}],
+     # A colour of the type bars (one advice) narrows the dots and the listing table to it.
+     "cross_filters": {"bq4_category": ["bq4_map", "bq4_table"]}},
     {"slug": "tlcn-loi-rao", "title": "Phụ lục – Lời rao có nói thật không? “Gấp”, “ngộp”, “giá rẻ” so với chính giá chào của tin",
      "rows": [["md"]],
      "tabs": [{"title": "Kiểm tra tin bạn đang xem",
@@ -1668,38 +1831,14 @@ DASHBOARDS = [
 # The charts are the same objects, so each chart belongs to its page and to this dashboard.
 COMBINED = {"slug": COMBINED_SLUG, "title": "Phân tích tổng hợp – Hành trình người mua nhà",
             "tabs": [(slug, label) for slug, label in JOURNEY if slug != "tlcn-loi-rao"]}  # the claims appendix stays on its own page
-_F = dict(_RT["facts"])
-_W = REPRICE.get("test_windows", [])
-_AUC = [r["roc_auc"] for w in _W for n, r in w["models"].items() if not n.startswith("Luật")]
-_AUC_RANGE = f"{min(_AUC, default=0):.2f}–{max(_AUC, default=0):.2f}".replace(".", ",")
 DASHBOARD_TEXTS = {
-    "reprice_one": ("#### Tin bạn đang xem có dễ bị hạ giá không?\n"
-                    "<small style='color:#6b6b6b'><b>Tìm tin của bạn:</b> 1) chọn Tỉnh/thành, Quận/huyện, Loại hình ở thanh lọc bên trái; "
-                    "2) mở ô <b>“Tin bạn đang xem”</b>: mỗi dòng ghi <i>diện tích · giá · loại hình · khu vực · sàn và số tin</i> – gõ diện tích "
-                    "(vd 65 m²) hoặc dãy số ở cuối link tin (Batdongsan: số sau chữ “pr”; Guland: số cuối link) để tìm nhanh; 3) bấm “Mở tin gốc” trong thẻ kết luận "
-                    "để chắc đúng tin. Chỉ có tin Batdongsan và Guland mà hệ thống đã theo dõi giá qua nhiều lần crawl (lần gần nhất 20/11/2026). "
-                    "Mở sẵn một ví dụ. Mô hình học máy đã học từ hàng chục nghìn lần thấy tin rao xem tin nào sau đó bị hạ giá chào trong 14 ngày; "
-                    "xếp hạng 90 nghĩa là tin này dễ bị hạ hơn 90% tin đang rao.</small>"),
-    "reprice": ("#### Tin đang rao: mức khả năng bị hạ giá và điều gì đi kèm việc hạ giá\n"
-                "<small style='color:#6b6b6b'>Mức của mỗi tin theo xếp hạng của mô hình: 20% tin điểm cao nhất là “Cao”, 30% kế tiếp là “Trung bình”, "
-                f"còn lại là “Thấp”. 🟢 Cao: khoảng {_vpct(_F.get('cao_bds'), 0)} tin Batdongsan ở mức này tự hạ giá trong 14 ngày – có thể chờ hoặc trả thấp hơn. "
-                f"🔴 Thấp: chỉ khoảng {_vpct(_F.get('thap_bds'), 0)} – nếu giá đã hợp lý (Bước 3) và bạn ưng thì nên thương lượng ngay. "
-                "Các biểu đồ “(Cố định)” là tỷ lệ hạ giá thật đã quan sát, không phải dự đoán. "
-                "Phần lớn tin Batdongsan không ghi quận/huyện nên trang này xem theo loại hình.</small>"),
-    "reprice_check": ("#### Mô hình học máy chính xác đến đâu? Học trên quá khứ, kiểm tra trên tương lai\n"
-                      "<small style='color:#6b6b6b'>Ba mô hình (hồi quy logistic, rừng ngẫu nhiên, gradient boosting) và hai luật đơn giản cùng "
-                      "xếp hạng các tin theo khả năng bị hạ giá. Mỗi lần kiểm tra, mô hình chỉ học từ các lần crawl trước đó rồi đoán cho các lần crawl "
-                      "sau, nên không nhìn thấy trước kết quả. <b>ROC AUC</b>: lấy ngẫu nhiên một tin bị hạ và một tin không bị hạ, mô hình xếp đúng tin bị "
-                      "hạ lên trên bao nhiêu phần trăm số lần (0,5 = đoán mò). Khoảng tin cậy 95% lấy bằng bootstrap theo tin. "
-                      "Bài toán tương tự: Grybauskas, Pilinkienė và Stundžienė (2021) so 15 mô hình học máy để đoán tin rao nào điều chỉnh giá "
-                      "(18.992 tin ở Vilnius); Knight (2002): tin rao càng cao càng dễ phải hạ giá. "
-                      f"Giới hạn: mô hình phân biệt ở mức vừa phải (ROC AUC {_AUC_RANGE}); một phần lớn đến từ sàn đăng tin.</small>"),
     "tool": ("#### Kiểm tra giá một căn bạn đang cân nhắc mua\n"
              "<small style='color:#6b6b6b'>Căn đó ở đâu cũng được: một tin bạn thấy trên Batdongsan, Chợ Tốt, Facebook, hay căn môi giới giới thiệu – "
              "không cần có trong dữ liệu, công cụ chỉ cần hai con số của căn. 1) Chọn tỉnh, quận (nên chọn để so sát hơn) và loại hình ở thanh lọc. "
              f"2) Gõ <b>diện tích</b> và <b>giá chào</b> của căn vào hai ô \"Căn cần kiểm tra\" (mở sẵn số ví dụ {TOOL_DEFAULT['dt_can_xem']} m², "
              f"{TOOL_DEFAULT['gia_can_xem_ty']} tỷ). "
-             f"Trino lấy các tin cùng loại hình, cùng khu vực, diện tích ±{TOOL_AREA_TOLERANCE:.0%} và so giá/m² ngay khi bạn nhập.</small>"),
+             f"Trino lấy các tin cùng loại hình, cùng khu vực, diện tích ±{TOOL_AREA_TOLERANCE:.0%} và so giá/m² ngay khi bạn nhập. "
+             "3) Ở TP.HCM, chọn thêm <b>phường mới</b> và <b>tên đường</b> để so với bảng giá đất Nhà nước.</small>"),
     "claim_tool": ("#### Tin bạn đang xem ghi “gấp”, “ngộp”, “giá rẻ”… – giá có khớp với lời rao không?\n"
                    "<small style='color:#6b6b6b'>1) Chọn tỉnh, quận và loại hình. 2) Nhập <b>diện tích</b> và <b>giá chào</b> của tin. "
                    "3) Chọn <b>lời ghi trong tiêu đề</b> tin đó. Trino so giá/m² của tin với các tin cùng loại hình, cùng khu vực, "
@@ -1710,7 +1849,7 @@ DASHBOARD_TEXTS = {
                     "là tác động của lời rao. Lời rao đọc từ tiêu đề bằng biểu thức chính quy; một tin có thể ghi nhiều lời. "
                     "Lọc theo tỉnh, loại hình, sàn ở mục \"(bảng kiểm)\" trên thanh lọc.</small>"),
 }
-TEXT_HEIGHTS = {"reprice_one": 20, "tool": 16, "reprice": 20, "reprice_check": 24}  # grid units of the longer texts
+TEXT_HEIGHTS = {"tool": 16}  # grid units of the longer texts
 # Overview charts that follow the province / type filters (the others are fixed comparisons).
 OV_FILTERED = ["ov_listings", "ov_median_m2", "ov_gradient", "ov_card", "ov_map", "ov_ring"]
 # BQ1: every chart but the heatmap (which spans every budget) follows the typed ranges; the
@@ -1718,13 +1857,14 @@ OV_FILTERED = ["ov_listings", "ov_median_m2", "ov_gradient", "ov_card", "ov_map"
 BQ1_LIVE = ["bq1_listings", "bq1_center", "bq1_spread", "bq1_dominated", "bq1_card", "bq1_map", "bq1_distance", "bq1_frontier",
             "bq1_pairs", "bq1_table"]
 BQ1_BY_DISTRICT = ["bq1_listings", "bq1_dominated", "bq1_map", "bq1_distance", "bq1_frontier", "bq1_pairs", "bq1_table"]
-TOOL_CHARTS = ["tool_n", "tool_median", "tool_gauge", "tool_card", "tool_hist", "tool_bins", "tool_table"]
+TOOL_LAND = ["tool_land", "tool_refs", "tool_card"]
+TOOL_CHARTS = ["tool_n", "tool_median", "tool_land", "tool_refs", "tool_gauge", "tool_card", "tool_hist", "tool_bins", "tool_table"]
 CLAIM_TOOL = ["claim_tool_n", "claim_tool_med", "claim_tool_card", "claim_tool_bars", "claim_tool_dist", "claim_tool_table"]
-BQ4_LIVE = ["bq4_high_now", "bq4_category", "bq4_table"]
-# The place / type / site filters narrow the "Tin bạn đang xem" list; scoping them to the tab-1 charts of the listing
-# dataset keeps them on the filter bar of tab 1 too.
+BQ4_LIVE = ["bq4_high_now", "bq4_map", "bq4_category", "bq4_depths", "bq4_table"]
+# The place / type / site filters narrow the "Tin bạn đang xem" list; scoping them to the tab-2 charts of the listing
+# dataset keeps them on the filter bar of tab 2 too.
 BQ4_PLACE = BQ4_LIVE + ["bq4_one_gauge", "bq4_one_card"]
-BQ4_ONE = ["bq4_one_gauge", "bq4_one_card", "bq4_one_factors", "bq4_one_history"]
+BQ4_ONE = ["bq4_one_gauge", "bq4_one_card", "bq4_one_decile", "bq4_one_factors", "bq4_one_peer", "bq4_one_history"]
 CLAIM_STUDY = ["claim_n", "claim_share", "claim_spread", "claim_card", "claim_gap", "claim_heat", "claim_table", "claim_examples"]
 # BQ3 filter scopes. Listing charts follow every filter; bq3_types compares every type and
 # size for the chosen place, budget and road km; bq3_rings spans every budget and distance;
@@ -1759,6 +1899,10 @@ NATIVE_FILTERS = {
          "help": "Diện tích của căn bạn đang cân nhắc: ghi trên tin rao (sàn nào cũng được) hoặc do môi giới báo. Không cần căn có trong dữ liệu."},
         {"label": "Căn cần kiểm tra – gõ giá chào (tỷ đồng)", "column": "gia_can_xem_ty", "type": "range", "single": "exact", "dataset": "input_bounds",
          "default": TOOL_DEFAULT["gia_can_xem_ty"], "charts": TOOL_CHARTS, "help": "Giá người bán chào cho căn đó, tỷ đồng."},
+        {"label": "Căn cần kiểm tra – phường mới (tra giá đất)", "column": "phuong_gia_dat", "dataset": "land_streets", "charts": TOOL_LAND,
+         "help": "Phường, xã theo tên mới từ 01/7/2025. Để trống thì dùng giá đất trung vị của các căn tương đồng."},
+        {"label": "Căn cần kiểm tra – tên đường (tra giá đất)", "column": "duong_gia_dat", "dataset": "land_streets", "parent": "phuong_gia_dat",
+         "charts": TOOL_LAND, "help": "Chọn phường trước. Tên đường như trong bảng giá đất TP.HCM 2026."},
     ],
     "tlcn-bq3": [
         {"label": "Nơi làm/học", "column": "noi_den", "dataset": "bq3_filters", "default": BQ3_DEFAULT["noi_den"],
@@ -1795,19 +1939,19 @@ NATIVE_FILTERS = {
     ],
     "tlcn-bq4": [
         {"label": "Tỉnh/thành", "column": "province_name", "dataset": "reprice_listing", "default": HCM, "charts": BQ4_PLACE,
-         "help": "Thu hẹp danh sách “Tin bạn đang xem” và các biểu đồ ở tab 2."},
+         "help": "Lọc các tin đang rao và thu hẹp danh sách “Tin bạn đang xem”."},
         {"label": "Quận/huyện", "column": "district_name", "dataset": "reprice_listing", "parent": "province_name", "charts": BQ4_PLACE,
          "help": "Phần lớn tin Batdongsan không ghi quận/huyện: chọn quận thì chỉ còn tin có ghi quận."},
         {"label": "Loại hình", "column": "category_label", "dataset": "reprice_listing", "charts": BQ4_PLACE},
         {"label": "Sàn", "column": "source", "dataset": "reprice_listing", "charts": BQ4_PLACE},
-        {"label": "Tin bạn đang xem (tab 1)", "column": "ma_tin", "dataset": "reprice_listing", "charts": BQ4_ONE,
+        {"label": "Tin bạn đang xem", "column": "ma_tin", "dataset": "reprice_listing", "charts": BQ4_ONE,
          "parent": ["province_name", "district_name", "category_label", "source"],
          "default_sql": (f"SELECT {TIN_LABEL} FROM {G}.fact_listing f JOIN {G}.dim_location l ON l.location_key = f.location_key "
                          f"JOIN {G}.dim_property_category c ON c.property_category_key = f.property_category_key "
                          f"WHERE f.source_id = '{REPRICE.get('example_listing', '')}'"),
          "help": "Mỗi dòng: diện tích · giá · loại hình · khu vực · sàn và số tin. Gõ diện tích (vd 65 m²) hoặc dãy số ở cuối link tin "
                  "(Batdongsan: số sau chữ “pr”) để tìm. Chỉ có tin Batdongsan và Guland đã theo dõi giá qua nhiều lần crawl."},
-        {"label": "Khả năng hạ giá (tab 2)", "column": "muc_kha_nang", "dataset": "reprice_listing", "charts": ["bq4_table"]},
+        {"label": "Gợi ý", "column": "hanh_dong", "dataset": "reprice_listing", "charts": ["bq4_map", "bq4_table"]},
     ],
     "tlcn-chat-luong": [("Nguồn", "source")],
 }
@@ -1877,6 +2021,7 @@ class Superset:
 DATASET_COLUMNS: dict[str, set[str]] = {}
 # Table headers: Superset shows a column's verbose name.
 COLUMN_LABELS = {
+    "phuong_moi": "Phường/xã mới", "gia_dat_tr": "Giá đất mặt tiền (tr/m²)", "ty_le_gia_dat": "Giá chào / giá đất (lần)", "muc_khop": "Tra giá đất",
     "district_name": "Quận/huyện", "title": "Tiêu đề tin", "gia_ty": "Giá (tỷ)", "area": "m²", "gia_m2_tr": "Giá/m² (triệu)",
     "rooms": "Phòng ngủ", "ad_url": "Link tin", "khu_vuc": "Khu vực", "uoc_tinh_tr": "Ước tính/m² (triệu)",
     "chenh_uoc_tinh_pct": "Lệch so với ước tính (%)", "p25_nhom_tr": "P25 nhóm (tr/m²)", "p75_nhom_tr": "P75 nhóm (tr/m²)",
@@ -1900,7 +2045,7 @@ COLUMN_LABELS = {
     "loi_rao": "Lời rao trong tiêu đề", "nhom_loi": "Nhóm tin", "median_nhom_tr": "Median nhóm cùng sàn (tr/m²)",
     "chenh_nhom_pct": "Giá/m² so với median nhóm (%)", "re_hon_nhom_pct": "Rẻ hơn nhóm (%)", "n_nhom": "Số tin trong nhóm",
     "khoang_dt": "Khoảng diện tích", "so_sanh": "So sánh",
-    "muc_kha_nang": "Khả năng hạ giá trong 14 ngày", "xep_hang_pct": "Xếp hạng (0–100)", "so_lan_ha": "Đã hạ giá (lần)",
+    "muc_kha_nang": "Khả năng hạ giá trong 14 ngày", "hanh_dong": "Gợi ý", "xep_hang_pct": "Xếp hạng dễ hạ giá (0–100)", "so_lan_ha": "Đã hạ giá (lần)",
     "doi_gia_pct": "Giá đã đổi từ lần đầu thấy (%)", "ngay_dang_uoc": "Đăng khoảng (ngày trước)", "lan": "Lần kiểm tra",
     "mo_hinh": "Mô hình / luật", "auc": "ROC AUC", "auc_lo": "KTC 95% – dưới", "auc_hi": "KTC 95% – trên", "pr_auc": "PR AUC",
     "brier": "Brier", "top10": "Hạ giá trong 10% tin xếp cao nhất", "ty_le_ha_kiem_tra": "Hạ giá chung (tập kiểm tra)",
@@ -2006,7 +2151,8 @@ def chart_params(spec: dict, dataset_id: int) -> tuple[dict, dict]:
                   "xAxisFormat": spec.get("x_format", "SMART_NUMBER"), "y_axis_format": spec.get("y_format", "SMART_NUMBER"),
                   # Axes fit the data (a 3–5 tỷ range would otherwise sit at the top of a 0–5 axis).
                   "tooltipSizeFormat": ",.0f", "truncateXAxis": True, "truncateYAxis": True,
-                  "xAxisBounds": [None, None], "y_axis_bounds": [None, None],
+                  "xAxisBounds": spec.get("x_bounds", [None, None]), "y_axis_bounds": [None, None],
+                  **({"xAxisLabelInterval": spec["x_step"]} if spec.get("x_step") else {}),  # this chart passes it on as the tick step
                   **({"orderby": [order], "order_desc": False} if order else {}),
                   **({"series": spec["series"]} if series else {})}
         query = {"columns": [spec["entity"], *series], "metrics": [spec["x_metric"], spec["y_metric"], spec["size_metric"]],
@@ -2048,12 +2194,21 @@ def chart_params(spec: dict, dataset_id: int) -> tuple[dict, dict]:
                   "x_axis_sort": metrics[0]["label"] if sort_metric and not spec.get("groupby") else spec["x"],
                   # Horizontal bars draw bottom-up: ascending puts the largest on top.
                   "x_axis_sort_asc": horizontal if sort_metric and not spec.get("groupby") else not horizontal,
+                  # "sort_sum": with coloured groups, order the categories by their total instead of by name.
+                  **({"x_axis_sort": "sum", "x_axis_sort_asc": horizontal} if spec.get("sort_sum") else {}),
+                  **({"xAxisLabelInterval": "0"} if spec.get("all_labels") else {}),
                   "sort_series_type": "name", "sort_series_ascending": True,
-                  "y_axis_format": fmt, "truncateXAxis": True, "x_axis_title": "", "y_axis_title": "",
-                  "zoomable": False, "minorTicks": False, "markerEnabled": True, "markerSize": 7,
+                  "y_axis_format": fmt, "truncateXAxis": True, "x_axis_title": spec.get("x_title", ""), "y_axis_title": "", "x_axis_title_margin": 30 if spec.get("x_title") else 0,
+                  "zoomable": False, "minorTicks": False, "markerEnabled": spec.get("markers", True), "markerSize": 7,
                   "xAxisLabelRotation": spec.get("rotate", 0),
                   "y_axis_bounds": spec.get("bounds", [None, None]), "truncateYAxis": spec.get("truncate_y", False),
                   **({"legendMargin": spec["legend_margin"]} if spec.get("legend_margin") else {})}
+        if spec.get("baseline") and spec["baseline"][0] is not None:  # a dashed reference line: (value, name)
+            value, name = spec["baseline"]
+            params["annotation_layers"] = [{
+                "annotationType": "FORMULA", "name": name, "value": str(value), "style": "dashed", "width": 2, "color": "#8c8c8c", "opacity": "",
+                "show": True, "showLabel": False, "showMarkers": False, "hideLine": False, "sourceType": "", "overrides": {}, "titleColumn": "",
+                "descriptionColumns": [], "timeColumn": "", "intervalEndColumn": ""}]
         query = {"columns": [spec["x"], *spec.get("groupby", [])], "metrics": metrics, "row_limit": spec.get("limit", 1000),
                  "orderby": [[metrics[0], False]] if sort_metric else [[spec["x"], True]], "extras": extras}
         if spec.get("limit"):
@@ -2402,7 +2557,7 @@ def main() -> None:
         context = {"datasource": {"id": ds_id, "type": "table"}, "force": True, "queries": [query],
                    "form_data": params, "result_format": "json", "result_type": "full"}
         cid = api.call("POST", "chart/", json={
-            "slice_name": spec["name"], "viz_type": params["viz_type"], "datasource_id": ds_id, "datasource_type": "table",
+            "slice_name": spec["name"], "description": spec.get("desc", ""), "viz_type": params["viz_type"], "datasource_id": ds_id, "datasource_type": "table",
             "params": json.dumps(params), "query_context": json.dumps(context)})["id"]
         chart_ids[spec["key"]], specs_by_id[cid] = cid, spec
         # POST the saved context, as a dashboard does: its first query carries the filters the Jinja datasets read.
@@ -2439,10 +2594,11 @@ def main() -> None:
                     **cross_filter_metadata(ids, links)}
         dash_id = api.call("POST", "dashboard/", json={
             "dashboard_title": dash["title"], "slug": dash["slug"], "published": True,
-            "position_json": json.dumps(position_json(rows, specs_by_id, insights[dash["slug"]]["markdown"], tabs)),
+            "position_json": json.dumps(position_json(rows, specs_by_id, insights[dash["slug"]]["markdown"], tabs, dash.get("md_height", 27))),
             "json_metadata": json.dumps(metadata)})["id"]
         home.update({cid: dash_id for cid in ids})
         parts[dash["slug"]] = {"rows": rows, "tabs": tabs, "ids": ids, "links": links,
+                               "md_height": dash.get("tab_md_height", 20),
                                "filters": metadata["native_filter_configuration"]}
         filters = metadata["native_filter_configuration"]
         dashboards.append({"title": dash["title"], "url": f"{BASE}/superset/dashboard/{dash['slug']}/", "charts": len(ids),
@@ -2455,7 +2611,7 @@ def main() -> None:
 
     # Combined dashboard: one top tab per page; each page's filters and cross-filters keep their own charts in scope,
     # so a filter shows (and acts) only on its page's tab.
-    sections = [{"title": label, "markdown": insights[slug]["body"], "md_height": 20, "rows": parts[slug]["rows"], "tabs": parts[slug]["tabs"]}
+    sections = [{"title": label, "markdown": insights[slug]["body"], "md_height": parts[slug]["md_height"], "rows": parts[slug]["rows"], "tabs": parts[slug]["tabs"]}
                 for slug, label in COMBINED["tabs"]]
     all_ids = [cid for slug, _ in COMBINED["tabs"] for cid in parts[slug]["ids"]]
     combined_filters = [{**f, "scope": {"rootPath": ["ROOT_ID"], "excluded": [c for c in all_ids if c not in f["chartsInScope"]]}}
@@ -2465,7 +2621,7 @@ def main() -> None:
                 **cross_filter_metadata(all_ids, {k: v for slug, _ in COMBINED["tabs"] for k, v in parts[slug]["links"].items()})}
     combined_id = api.call("POST", "dashboard/", json={
         "dashboard_title": COMBINED["title"], "slug": COMBINED["slug"], "published": True,
-        "position_json": json.dumps(position_json([["md"]], specs_by_id, combined_header(), sections, md_height=16)),
+        "position_json": json.dumps(position_json([["md"]], specs_by_id, combined_header(), sections, md_height=8)),
         "json_metadata": json.dumps(metadata)})["id"]
     for cid, dash_id in home.items():  # a chart sits on its own page and, if its page is a tab there, on the combined one
         api.call("PUT", f"chart/{cid}", json={"dashboards": [dash_id, combined_id] if cid in all_ids else [dash_id]})

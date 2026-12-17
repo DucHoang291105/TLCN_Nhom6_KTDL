@@ -11,14 +11,14 @@ if str(ROOT) not in sys.path:
 
 from src.gold.build_listing_lifecycle import CRAWL_SOURCES, calendar_from_audit
 from src.gold.land_price_rules import (
-    ELIGIBLE_CATEGORIES, ELIGIBLE_PROVINCES, classify_land_price_ratio,
-    extract_street_from_address, load_land_price_thresholds, load_ward_mapping, normalize_vn_key,
+    ELIGIBLE_CATEGORIES, ELIGIBLE_PROVINCES, LandPriceLookup, classify_land_price_ratio,
+    load_land_price_thresholds, load_ward_mapping,
 )
 from src.gold.listing_check_rules import RULE_VERSION, evaluate_check, observation_gap, price_delta, top_shap
 
 WARD_MAPPING_PATH = ROOT / "config/hcm_ward_mapping_2025.csv"
 LAND_THRESHOLDS_PATH = ROOT / "config/land_price_thresholds.json"
-LAND_PRICE_FIELDS = ("land_ref_price_per_m2", "land_ref_level", "land_price_ratio", "land_price_flag")
+LAND_PRICE_FIELDS = ("land_ref_price_per_m2", "land_ref_level", "land_ref_ward", "land_price_ratio", "land_price_flag")
 
 
 FACT_FIELDS = (
@@ -178,76 +178,31 @@ def land_price_projection(spark, fact, location, dim_category, land_ref, current
             "source_id",
             F.lit(None).cast("double").alias("land_ref_price_per_m2"),
             F.lit("KHONG").cast("string").alias("land_ref_level"),
+            F.lit(None).cast("string").alias("land_ref_ward"),
             F.lit(None).cast("double").alias("land_price_ratio"),
             F.lit(None).cast("string").alias("land_price_flag"),
         )
 
     addr_col = current_listings.select("source_id", "address") if "address" in current_listings.columns else fact.select("source_id", F.lit(None).cast("string").alias("address"))
-    norm_udf = F.udf(normalize_vn_key, "string")
-    street_udf = F.udf(extract_street_from_address, "string")
-    mapping_df = spark.createDataFrame(
-        [(r["old_district_norm"], r["old_ward_norm"], r["new_ward_norm"]) for r in mapping_rows],
-        "old_district_norm string, old_ward_norm string, new_ward_norm string",
-    )
+    # The gazette has about 11,000 rows, so the whole lookup fits in the UDF.
+    price_rows = [tuple(row) for row in land_ref.select("ward_name", "street_name", "residential_price_vnd_m2").collect()]
+    lookup = LandPriceLookup(mapping_rows, price_rows)
 
-    res_land = land_ref.filter("residential_price_vnd_m2 IS NOT NULL AND residential_price_vnd_m2 > 0")
-    street_ref = (
-        res_land.groupBy("ward_name_norm", "street_name_norm")
-        .agg(F.percentile_approx("residential_price_vnd_m2", 0.5).cast("double").alias("street_ref_price"))
-    )
-    ward_ref = (
-        res_land.groupBy("ward_name_norm")
-        .agg(F.percentile_approx("residential_price_vnd_m2", 0.5).cast("double").alias("ward_ref_price"))
-    )
-    district_ref = (
-        mapping_df.filter("old_district_norm <> ''")
-        .select("old_district_norm", F.col("new_ward_norm").alias("ward_name_norm"))
-        .distinct()
-        .join(res_land.select("ward_name_norm", "residential_price_vnd_m2"), "ward_name_norm", "inner")
-        .groupBy("old_district_norm")
-        .agg(F.percentile_approx("residential_price_vnd_m2", 0.5).cast("double").alias("district_ref_price"))
-    )
-    ward_map = (
-        mapping_df.filter("old_ward_norm <> ''")
-        .groupBy("old_district_norm", "old_ward_norm")
-        .agg(F.min("new_ward_norm").alias("mapped_ward_norm"))
-    )
+    def resolve(district, ward, address):
+        found = lookup.resolve(district, ward, address)
+        return found["price"], found["level"], found["ward"]
 
+    resolve_udf = F.udf(resolve, "struct<price:double,level:string,ward:string>")
     eligible = (
         F.col("province_name_model").isin(*ELIGIBLE_PROVINCES)
         & F.col("model_category").isin(*ELIGIBLE_CATEGORIES)
     )
     enriched = (
         base.join(addr_col, "source_id", "left")
-        .withColumn("_eligible", eligible)
-        .withColumn("old_district_norm", norm_udf("district_name_model"))
-        .withColumn("old_ward_norm", norm_udf("ward"))
-        .withColumn("street_name_norm", street_udf("address"))
-        .join(F.broadcast(ward_map), ["old_district_norm", "old_ward_norm"], "left")
-        .join(
-            F.broadcast(street_ref.withColumnRenamed("ward_name_norm", "mapped_ward_norm")),
-            ["mapped_ward_norm", "street_name_norm"],
-            "left",
-        )
-        .join(
-            F.broadcast(ward_ref.withColumnRenamed("ward_name_norm", "mapped_ward_norm")),
-            "mapped_ward_norm",
-            "left",
-        )
-        .join(F.broadcast(district_ref), "old_district_norm", "left")
-        .withColumn(
-            "land_ref_level",
-            F.when(~F.col("_eligible"), F.lit("KHONG"))
-            .when(F.col("street_ref_price").isNotNull(), F.lit("DUONG"))
-            .when(F.col("ward_ref_price").isNotNull(), F.lit("PHUONG"))
-            .when(F.col("district_ref_price").isNotNull(), F.lit("QUAN"))
-            .otherwise(F.lit("KHONG")),
-        )
-        .withColumn(
-            "land_ref_price_per_m2",
-            F.when(~F.col("_eligible"), F.lit(None).cast("double"))
-            .otherwise(F.coalesce("street_ref_price", "ward_ref_price", "district_ref_price")),
-        )
+        .withColumn("_ref", F.when(eligible, resolve_udf("district_name_model", "ward", "address")))
+        .withColumn("land_ref_price_per_m2", F.col("_ref.price"))
+        .withColumn("land_ref_level", F.coalesce("_ref.level", F.lit("KHONG")))
+        .withColumn("land_ref_ward", F.col("_ref.ward"))
         .withColumn(
             "land_price_ratio",
             F.when(

@@ -54,3 +54,13 @@ def test_label_counts_cuts_of_1_to_50_percent_and_known_outcomes_only():
     a = df[df["source_id"] == "batdongsan_1"].sort_values("snapshot_date")
     assert a["prior_cuts"].tolist() == [0, 1, 1, 1, 1, 1]
     assert a["days_since_change"].tolist() == [-1, 0, 4, 8, 12, 16]
+
+
+def test_scores_of_the_forest_are_summed_in_one_thread():
+    pytest.importorskip("pandas")
+    pytest.importorskip("sklearn")
+    from src.quality.bq4_reprice_model import models, repeatable
+
+    for name, model in models().items():
+        assert repeatable(model) is model
+        assert model.steps[-1][1].get_params().get("n_jobs", 1) in (1, None), name

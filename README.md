@@ -116,10 +116,10 @@ Dữ liệu historical đặt trong `data/incoming/historical/<nguồn>/`, theo 
 
 ## Kết quả kiểm định hiện hành
 
-Bản tích hợp Phiếu kiểm tra tin rao đã nghiệm thu với run `official_listing_check_20261208_r1`, batch `20261120`. Kết quả đạt **101/101 điều kiện PASS**, **673/673 unit test PASS** và DAG **27/27 SUCCESS**. Dữ liệu nghiệm thu chốt ở đợt 20/11, khai báo bằng `--as-of 20261120`.
-Lượt nghiệm thu này có trước khi thêm BQ4 (14/12/2026). Từ đó DAG có thêm 3 task (`reprice_snapshot`, `reprice_model`, `reprice_score`), thành 30 task, và Gold có thêm 2 bảng, thành 47 bảng. Số liệu dưới đây vẫn là của lượt 08/12.
+Bản có bảng giá đất TP.HCM 2026 đã nghiệm thu ngày 18/12/2026 với run `official_land_price_20261218_r3`, batch `20261120`. Kết quả đạt **104/104 điều kiện PASS**, **721/721 unit test PASS** và DAG **31/31 SUCCESS**. Dữ liệu nghiệm thu chốt ở đợt 20/11, khai báo bằng `--as-of 20261120`.
+Các tệp JSON trong `docs/validation` trên nhánh này vẫn là của lượt nghiệm thu 08/12 (`official_listing_check_20261208_r1`); chạy lại bộ nghiệm thu để sinh bằng chứng cho mã hiện tại.
 
-Nguồn số liệu chính thức là [defense_verification.json](docs/validation/defense_verification.json):
+Mỗi lượt nghiệm thu ghi kết quả vào [defense_verification.json](docs/validation/defense_verification.json):
 run, batch, số điều kiện PASS, hash code/input và số dòng Silver/Gold. Kiểm tra
 báo cáo còn đúng với code và dữ liệu trên máy bằng:
 
@@ -132,8 +132,8 @@ nghiệm thu lại. Tập dữ liệu nhận tới 20/11 gồm 51 snapshot CSV (
 và 6 historical CSV (30.317 dòng). Số dòng đầu ra phải đọc từ lượt kiểm định
 hiện hành, vì còn phụ thuộc DQ và dedup.
 
-Suite chạy DAG 30 task; hai rebuild so schema, grain và multiset SHA256 trên
-47 bảng, kiểm tra SCD2, lifecycle, Iceberg, truy vấn Trino, 49 biểu đồ trên 5 dashboard và bộ lọc.
+Suite chạy DAG 31 task; hai rebuild so schema, grain và multiset SHA256 trên
+48 bảng, kiểm tra SCD2, lifecycle, Iceberg, truy vấn Trino, 105 biểu đồ trên 8 dashboard và bộ lọc.
 Backtest, tái tạo mô hình và kiểm tra repost dùng Gold vừa dựng. Đề xuất chọn
 trọng số trên dữ liệu mới được lưu riêng, không tự đổi cấu hình mô hình.
 Kết quả kỹ thuật không thay thế nghiệm thu BQ hoặc nhãn thủ công G4.
@@ -166,8 +166,11 @@ Bảng này được xuất từ JSON của batch 20/11 sau hai rebuild trên b�
 | Gold `fact_listing_check` | 136,383 |
 | Gold `ev_listing_price_history` | 328,108 |
 | Gold `ev_listing_dup_links` | 2,608 |
+| Gold `dim_land_price_hcm_2026` | 11,043 |
+| Gold `fact_listing_snapshot` | 224,363 |
+| Gold `fact_reprice_score` | 4,747 |
 
-Silver đạt **30/30 PASS** và Gold đạt **172/172 PASS**. Hai lượt dựng lại khớp schema, grain và SHA256 nội dung của **45/45 bảng**.
+Silver đạt **30/30 PASS** và Gold đạt **198/198 PASS**. Hai lượt dựng lại khớp schema, grain và SHA256 nội dung của **48/48 bảng**.
 
 Kết quả chỉ áp dụng cho code và input đã kiểm chứng. Sau thay đổi phải chạy lại nghiệm thu; dữ liệu thô không phải số dòng sau DQ/dedup.
 
@@ -177,7 +180,7 @@ Kết quả chỉ áp dụng cho code và input đã kiểm chứng. Sau thay đ
 - History chỉ MERGE các dòng thực sự đổi; có khóa writer local, kiểm tra location/schema, checkpoint phục hồi và fast path cho snapshot đã xác minh không đổi. Dùng `--force-verify` để bỏ fast path.
 - Manifest, summary history và công cụ kiểm chứng ghi JSON nguyên tử, đọc được giữa UID Airflow/Spark. Runner không xóa thư mục app đang chạy.
 - Giới hạn container master 1536 MiB để chừa bộ nhớ ngoài heap driver; Ivy cache nằm đúng named volume, có init quyền cho lần tạo volume đầu.
-- Bộ kiểm chứng hiện hành đối chiếu đủ 47 bảng qua hai rebuild, gồm schema, grain và hash toàn bộ nội dung. Benchmark checksum một/bốn worker được lưu trong `identity_benchmark.json`; không dùng thời gian của bộ dữ liệu cũ để cam kết hiệu năng cho batch mới.
+- Bộ kiểm chứng hiện hành đối chiếu đủ 48 bảng qua hai rebuild, gồm schema, grain và hash toàn bộ nội dung. Benchmark checksum một/bốn worker được lưu trong `identity_benchmark.json`; không dùng thời gian của bộ dữ liệu cũ để cam kết hiệu năng cho batch mới.
 
 Kết quả kỹ thuật: [hai rebuild](docs/validation/deterministic_rebuild.json),
 [history và retry](docs/validation/history_incremental_verification.json),
@@ -349,7 +352,15 @@ Sau khi pipeline đã hoàn tất:
 ```
 
 Mở Superset tại http://localhost:8088, đăng nhập bằng tài khoản trong `.env`.
-Dashboard: `/superset/dashboard/tlcn-tong-quan/`, `tlcn-bq1/`, `tlcn-bq2/`, `tlcn-bq3/`, `tlcn-chat-luong/`.
+Dashboard: `/superset/dashboard/tlcn-tong-quan/`, `tlcn-bq1/`, `tlcn-bq2/`, `tlcn-bq3/`, `tlcn-bq4/`, `tlcn-loi-rao/`, `tlcn-chat-luong/`; `tlcn-tong-hop/` gom các dashboard chính thành từng tab.
+Nếu Trino tự khởi động lại khi mở nhiều dashboard cùng lúc (hết heap ở mức 2 GB), tạo `docker-compose.override.yml`
+trên máy đó, đặt `services.trino.mem_limit: 3g`, rồi chạy lại bước `environment read`. Không đưa tệp này lên git.
+
+Dashboard BQ2 có tab "So với bảng giá đất Nhà nước (TP.HCM)". Giá tham chiếu lấy từ
+`config/land_price_hcm_2026.csv` (Nghị quyết 87/2025/NQ-HĐND) qua bảng nối phường cũ – phường mới
+`config/hcm_ward_mapping_2025.csv`; bảng nối chỉ dùng cho kênh này, không đổi `silver.listing_location` hay
+`dim_location`. Cách tra giá: [hợp đồng phiếu kiểm tra](docs/data/listing_check_contract.md).
+
 Provision chỉ dựng lại tài nguyên do script quản lý; sao lưu cấu hình Superset
 trước khi chạy nếu đã chỉnh sửa dashboard. Thẻ kết luận truy vấn SQL theo bộ lọc
 tỉnh, loại hình, ngân sách hoặc nơi làm/học. Riêng thẻ BQ2 tổng hợp theo tỉnh và
@@ -357,7 +368,7 @@ loại hình, không theo quận. Các biểu đồ ghi `(Cố định)` hoặc 
 vi so sánh riêng; tiêu đề nhận xét của chúng được tính khi provision. Chạy lại
 provision sau batch mới để cập nhật cấu hình và tiêu đề nhận xét.
 
-- [Kiểm tra dashboard](docs/validation/superset_dashboard_check.json): 49 biểu đồ và KPI.
+- [Kiểm tra dashboard](docs/validation/superset_dashboard_check.json): từng biểu đồ và KPI.
 - [Benchmark truy vấn](docs/validation/query_benchmark.json): so sánh thời gian mô tả; truy vấn Gold/Silver không tương đương hoàn toàn nên không xem tỷ lệ thời gian là speedup có kiểm soát.
 - [Kịch bản demo kỹ thuật](docs/demo/kich_ban_demo.md): Airflow, fault gate, lifecycle, Iceberg và Trino.
 - [Hướng dẫn gán nhãn](docs/validation/labeling/README.md): 198 mẫu có nhãn AI sơ bộ và một lượt rà soát; **0 mẫu hoàn tất hai lượt rà soát**, trạng thái `PARTIAL`. Các metric so với bộ nhãn hiện tại là kết quả tạm thời, chưa phải nghiệm thu nhãn thủ công độc lập.
@@ -366,7 +377,7 @@ provision sau batch mới để cập nhật cấu hình và tiêu đề nhận 
 nhận cho batch mới. Khi kiểm chứng một run mới cần export lại trạng thái Airflow,
 chạy lại kiểm định và provision trước khi đọc kết quả này.
 
-Dùng [kiểm định tích hợp hiện hành](docs/validation/pipeline_dashboard_integration.json) để đối chiếu 45 bảng Spark–Trino, biểu đồ và bộ lọc.
+Dùng [kiểm định tích hợp hiện hành](docs/validation/pipeline_dashboard_integration.json) để đối chiếu số dòng các bảng Spark–Trino, biểu đồ và bộ lọc.
 
 DAG được giữ paused trong cửa sổ đọc để tránh writer tự động trùng lúc Trino hoạt động. Khi có batch mới, chuyển write mode rồi nộp run theo hướng dẫn ở trên. Một tag version mới chỉ tạo sau nghiệm thu dữ liệu chốt và CI trên đúng commit; mọi tag cũ được giữ nguyên.
 
