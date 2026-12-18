@@ -4,10 +4,10 @@
     "same_complete_tree_in_all_runtimes": true,
     "sha256_format": true
   },
-  "generated_at": "2026-12-08T03:57:31.553140+00:00",
+  "generated_at": "2026-12-18T12:30:26.106230+00:00",
   "fingerprints": {
-    "host": "29954c14bed287a6164141b474ad755e5c8cdadc8a795fba63c8198001dfb450",
-    "spark": "29954c14bed287a6164141b474ad755e5c8cdadc8a795fba63c8198001dfb450",
-    "airflow": "29954c14bed287a6164141b474ad755e5c8cdadc8a795fba63c8198001dfb450"
+    "host": "8977b079dfb147f3551c0b4b44839b6fc3ca9f5579daf8bc6800248c2e911958",
+    "spark": "8977b079dfb147f3551c0b4b44839b6fc3ca9f5579daf8bc6800248c2e911958",
+    "airflow": "8977b079dfb147f3551c0b4b44839b6fc3ca9f5579daf8bc6800248c2e911958"
   }
 }

@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-08T05:08:26.983935+00:00",
-  "finished_at": "2026-12-08T05:09:32.084110+00:00",
+  "started_at": "2026-12-18T13:27:49.749879+00:00",
+  "finished_at": "2026-12-18T13:28:44.650308+00:00",
   "output": "lakehouse.gold.fact_listing",
   "filter_counts": {
     "current_rows": 151740,

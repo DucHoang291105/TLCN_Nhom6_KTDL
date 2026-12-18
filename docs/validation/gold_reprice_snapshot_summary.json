@@ -1,0 +1,37 @@
+{
+  "started_at": "2026-12-18T13:36:53.163158+00:00",
+  "finished_at": "2026-12-18T13:37:29.339958+00:00",
+  "rows": 224363,
+  "listings": 98550,
+  "crawl_dates": [
+    "2026-09-22",
+    "2026-11-20"
+  ],
+  "by_source": {
+    "guland": {
+      "rows": 140393,
+      "crawl_dates": 16,
+      "numbers_per_day": 2553.71
+    },
+    "batdongsan": {
+      "rows": 83970,
+      "crawl_dates": 18,
+      "numbers_per_day": 4211.25
+    }
+  },
+  "labelled_rows": 56586,
+  "cut_rate_labelled": 0.053052,
+  "export": {
+    "file": "outputs/exports/bq4_reprice_snapshot.csv",
+    "rows": 224363,
+    "sha256": "ac4e98920da385d1f15f0c1de494a0afe22f7d45ec74a3eeb5a35b8a93a1792a",
+    "max_snapshot_date": "2026-11-20"
+  },
+  "checks": {
+    "one_row_per_listing_and_crawl": true,
+    "export_has_every_row": true,
+    "both_sites_present": true,
+    "labels_known_for_some_rows": true
+  },
+  "status": "PASS"
+}

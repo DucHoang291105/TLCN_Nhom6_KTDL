@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-08T05:24:05.500012+00:00",
+  "generated_at": "2026-12-18T13:43:48.631967+00:00",
   "method": "Compare two materialized Silver/Gold states: row count, distinct grain keys and multiset SHA256. Exclude build timestamps and the listing-check execution ID. Both files must use the same fingerprint version.",
   "fingerprint_version": "sha256_multiset_v2",
-  "tables_compared": 45,
+  "tables_compared": 48,
   "tables": [
     {
       "table": "gold.agg_amenity_premium",
@@ -152,6 +152,18 @@
       "table": "gold.dim_dq_status",
       "rows_run1": 3,
       "rows_run2": 3,
+      "rows_equal": true,
+      "keys_equal": true,
+      "grain_unique": true,
+      "grain_uniqueness_required": true,
+      "schema_equal": true,
+      "content_equal": true,
+      "excluded_columns": []
+    },
+    {
+      "table": "gold.dim_land_price_hcm_2026",
+      "rows_run1": 11043,
+      "rows_run2": 11043,
       "rows_equal": true,
       "keys_equal": true,
       "grain_unique": true,
@@ -440,6 +452,34 @@
       "schema_equal": true,
       "content_equal": true,
       "excluded_columns": []
+    },
+    {
+      "table": "gold.fact_listing_snapshot",
+      "rows_run1": 224363,
+      "rows_run2": 224363,
+      "rows_equal": true,
+      "keys_equal": true,
+      "grain_unique": true,
+      "grain_uniqueness_required": true,
+      "schema_equal": true,
+      "content_equal": true,
+      "excluded_columns": [
+        "snapshot_built_at"
+      ]
+    },
+    {
+      "table": "gold.fact_reprice_score",
+      "rows_run1": 4747,
+      "rows_run2": 4747,
+      "rows_equal": true,
+      "keys_equal": true,
+      "grain_unique": true,
+      "grain_uniqueness_required": true,
+      "schema_equal": true,
+      "content_equal": true,
+      "excluded_columns": [
+        "score_built_at"
+      ]
     },
     {
       "table": "silver.crawl_current_27",
