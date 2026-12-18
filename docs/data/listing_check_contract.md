@@ -43,7 +43,7 @@ Phiếu đọc các cột sau theo tên từ `fact_listing_price_model` và thê
   - `land_ref_level` (`string`): `DUONG`, `PHUONG`, `QUAN`, hoặc `KHONG`.
   - `land_ref_ward` (`string`): phường/xã mới dùng để tra giá. Để trống khi mức khớp là `QUAN` hoặc `KHONG`.
   - `land_price_ratio` (`double`): `price_per_m2 / land_ref_price_per_m2`.
-  - `land_price_flag` (`string`): `BELOW_STATE_PRICE` (`< 1,0×`), `LOW_OUTLIER` (`< P5`), `NORMAL`, `HIGH_OUTLIER` (`> P95`), hoặc `NULL`.
+  - `land_price_flag` (`string`): `LOW_OUTLIER` (`< P5`, kiểm tra đầu tiên), `BELOW_STATE_PRICE` (từ P5 đến `< 1,0×`, mức nhẹ vì giá tham chiếu là giá mặt tiền), `NORMAL`, `HIGH_OUTLIER` (`> P95`), hoặc `NULL`.
 - **Đối chiếu phường cũ → phường mới:** `config/hcm_ward_mapping_2025.csv` có 1.023 dòng cho 940 cặp quận cũ – phường cũ và 168 phường, xã, đặc khu mới. Nguồn là NQ 1685/NQ-UBTVQH15, kèm NQ 1278/NQ-UBTVQH15 và NQ 1111/NQ-UBTVQH14 cho tên phường cũ hơn. Cột `source`, `clause` ghi căn cứ từng dòng. `scripts/build_hcm_ward_mapping_2025.py` dựng lại file này.
 - **Phường cũ bị chia cho nhiều phường mới (78 cặp):** lần lượt chọn phường mới ghi sẵn trong địa chỉ tin, phường mới có con đường của tin trong bảng giá, rồi phường chính (`is_main = 1`, là phường mới được nhiều tin cùng phường cũ ghi nhất).
 - **Tin không ghi quận cũ:** lấy phường mới ghi sẵn trong địa chỉ. Nếu địa chỉ không ghi và tên phường vừa là phường mới vừa là phường cũ của nơi khác (ví dụ Phường Tân Thành ở Phú Mỹ và ở Quận Tân Phú), hệ thống để mức `KHONG`, không đoán.
