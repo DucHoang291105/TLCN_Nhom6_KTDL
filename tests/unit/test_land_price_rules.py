@@ -181,11 +181,14 @@ def test_ward_mapping_file_covers_all_168_new_wards_and_the_price_table():
         (None, 1.5, 8.0, None),
         (0.0, 1.5, 8.0, None),
         (-1.0, 1.5, 8.0, None),
-        (0.85, 1.5, 8.0, "BELOW_STATE_PRICE"),
-        (0.99, 0.7, 8.0, "BELOW_STATE_PRICE"),  # < 1.0x always triggers BELOW_STATE_PRICE
-        (1.2, 1.5, 8.0, "LOW_OUTLIER"),
-        (3.5, 1.5, 8.0, "NORMAL"),
-        (8.5, 1.5, 8.0, "HIGH_OUTLIER"),
+        (0.3, 0.5, 8.0, "LOW_OUTLIER"),
+        (0.6, 0.7, 8.0, "LOW_OUTLIER"),
+        (0.85, 0.5, 8.0, "BELOW_STATE_PRICE"),
+        (0.99, 0.7, 8.0, "BELOW_STATE_PRICE"),
+        (0.85, None, 8.0, "BELOW_STATE_PRICE"),
+        (1.2, 0.5, 8.0, "NORMAL"),
+        (3.5, 0.5, 8.0, "NORMAL"),
+        (8.5, 0.5, 8.0, "HIGH_OUTLIER"),
     ],
 )
 def test_classify_land_price_ratio(ratio, p5, p95, expected):

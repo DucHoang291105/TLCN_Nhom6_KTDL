@@ -1,0 +1,795 @@
+{
+  "by_frontage_in_title": {
+    "biet_thu|false": {
+      "n": 1383,
+      "p1": 0.2194,
+      "p25": 1.2601,
+      "p5": 0.5451,
+      "p50": 1.9191,
+      "p75": 2.9216,
+      "p95": 5.3274,
+      "p99": 8.0357,
+      "share_below_1": 0.1605
+    },
+    "biet_thu|true": {
+      "n": 376,
+      "p1": 0.424,
+      "p25": 1.4992,
+      "p5": 0.6667,
+      "p50": 2.15,
+      "p75": 3.2312,
+      "p95": 5.4412,
+      "p99": 10.8426,
+      "share_below_1": 0.109
+    },
+    "dat|false": {
+      "n": 2745,
+      "p1": 0.1454,
+      "p25": 0.9112,
+      "p5": 0.3145,
+      "p50": 1.3782,
+      "p75": 1.988,
+      "p95": 3.462,
+      "p99": 4.5956,
+      "share_below_1": 0.306
+    },
+    "dat|true": {
+      "n": 953,
+      "p1": 0.1554,
+      "p25": 1.0692,
+      "p5": 0.3333,
+      "p50": 1.7054,
+      "p75": 2.3656,
+      "p95": 3.7331,
+      "p99": 5.4272,
+      "share_below_1": 0.2288
+    },
+    "nha_pho|false": {
+      "n": 37363,
+      "p1": 0.2612,
+      "p25": 0.9979,
+      "p5": 0.4759,
+      "p50": 1.4396,
+      "p75": 2.0391,
+      "p95": 3.4632,
+      "p99": 5.2339,
+      "share_below_1": 0.251
+    },
+    "nha_pho|true": {
+      "n": 11446,
+      "p1": 0.5399,
+      "p25": 1.5745,
+      "p5": 0.9524,
+      "p50": 2.1087,
+      "p75": 2.8455,
+      "p95": 4.6178,
+      "p99": 7.0253,
+      "share_below_1": 0.0602
+    }
+  },
+  "cross_price_position_by_land_flag": {
+    "None|BELOW_STATE_PRICE": 101,
+    "None|HIGH_OUTLIER": 53,
+    "None|LOW_OUTLIER": 33,
+    "None|NORMAL": 613,
+    "duoi_p25|BELOW_STATE_PRICE": 5113,
+    "duoi_p25|HIGH_OUTLIER": 323,
+    "duoi_p25|LOW_OUTLIER": 2321,
+    "duoi_p25|NORMAL": 6759,
+    "khong_du_du_lieu|BELOW_STATE_PRICE": 10,
+    "khong_du_du_lieu|HIGH_OUTLIER": 4,
+    "khong_du_du_lieu|LOW_OUTLIER": 3,
+    "khong_du_du_lieu|NORMAL": 28,
+    "p25_p75|BELOW_STATE_PRICE": 3307,
+    "p25_p75|HIGH_OUTLIER": 788,
+    "p25_p75|LOW_OUTLIER": 298,
+    "p25_p75|NORMAL": 21248,
+    "tren_p75|BELOW_STATE_PRICE": 201,
+    "tren_p75|HIGH_OUTLIER": 2048,
+    "tren_p75|LOW_OUTLIER": 2,
+    "tren_p75|NORMAL": 11013
+  },
+  "distribution": {
+    "by_category": {
+      "biet_thu": {
+        "n": 1759,
+        "p1": 0.2374,
+        "p25": 1.3056,
+        "p5": 0.5804,
+        "p50": 1.9828,
+        "p75": 2.9808,
+        "p95": 5.4082,
+        "p99": 8.062,
+        "share_below_1": 0.1495
+      },
+      "dat": {
+        "n": 3698,
+        "p1": 0.1454,
+        "p25": 0.9422,
+        "p5": 0.3204,
+        "p50": 1.4456,
+        "p75": 2.1121,
+        "p95": 3.462,
+        "p99": 4.8591,
+        "share_below_1": 0.2861
+      },
+      "nha_pho": {
+        "n": 48809,
+        "p1": 0.2837,
+        "p25": 1.0952,
+        "p5": 0.5206,
+        "p50": 1.5879,
+        "p75": 2.2575,
+        "p95": 3.8172,
+        "p99": 5.8376,
+        "share_below_1": 0.2063
+      }
+    },
+    "by_category_and_match_level": {
+      "biet_thu|DUONG": {
+        "n": 671,
+        "p1": 0.3099,
+        "p25": 1.098,
+        "p5": 0.5027,
+        "p50": 1.6579,
+        "p75": 2.4687,
+        "p95": 3.9126,
+        "p99": 5.9311,
+        "share_below_1": 0.1982
+      },
+      "biet_thu|PHUONG": {
+        "n": 661,
+        "p1": 0.1886,
+        "p25": 1.3333,
+        "p5": 0.4888,
+        "p50": 1.9675,
+        "p75": 3.0042,
+        "p95": 5.7417,
+        "p99": 10.7527,
+        "share_below_1": 0.1604
+      },
+      "biet_thu|QUAN": {
+        "n": 427,
+        "p1": 0.5646,
+        "p25": 1.8182,
+        "p5": 0.9294,
+        "p50": 2.6497,
+        "p75": 3.8324,
+        "p95": 6.0483,
+        "p99": 8.5192,
+        "share_below_1": 0.0562
+      },
+      "dat|DUONG": {
+        "n": 562,
+        "p1": 0.2896,
+        "p25": 0.9859,
+        "p5": 0.5913,
+        "p50": 1.3131,
+        "p75": 1.8147,
+        "p95": 2.5986,
+        "p99": 3.5146,
+        "share_below_1": 0.2562
+      },
+      "dat|PHUONG": {
+        "n": 3015,
+        "p1": 0.1423,
+        "p25": 0.9212,
+        "p5": 0.2921,
+        "p50": 1.4608,
+        "p75": 2.148,
+        "p95": 3.462,
+        "p99": 4.8707,
+        "share_below_1": 0.2939
+      },
+      "dat|QUAN": {
+        "n": 121,
+        "p1": 0.244,
+        "p25": 1.1969,
+        "p5": 0.3894,
+        "p50": 2.0597,
+        "p75": 2.7856,
+        "p95": 3.8536,
+        "p99": 4.3689,
+        "share_below_1": 0.2314
+      },
+      "nha_pho|DUONG": {
+        "n": 22275,
+        "p1": 0.2857,
+        "p25": 1.046,
+        "p5": 0.5767,
+        "p50": 1.438,
+        "p75": 1.9905,
+        "p95": 3.1342,
+        "p99": 4.498,
+        "share_below_1": 0.2223
+      },
+      "nha_pho|PHUONG": {
+        "n": 21300,
+        "p1": 0.2862,
+        "p25": 1.1587,
+        "p5": 0.4791,
+        "p50": 1.7262,
+        "p75": 2.4691,
+        "p95": 4.1152,
+        "p99": 6.4123,
+        "share_below_1": 0.1996
+      },
+      "nha_pho|QUAN": {
+        "n": 5234,
+        "p1": 0.2326,
+        "p25": 1.1966,
+        "p5": 0.5741,
+        "p50": 1.8175,
+        "p75": 2.7391,
+        "p95": 4.6363,
+        "p99": 7.0707,
+        "share_below_1": 0.1653
+      }
+    },
+    "by_category_and_region": {
+      "biet_thu|KHAC": {
+        "n": 254,
+        "p1": 0.0713,
+        "p25": 1.5603,
+        "p5": 0.7459,
+        "p50": 2.5819,
+        "p75": 3.3118,
+        "p95": 6.8966,
+        "p99": 11.9678,
+        "share_below_1": 0.122
+      },
+      "biet_thu|NGOAI_THANH": {
+        "n": 237,
+        "p1": 0.2333,
+        "p25": 0.6839,
+        "p5": 0.3151,
+        "p50": 1.2252,
+        "p75": 2.1259,
+        "p95": 5.557,
+        "p99": 12.4008,
+        "share_below_1": 0.4051
+      },
+      "biet_thu|NOI_THANH": {
+        "n": 1268,
+        "p1": 0.3025,
+        "p25": 1.4063,
+        "p5": 0.7511,
+        "p50": 2.0062,
+        "p75": 2.9209,
+        "p95": 5.1437,
+        "p99": 6.9098,
+        "share_below_1": 0.1073
+      },
+      "dat|KHAC": {
+        "n": 775,
+        "p1": 0.0952,
+        "p25": 0.8986,
+        "p5": 0.202,
+        "p50": 1.7333,
+        "p75": 3.325,
+        "p95": 3.8392,
+        "p99": 4.8707,
+        "share_below_1": 0.3368
+      },
+      "dat|NGOAI_THANH": {
+        "n": 942,
+        "p1": 0.1423,
+        "p25": 0.517,
+        "p5": 0.2309,
+        "p50": 1.1326,
+        "p75": 2.0316,
+        "p95": 3.6963,
+        "p99": 5.2362,
+        "share_below_1": 0.4628
+      },
+      "dat|NOI_THANH": {
+        "n": 1981,
+        "p1": 0.2956,
+        "p25": 1.118,
+        "p5": 0.6154,
+        "p50": 1.4794,
+        "p75": 1.9256,
+        "p95": 2.8778,
+        "p99": 3.8536,
+        "share_below_1": 0.1822
+      },
+      "nha_pho|KHAC": {
+        "n": 6212,
+        "p1": 0.3454,
+        "p25": 0.988,
+        "p5": 0.4588,
+        "p50": 1.7941,
+        "p75": 2.8804,
+        "p95": 5.147,
+        "p99": 8.625,
+        "share_below_1": 0.2523
+      },
+      "nha_pho|NGOAI_THANH": {
+        "n": 2486,
+        "p1": 0.2421,
+        "p25": 0.8796,
+        "p5": 0.4186,
+        "p50": 1.6341,
+        "p75": 2.8241,
+        "p95": 5.2674,
+        "p99": 9.1036,
+        "share_below_1": 0.2868
+      },
+      "nha_pho|NOI_THANH": {
+        "n": 40111,
+        "p1": 0.2751,
+        "p25": 1.1099,
+        "p5": 0.5637,
+        "p50": 1.5659,
+        "p75": 2.1745,
+        "p95": 3.475,
+        "p99": 4.9204,
+        "share_below_1": 0.1942
+      }
+    }
+  },
+  "flag_counts_with_current_thresholds": {
+    "BELOW_STATE_PRICE": 8732,
+    "HIGH_OUTLIER": 3216,
+    "LOW_OUTLIER": 2657,
+    "NORMAL": 39661
+  },
+  "manual_check_sample": [
+    {
+      "ad_url": "https://mogi.vn/quan-5/mua-nha-hem-ngo/nha-dep-tran-phu-quan-5-28m2-1t2l-gia-2-ty-890-id22737956",
+      "district_name_model": "Quận 5",
+      "land_price_flag": "BELOW_STATE_PRICE",
+      "land_price_ratio": 0.6439,
+      "land_ref_level": "DUONG",
+      "land_ref_price_per_m2": 160300000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 103214285.7143,
+      "source_id": "mogi_22737956",
+      "title": "Nhà đẹp Trần Phú Quận 5 28m2 1T2L giá 2 tỷ 890",
+      "ward": "Phường 7"
+    },
+    {
+      "ad_url": "https://mogi.vn/quan-1/mua-nha-mat-tien-pho/ban-nha-can-goc-gia-re-quan-1-ban-nha-115-15-tran-dinh-xu-q-1-id22740251",
+      "district_name_model": "Quận 1",
+      "land_price_flag": "BELOW_STATE_PRICE",
+      "land_price_ratio": 0.9987,
+      "land_ref_level": "DUONG",
+      "land_ref_price_per_m2": 185800000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 185555555.5556,
+      "source_id": "mogi_22740251",
+      "title": "Bán nhà căn góc giá rẻ Quận 1 Bán nhà 115/15 Trần Đình Xu Q.1",
+      "ward": "Phường Nguyễn Cư Trinh"
+    },
+    {
+      "ad_url": "https://guland.vn/post/ban-nha-le-van-sy-phu-nhuan-5x206m-duong-vip-gia-141-ty-2370435",
+      "district_name_model": "Quận Phú Nhuận",
+      "land_price_flag": "BELOW_STATE_PRICE",
+      "land_price_ratio": 0.6399,
+      "land_ref_level": "DUONG",
+      "land_ref_price_per_m2": 198500000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 127027027.027,
+      "source_id": "guland_2370435",
+      "title": "Bán nhà Lê Văn Sỹ, Phú Nhuận, 5x20.6m, đường VIP, giá 14.1 tỷ",
+      "ward": "Phường 10"
+    },
+    {
+      "ad_url": "https://guland.vn/post/nha-moi-phan-xich-long-van-kiep-2-tang-66m2-chi-7ty-nhinh-tl-2655413",
+      "district_name_model": "Quận Phú Nhuận",
+      "land_price_flag": "BELOW_STATE_PRICE",
+      "land_price_ratio": 0.604,
+      "land_ref_level": "DUONG",
+      "land_ref_price_per_m2": 175600000.0,
+      "model_category": "biet_thu",
+      "price_per_m2": 106060606.0606,
+      "source_id": "guland_2655413",
+      "title": "🔥 Nhà Mới Phan Xích Long - Vạn Kiếp - 2 Tầng 66m2 chỉ 7ty nhỉnh TL 🔥🔥",
+      "ward": "Phường 05"
+    },
+    {
+      "ad_url": "https://guland.vn/post/nha-le-van-sy-nguyen-van-troi-5-tang-85m2-ngang-55m-gia-138-ty-2574432",
+      "district_name_model": "Quận Phú Nhuận",
+      "land_price_flag": "BELOW_STATE_PRICE",
+      "land_price_ratio": 0.8179,
+      "land_ref_level": "DUONG",
+      "land_ref_price_per_m2": 198500000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 162352941.1765,
+      "source_id": "guland_2574432",
+      "title": "NHÀ LÊ VĂN SỸ - NGUYỄN VĂN TRỖI - 5 TẦNG - 85M² - NGANG 5.5M - GIÁ 13.8 TỶ",
+      "ward": "Phường 13"
+    },
+    {
+      "ad_url": null,
+      "district_name_model": null,
+      "land_price_flag": "BELOW_STATE_PRICE",
+      "land_price_ratio": 0.5882,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 21450000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 12617777.7778,
+      "source_id": "nhadatvui_8306364354",
+      "title": "NHÀ ĐINH ĐỨC THIỆN 2TỶ839",
+      "ward": "Xã Bình Chánh"
+    },
+    {
+      "ad_url": "https://guland.vn/post/chu-gap-ban-nha-4-tang-truong-chinh-102m2-giam-sau-gia-qua-tot-hon-13-ty-2636037",
+      "district_name_model": "Quận Tân Bình",
+      "land_price_flag": "BELOW_STATE_PRICE",
+      "land_price_ratio": 0.833,
+      "land_ref_level": "DUONG",
+      "land_ref_price_per_m2": 163600000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 136274509.8039,
+      "source_id": "guland_2636037",
+      "title": "CHỦ GẤP BÁN - NHÀ 4 TẦNG - TRƯỜNG CHINH - 102M2 - GIẢM SÂU GIÁ QUÁ TỐT - HƠN 13 TỶ",
+      "ward": "Phường 14"
+    },
+    {
+      "ad_url": "https://www.chotot.com/132946214",
+      "district_name_model": "Quận 3",
+      "land_price_flag": "BELOW_STATE_PRICE",
+      "land_price_ratio": 0.9588,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 202800000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 194444444.4444,
+      "source_id": "chotot_132946214",
+      "title": "Chính chủ bán nhà 22/ nguyễn hiền p4q3, 5t250",
+      "ward": "Phường 4"
+    },
+    {
+      "ad_url": null,
+      "district_name_model": null,
+      "land_price_flag": "BELOW_STATE_PRICE",
+      "land_price_ratio": 0.539,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 98150000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 52901785.7143,
+      "source_id": "nhadatvui_1916488510",
+      "title": "Lên sóng siêu phẩm đường Nơ Trang Long P13 Bình Thạnh 67,2m2, 3tỷ550tr",
+      "ward": "Phường Bình Lợi Trung"
+    },
+    {
+      "ad_url": "https://mogi.vn/quan-7/mua-nha-hem-ngo/nguyen-thi-thap-o-to-ngu-trong-nha-4-tang-6-6x21m-dong-tien-35tr-id22742569",
+      "district_name_model": "Quận 7",
+      "land_price_flag": "BELOW_STATE_PRICE",
+      "land_price_ratio": 0.6046,
+      "land_ref_level": "DUONG",
+      "land_ref_price_per_m2": 145800000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 88148148.1481,
+      "source_id": "mogi_22742569",
+      "title": "nguyễn thị thập - ô tô ngủ trong nhà - 4 tầng 6.6x21m - dòng tiền 35tr",
+      "ward": "Phường Tân Thuận Đông"
+    },
+    {
+      "ad_url": null,
+      "district_name_model": null,
+      "land_price_flag": "LOW_OUTLIER",
+      "land_price_ratio": 0.5047,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 98150000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 49534883.7209,
+      "source_id": "nhadatvui_3369640385",
+      "title": "Bán nhà 43m2 Lê Văn Duyệt,Bình thạnh.Gần bệnh viện Ung Bướu.Hẻm 6m",
+      "ward": "Phường Bình Lợi Trung"
+    },
+    {
+      "ad_url": "https://guland.vn/post/ban-nha-gia-3ty180-hxh-5m-duong-nguyen-kiem-p-4qphu-nhuan60m2shr-2188442",
+      "district_name_model": "Quận Phú Nhuận",
+      "land_price_flag": "LOW_OUTLIER",
+      "land_price_ratio": 0.3754,
+      "land_ref_level": "DUONG",
+      "land_ref_price_per_m2": 141200000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 53000000.0,
+      "source_id": "guland_2188442",
+      "title": "Bán nhà giá 3Tỷ180 HXH 5m Đường Nguyễn Kiệm ,P. 4,Q.Phú Nhuận,60m2,SHR",
+      "ward": "Phường 04"
+    },
+    {
+      "ad_url": null,
+      "district_name_model": null,
+      "land_price_flag": "LOW_OUTLIER",
+      "land_price_ratio": 0.4004,
+      "land_ref_level": "DUONG",
+      "land_ref_price_per_m2": 198500000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 79487179.4872,
+      "source_id": "nhadatvui_3927102057",
+      "title": "Bán nhà cực êm 39,5m2. Lê Văn Sỹ, P10, Phú Nhuận. Giá 3,1 tỷ. Gần Trường THPT Hàn Thuyên",
+      "ward": "Phường Phú Nhuận"
+    },
+    {
+      "ad_url": null,
+      "district_name_model": "Quận 1",
+      "land_price_flag": "LOW_OUTLIER",
+      "land_price_ratio": 0.2151,
+      "land_ref_level": "QUAN",
+      "land_ref_price_per_m2": 276700000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 59523809.5238,
+      "source_id": "nhadatvui_6548678816",
+      "title": "Sở hữu ngay nhà 63m2 Trần Quý Khoách, Q1. Xây 1 trệt 1 lầu. Giá 3 tỷ 750. Gần Chợ Tân Định, SHR",
+      "ward": "Phường An Đông"
+    },
+    {
+      "ad_url": "https://guland.vn/post/nha-hem-xe-hoi-truong-chinh-gan-ga-metro-vo-thanh-trang-2-tang-84m2-chi-6-ty-2540142",
+      "district_name_model": "Quận Tân Bình",
+      "land_price_flag": "LOW_OUTLIER",
+      "land_price_ratio": 0.4366,
+      "land_ref_level": "DUONG",
+      "land_ref_price_per_m2": 163600000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 71428571.4286,
+      "source_id": "guland_2540142",
+      "title": "NHÀ HẺM XE HƠI TRƯỜNG CHINH - GẦN GA METRO VÕ THÀNH TRANG - 2 TẦNG - 84M² - CHỈ 6 TỶ",
+      "ward": "Phường 15"
+    },
+    {
+      "ad_url": "https://guland.vn/post/ban-nha-40m2-nguyen-thanh-tuyen-tan-binh-gan-vong-xoay-le-van-sy-so-hong-rieng-1771457",
+      "district_name_model": "Quận Tân Bình",
+      "land_price_flag": "LOW_OUTLIER",
+      "land_price_ratio": 0.4464,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 126000000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 56250000.0,
+      "source_id": "guland_1771457",
+      "title": "Bán nhà 40m2 Nguyễn Thanh Tuyền, Tân Bình. Gần vòng xoay Lê Văn Sỹ. Sổ hồng riêng",
+      "ward": "Phường 02"
+    },
+    {
+      "ad_url": "https://guland.vn/post/ban-nha-mat-tien-968-nguyen-thi-dinh-phuong-thanh-my-loi-thu-duc-2281829",
+      "district_name_model": "Thành phố Thủ Đức",
+      "land_price_flag": "LOW_OUTLIER",
+      "land_price_ratio": 0.3844,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 56700000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 21794871.7949,
+      "source_id": "guland_2281829",
+      "title": "Bán Nhà Mặt Tiền 968 Nguyễn Thị Định, Phường Thạnh Mỹ Lợi, Thủ Đức",
+      "ward": "Phường Thủ Đức"
+    },
+    {
+      "ad_url": "https://guland.vn/post/ban-nha-mat-tien-quoc-lo-13-hiep-binh-phuoc-thu-duc-vi-tri-vip-doi-dien-van-phuc-2369405",
+      "district_name_model": "Thành phố Thủ Đức",
+      "land_price_flag": "LOW_OUTLIER",
+      "land_price_ratio": 0.4299,
+      "land_ref_level": "QUAN",
+      "land_ref_price_per_m2": 53800000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 23129251.7007,
+      "source_id": "guland_2369405",
+      "title": "BÁN NHÀ MẶT TIỀN QUỐC LỘ 13, HIỆP BÌNH PHƯỚC, THỦ ĐỨC, VỊ TRÍ VIP ĐỐI DIỆN VẠN PHÚC",
+      "ward": null
+    },
+    {
+      "ad_url": "https://alonhadat.com.vn/nhanh-moi-kip-4-3-ty-giam-chao-100tr-con-4-2-ty-dt5-18-nha-moi-2-tang-ngay-to-ky-q1-18756968.html",
+      "district_name_model": "Quận 1",
+      "land_price_flag": "LOW_OUTLIER",
+      "land_price_ratio": 0.1668,
+      "land_ref_level": "QUAN",
+      "land_ref_price_per_m2": 276700000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 46153846.1538,
+      "source_id": "alonhadat_18756968",
+      "title": "NHANH MỚI KỊP - 4.3 TỶ GIẢM CHÀO 100TR CÒN 4.2 TỶ - DT5×18 NHÀ MỚI 2 TẦNG - NGAY TÔ KÝ Q1",
+      "ward": "Phường Tân Chánh Hiệp"
+    },
+    {
+      "ad_url": null,
+      "district_name_model": "Quận Tân Bình",
+      "land_price_flag": "LOW_OUTLIER",
+      "land_price_ratio": 0.4162,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 126000000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 52439024.3902,
+      "source_id": "nhadatvui_6157700563",
+      "title": "Hàng ngộp khu vip Yên Thế, P2, Tân Bình đối diện sân bay, giá 2 tỷ 150 triệu, DT 41m2, sổ riêng",
+      "ward": "Phường Tân Sơn Hòa"
+    },
+    {
+      "ad_url": "https://alonhadat.com.vn/115m2-6-8x17-ban-nha-3-lau-mat-tien-duong-so-8-gan-cho-hiep-binh-chanh-17-55-ty-18442252.html",
+      "district_name_model": "Huyện Bình Chánh",
+      "land_price_flag": "HIGH_OUTLIER",
+      "land_price_ratio": 7.1312,
+      "land_ref_level": "QUAN",
+      "land_ref_price_per_m2": 21400000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 152608695.6522,
+      "source_id": "alonhadat_18442252",
+      "title": "115m2( 6,8x17) Bán nhà 3 lầu Mặt tiền đường số 8 gần chợ Hiệp Bình Chánh. 17,55 tỷ",
+      "ward": "Phường Hiệp Bình Chánh"
+    },
+    {
+      "ad_url": "https://luachonnhadat.vn/nha-dat/ban-nha-khu-ten-lua-mt-duong-so-7-dt-5-x-20m-4-tam-gia-26-3-ty-kinh-doanh-sam-uat.html",
+      "district_name_model": "Quận Bình Tân",
+      "land_price_flag": "HIGH_OUTLIER",
+      "land_price_ratio": 7.6012,
+      "land_ref_level": "QUAN",
+      "land_ref_price_per_m2": 34600000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 263000000.0,
+      "source_id": "luachonnhadat_luachonnhadat_46424",
+      "title": "Bán nhà khu Tên Lửa, MT đường Số 7, DT 5 x 20m, 4 tấm, giá 26.3 tỷ. kinh doanh sầm uất",
+      "ward": "Unknown"
+    },
+    {
+      "ad_url": null,
+      "district_name_model": null,
+      "land_price_flag": "HIGH_OUTLIER",
+      "land_price_ratio": 7.1685,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 9300000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 66666666.6667,
+      "source_id": "nhadatvui_9177017592",
+      "title": "NHÀ RIÊNG AN PHÚ 1 - CHÍNH CHỦ CẦN BÁN GẤP",
+      "ward": "Phường Bình Dương"
+    },
+    {
+      "ad_url": "https://guland.vn/post/ban-nha-mat-tien-ap-chien-luoc-binh-tan-5-tang-moi-xay-full-noi-that-ngay-cho-go-xoai-2376653",
+      "district_name_model": "Quận Bình Tân",
+      "land_price_flag": "HIGH_OUTLIER",
+      "land_price_ratio": 5.0345,
+      "land_ref_level": "QUAN",
+      "land_ref_price_per_m2": 34600000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 174193548.3871,
+      "source_id": "guland_2376653",
+      "title": "BÁN NHÀ MẶT TIỀN ẤP CHIẾN LƯỢC, BÌNH TÂN, 5 TẦNG MỚI XÂY, FULL NỘI THẤT, NGAY CHỢ GÒ XOÀI",
+      "ward": null
+    },
+    {
+      "ad_url": "https://guland.vn/post/nha-pho-4-tang-dien-tich-65-m2-thang-may-thiet-ke-hien-dai-le-van-khuong-p-hiep-thanh-q12-1618446",
+      "district_name_model": "Quận 12",
+      "land_price_flag": "HIGH_OUTLIER",
+      "land_price_ratio": 3.7221,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 31000000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 115384615.3846,
+      "source_id": "guland_1618446",
+      "title": "Nhà Phố 4 Tầng Diện Tích 65 m2 Thang Máy ,Thiết Kế Hiện Đại Lê Văn Khương P Hiệp Thành Q12",
+      "ward": "Phường Hiệp Thành"
+    },
+    {
+      "ad_url": "https://mogi.vn/quan-tan-binh/mua-nha-mat-tien-pho/ban-nha-hem-vip-duong-bau-bang-p-13-tan-binh-dt-5-5x27m-gia-21-9ty-id22697064",
+      "district_name_model": "Quận Tân Bình",
+      "land_price_flag": "HIGH_OUTLIER",
+      "land_price_ratio": 15.4421,
+      "land_ref_level": "DUONG",
+      "land_ref_price_per_m2": 101300000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 1564285714.2857,
+      "source_id": "mogi_22697064",
+      "title": "Bán nhà hẻm VIP đường Bàu Bàng, P.13, Tân Bình. DT:5,5x27m. Giá:21,9tỷ",
+      "ward": "Phường 13"
+    },
+    {
+      "ad_url": "https://guland.vn/post/ban-nha-mat-tien-1-dong-xoai-p13-tan-binh-2617586",
+      "district_name_model": "Quận Tân Bình",
+      "land_price_flag": "HIGH_OUTLIER",
+      "land_price_ratio": 3.8461,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 101300000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 389610389.6104,
+      "source_id": "guland_2617586",
+      "title": "Bán Nhà Mặt Tiền 1 Đồng Xoài, P13, Tân Bình",
+      "ward": "Phường 13"
+    },
+    {
+      "ad_url": null,
+      "district_name_model": null,
+      "land_price_flag": "HIGH_OUTLIER",
+      "land_price_ratio": 3.6879,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 4700000.0,
+      "model_category": "dat",
+      "price_per_m2": 17333333.3333,
+      "source_id": "nhadatvui_5938857138",
+      "title": "Chỉ với 239tr sở hữu lô đất thổ cư 70m2 xem là chốt. Sổ hồng riêng. Đường 15m. Gần KCN Tân Bình.",
+      "ward": "Xã Phước Hòa"
+    },
+    {
+      "ad_url": "https://www.chotot.com/131944411",
+      "district_name_model": "Huyện Cần Giờ",
+      "land_price_flag": "HIGH_OUTLIER",
+      "land_price_ratio": 6.8966,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 11600000.0,
+      "model_category": "biet_thu",
+      "price_per_m2": 80000000.0,
+      "source_id": "chotot_131944411",
+      "title": "ĐẤT BIỆT THỰ BIỂN - SÁT SAU SÂN GOLF VIN PARADISE CẦN GIỜ",
+      "ward": "Xã Long Hòa"
+    },
+    {
+      "ad_url": "https://www.chotot.com/132997672",
+      "district_name_model": "Huyện Củ Chi",
+      "land_price_flag": "HIGH_OUTLIER",
+      "land_price_ratio": 3.7736,
+      "land_ref_level": "PHUONG",
+      "land_ref_price_per_m2": 5300000.0,
+      "model_category": "nha_pho",
+      "price_per_m2": 20000000.0,
+      "source_id": "chotot_132997672",
+      "title": "Nhà cần bán gấp",
+      "ward": "Xã Tân Phú Trung"
+    }
+  ],
+  "model_residual_by_land_flag": {
+    "BELOW_STATE_PRICE": {
+      "mean": -0.2554,
+      "median": -0.2799,
+      "n": 8629
+    },
+    "HIGH_OUTLIER": {
+      "mean": 0.9933,
+      "median": 0.5559,
+      "n": 3163
+    },
+    "LOW_OUTLIER": {
+      "mean": -0.5808,
+      "median": -0.5881,
+      "n": 2624
+    },
+    "NORMAL": {
+      "mean": 0.1677,
+      "median": 0.0785,
+      "n": 39038
+    }
+  },
+  "note": "ratio = asking price per m2 / median residential land price per m2 at the matched level; thresholds use DUONG and PHUONG matches only",
+  "proposed_thresholds_from_street_and_ward_matches": {
+    "biet_thu": {
+      "p5": 0.5025,
+      "p95": 4.6881
+    },
+    "dat": {
+      "p5": 0.3176,
+      "p95": 3.462
+    },
+    "nha_pho": {
+      "p5": 0.5173,
+      "p95": 3.6713
+    }
+  },
+  "proposed_thresholds_rows": {
+    "biet_thu": 1332,
+    "dat": 3577,
+    "nha_pho": 43575
+  },
+  "scope": {
+    "by_category": {
+      "biet_thu": {
+        "rows": 12423,
+        "with_ratio": 1759
+      },
+      "dat": {
+        "rows": 6941,
+        "with_ratio": 3698
+      },
+      "nha_pho": {
+        "rows": 82857,
+        "with_ratio": 48809
+      }
+    },
+    "by_match_level": {
+      "DUONG": 23523,
+      "KHONG": 47711,
+      "PHUONG": 24998,
+      "QUAN": 5989
+    },
+    "eligible_category_rows": 102221,
+    "rows_with_ratio": 54266
+  }
+}

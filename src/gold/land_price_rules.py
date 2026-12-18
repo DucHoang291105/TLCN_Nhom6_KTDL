@@ -117,14 +117,14 @@ def classify_land_price_ratio(
     p5: float | None,
     p95: float | None,
 ) -> str | None:
-    """Classify asking-price / state-land-price ratio against segment P5/P95 and 1.0x floor."""
+    """Classify asking-price / state-land-price ratio: below P5 first, then below 1.0x, then above P95."""
     if not positive(ratio):
         return None
     assert ratio is not None
-    if ratio < BELOW_STATE_RATIO:
-        return "BELOW_STATE_PRICE"
     if positive(p5) and ratio < p5:
         return "LOW_OUTLIER"
+    if ratio < BELOW_STATE_RATIO:
+        return "BELOW_STATE_PRICE"
     if positive(p95) and ratio > p95:
         return "HIGH_OUTLIER"
     return "NORMAL"
