@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-08T05:28:31.457075+00:00",
-  "finished_at": "2026-12-08T05:29:53.727367+00:00",
+  "started_at": "2026-12-18T13:47:22.781166+00:00",
+  "finished_at": "2026-12-18T13:48:37.444358+00:00",
   "split": "published train/test split of fact_listing_price_model, rows outside the train trim range removed",
   "settings": {
     "ridge_lambda": 1.0,
@@ -740,8 +740,8 @@
         "n": 25119,
         "mean_diff": 3329664.61,
         "ci95": [
-          3010876.57,
-          3621767.9
+          3056191.52,
+          3642028.85
         ],
         "share_resamples_blend_better": 1.0,
         "share_listings_blend_closer": 0.5503,
@@ -811,8 +811,8 @@
           "n": 15812,
           "mean_diff": 4460897.18,
           "ci95": [
-            3996436.47,
-            4934273.24
+            4007685.51,
+            4909261.61
           ],
           "share_resamples_blend_better": 1.0,
           "share_listings_blend_closer": 0.5497,
@@ -881,8 +881,8 @@
           "n": 5708,
           "mean_diff": 1762095.8,
           "ci95": [
-            1477073.03,
-            2050841.36
+            1470045.27,
+            2047912.99
           ],
           "share_resamples_blend_better": 1.0,
           "share_listings_blend_closer": 0.5715,
@@ -951,10 +951,10 @@
           "n": 2265,
           "mean_diff": 794768.74,
           "ci95": [
-            123236.13,
-            1416968.93
+            143687.64,
+            1438896.84
           ],
-          "share_resamples_blend_better": 0.992,
+          "share_resamples_blend_better": 0.9915,
           "share_listings_blend_closer": 0.5166,
           "significant_at_5pct": true
         },
@@ -1021,10 +1021,10 @@
           "n": 1334,
           "mean_diff": 932492.63,
           "ci95": [
-            338856.07,
-            1530492.85
+            311997.36,
+            1578250.04
           ],
-          "share_resamples_blend_better": 0.9995,
+          "share_resamples_blend_better": 0.9985,
           "share_listings_blend_closer": 0.524,
           "significant_at_5pct": true
         },
@@ -1058,8 +1058,8 @@
     "Cross-validation folds reuse the location terms and trim range fitted on the whole train split; only the baseline is rebuilt inside each fold. The outer test rows are never used for either."
   ],
   "status": "PASS",
-  "generated_at": "2026-12-08T05:29:54.590684+00:00",
-  "publication_identity": "29954c14bed287a6164141b474ad755e5c8cdadc8a795fba63c8198001dfb450",
+  "generated_at": "2026-12-18T13:48:38.277899+00:00",
+  "publication_identity": "8977b079dfb147f3551c0b4b44839b6fc3ca9f5579daf8bc6800248c2e911958",
   "production_configuration_changed": false,
   "config_sha256": "4b13afac5a59bb3721bef755897cf18218aefef2c85e2759521ffa0375613dd5",
   "purpose": "New-data CV candidate; frozen Gold configuration is unchanged"

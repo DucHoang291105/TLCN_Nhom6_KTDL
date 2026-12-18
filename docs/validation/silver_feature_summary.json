@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-08T05:05:40.174807+00:00",
-  "finished_at": "2026-12-08T05:06:32.859986+00:00",
+  "started_at": "2026-12-18T13:25:28.944149+00:00",
+  "finished_at": "2026-12-18T13:26:13.317684+00:00",
   "inputs": [
     "lakehouse.silver.silver_listings_current_27",
     "lakehouse.silver.listing_location",

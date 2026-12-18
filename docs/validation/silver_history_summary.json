@@ -8,15 +8,15 @@
   "history_rows": 169991,
   "history_table": "lakehouse.silver.listing_history",
   "state_table": "lakehouse.silver.listing_history_state",
-  "snapshot_before": "7290928366524964245",
-  "snapshot_after": "6597356762075415610",
-  "elapsed_seconds": 25.3857,
+  "snapshot_before": "1986811881837239445",
+  "snapshot_after": "2473559500416997277",
+  "elapsed_seconds": 23.5399,
   "partition_by": [
     "snapshot_date"
   ],
   "status": "PASS",
-  "input_metadata": "s3://lakehouse-silver/real_estate/listing_observation/metadata/00046-23da8332-7ef7-4834-8d03-c1e09548ea28.metadata.json",
+  "input_metadata": "s3://lakehouse-silver/real_estate/listing_observation/metadata/00020-f7f44ff6-bcae-4fec-86e9-4a2c129abc4f.metadata.json",
   "input_validation": "FULL_INPUT_SCAN",
-  "generated_at": "2026-12-08T05:04:35.541407+00:00",
+  "generated_at": "2026-12-18T13:24:33.915987+00:00",
   "input_table": "lakehouse.silver.listing_observation"
 }

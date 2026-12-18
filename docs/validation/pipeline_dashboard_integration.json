@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T05:34:02.539500+00:00",
-  "run_id": "official_listing_check_20261208_r1",
+  "generated_at": "2026-12-18T13:55:56.363437+00:00",
+  "run_id": "defense_20261218_192942",
   "checks": {
     "airflow_all_tasks": true,
     "silver_30": true,
@@ -12,6 +12,8 @@
     "tlcn-bq1": true,
     "tlcn-bq2": true,
     "tlcn-bq3": true,
+    "tlcn-bq4": true,
+    "tlcn-loi-rao": true,
     "tlcn-chat-luong": true,
     "interactive_province_filters_match_gold": true,
     "spark_writer_blocked_while_trino_active": true
@@ -193,9 +195,21 @@
       "expected": 2608,
       "actual": 2608
     },
+    "gold.dim_land_price_hcm_2026": {
+      "expected": 11043,
+      "actual": 11043
+    },
     "gold.fact_listing_check": {
       "expected": 136383,
       "actual": 136383
+    },
+    "gold.fact_listing_snapshot": {
+      "expected": 224363,
+      "actual": 224363
+    },
+    "gold.fact_reprice_score": {
+      "expected": 4747,
+      "actual": 4747
     }
   },
   "dashboards": [
@@ -213,6 +227,14 @@
     },
     {
       "slug": "tlcn-bq3",
+      "matches": 1
+    },
+    {
+      "slug": "tlcn-bq4",
+      "matches": 1
+    },
+    {
+      "slug": "tlcn-loi-rao",
       "matches": 1
     },
     {

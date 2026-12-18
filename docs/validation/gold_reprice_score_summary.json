@@ -1,0 +1,26 @@
+{
+  "started_at": "2026-12-18T13:38:49.689056+00:00",
+  "finished_at": "2026-12-18T13:39:02.059086+00:00",
+  "model_name": "Rừng ngẫu nhiên",
+  "mean_roc_auc": 0.7041,
+  "rows": 4747,
+  "crawl_dates": [
+    "2026-11-20"
+  ],
+  "by_level": {
+    "1. Cao": 950,
+    "2. Trung bình": 1424,
+    "3. Thấp": 2373
+  },
+  "inputs": {
+    "snapshot_export_sha256": "ac4e98920da385d1f15f0c1de494a0afe22f7d45ec74a3eeb5a35b8a93a1792a",
+    "scores_sha256": "47685b31dd64ae9821a715ed88617724f2602f36649de71cc3282cd53ebdbde1"
+  },
+  "checks": {
+    "model_report_pass": true,
+    "model_read_current_snapshot_export": true,
+    "scores_file_unchanged": true,
+    "every_score_matches_a_snapshot": true
+  },
+  "status": "PASS"
+}
