@@ -1,11 +1,3 @@
-"""Pure-Python rules for Silver listing features.
-
-The Spark job applies exactly these functions through ``mapPartitions`` so the
-behaviour in production is the behaviour covered by unit tests. Rules only read
-the canonical ``title``; ``title_has_* = FALSE`` therefore means "not stated in
-the title", never "the property does not have it".
-"""
-
 from __future__ import annotations
 
 import re
@@ -17,9 +9,6 @@ FEATURE_RULE_VERSION = "listing_feature_rules_v5"
 
 MODEL_CATEGORIES = ("nha_pho", "can_ho", "biet_thu", "dat", "phong_tro_khac", "khong_ro")
 
-# Category labels from Silver Core, matched on folded text (lowercase, no
-# diacritics, punctuation -> space). Order matters: specific labels such as
-# "shophouse" or "căn hộ" are checked before the broad "nhà"/"đất" labels.
 MODEL_CATEGORY_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("can_ho", (
         r"can ho", r"chung cu", r"condotel", r"officetel", r"offictel",
@@ -37,13 +26,8 @@ MODEL_CATEGORY_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
         r"nha nguyen can", r"nha cap 4", r"house", r"nha",
     )),
 )
-# Labels that name no property type; the title decides.
 GENERIC_CATEGORY_LABELS = {"bat dong san khac", "loai bat dong san khac", "khac", "other"}
 
-# Title evidence. STRONG signals name a property type explicitly. WEAK signals
-# are agent shorthand or words with other meanings ("CC" = chung cư or chính
-# chủ, "lô" = lô đất or nhà phân lô, "MT" = mặt tiền or chiều ngang), so they
-# only count when no strong signal is present.
 TITLE_STRONG_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("phong_tro_khac", (
         r"chdv", r"can ho dich vu", r"ccmn", r"phong tro", r"nha tro", r"kho", r"xuong",
@@ -70,27 +54,15 @@ TITLE_WEAK_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("dat", (r"lo", r"nen", r"tho cu")),
     ("nha_pho", (r"mat tien", r"mt", r"hem", r"hxh", r"ngo", r"lau")),
 )
-# When several types have strong signals, the most specific wins: a "căn hộ"
-# or "đất" title routinely also says "nhà" or "3 tầng" (building, neighbours).
 TITLE_PRECEDENCE = ("phong_tro_khac", "biet_thu", "can_ho", "dat", "nha_pho")
-# Only a different *family* is a contradiction. "Nhà", "4 tầng", "văn phòng" or
-# "mặt bằng" in the title of a villa, townhouse or shophouse listing describe
-# the same kind of building (or its use), not another property type.
 CATEGORY_FAMILY = {
     "nha_pho": "building", "biet_thu": "building", "phong_tro_khac": "building",
     "can_ho": "apartment", "dat": "land",
 }
 
-# "hong" is deliberately excluded: it is the folded form of "hồng" in "sổ hồng".
 NEGATION_TOKENS = {"khong", "ko", "k", "kh", "chua", "thieu"}
-# A frontage mention such as "cách mặt tiền 20m" describes proximity, not the
-# property itself.
 PROXIMITY_TOKENS = {"gan", "cach", "sat", "ra", "toi", "den", "vai", "thong"}
-# "MT 5m" / "mặt tiền 4,5m" gives the lot width; "mặt tiền hẻm" faces an alley.
-# Neither shows that the property faces a street.
 FRONTAGE_NOT_STREET = re.compile(r" ?(?:\d+(?: \d+)? ?m\b|hem|ngo|kiet|bo (?:song|ho|bien)|song|bien)")
-# A bare "ô tô" / "xe hơi" in a title states car access ("- Oto - Thang Máy -")
-# unless a proximity word comes right before it ("gần ô tô").
 CAR_MENTION = re.compile(r"(?:^| )(?:o to|oto|xe hoi)(?= |$)")
 NEGATION_WINDOW = 2
 
@@ -100,15 +72,12 @@ FEATURE_RULES: dict[str, dict[str, tuple[str, ...]]] = {
             r"so hong", r"so do", r"shr", r"so rieng", r"so san",
             r"phap ly (?:ro rang|chuan|day du|sach|minh bach)", r"cong chung",
             r"sang ten", r"so hong rieng", r"so dep", r"so vuong",
-            # v5 (labelled sample): residential land status and completion
-            # papers count as stating the legal position.
             r"tho cu", r"san so", r"hoan cong", r"bao phap ly",
         ),
         "negative": (
             r"giay tay", r"vi bang", r"so chung", r"chua (?:co )?so",
             r"khong (?:co )?so", r"cho so", r"dang (?:cho|lam) so",
         ),
-        # Abbreviations that only stay unambiguous with Vietnamese diacritics.
         "accented": (r"sđ", r"sđcc", r"có sổ"),
     },
     "furnished": {
@@ -124,7 +93,7 @@ FEATURE_RULES: dict[str, dict[str, tuple[str, ...]]] = {
     "frontage": {
         "positive": (
             r"mat tien", r"mt", r"mtkd", r"mat pho", r"mat duong", r"mat tien kinh doanh",
-            r"[2-4] ?mt",  # "góc 2MT"
+            r"[2-4] ?mt",
         ),
         "negative": (),
         "accented": (),
@@ -146,14 +115,10 @@ FEATURE_RULES: dict[str, dict[str, tuple[str, ...]]] = {
     },
 }
 
-# "TM" also abbreviates "thương mại"; accept it as elevator only next to a
-# floor count and never in "TM DV" / "TTTM".
 ELEVATOR_TM_PATTERN = re.compile(r"(?:^| )tm(?: |$)")
 ELEVATOR_TM_EXCLUDE = re.compile(r"(?:^| )tm (?:dv|dich vu)(?: |$)|(?:^| )(?:dat|khu|tttm) tm(?: |$)")
 FLOOR_PATTERN = re.compile(r"(?:^| )(?:\d+ ?(?:tang|lau|t)|tang|lau)(?: |$)")
 
-# Folded matches voided when the accented title shows a different word, e.g.
-# "sơ đồ" (floor plan) folds to the same text as "sổ đỏ".
 FALSE_FRIENDS: dict[str, tuple[str, str]] = {"so do": ("sơ đồ", "sổ đỏ")}
 
 KNOWN_FLAG_WEIGHTS: dict[str, float] = {
@@ -176,7 +141,6 @@ FEATURE_COLUMNS = [
 
 
 def fold_text(value: Any) -> str:
-    """Lowercase, strip Vietnamese diacritics and turn punctuation into spaces."""
 
     if value is None:
         return ""
@@ -187,7 +151,6 @@ def fold_text(value: Any) -> str:
 
 
 def accented_tokens_text(value: Any) -> str:
-    """Lowercase NFC text with punctuation turned into spaces, diacritics kept."""
 
     if value is None:
         return ""
@@ -221,7 +184,6 @@ def _is_false_friend(folded_match: str, title: Any) -> bool:
 
 
 def feature_status(feature: str, title: Any) -> str | None:
-    """Return POSITIVE, NEGATIVE or None (title does not mention the feature)."""
 
     folded = fold_text(title)
     if not folded:
@@ -237,8 +199,6 @@ def feature_status(feature: str, title: Any) -> str | None:
             if NEGATION_TOKENS.intersection(before):
                 negated = True
                 continue
-            # Only the word right before counts as proximity: in "gần Aeon, MT
-            # đường 13B" the "gần" belongs to Aeon (punctuation is folded away).
             if feature == "frontage" and (
                 PROXIMITY_TOKENS.intersection(before[-1:])
                 or FRONTAGE_NOT_STREET.match(folded, match.end())
@@ -277,7 +237,6 @@ def feature_status(feature: str, title: Any) -> str | None:
 
 
 def category_from_label(category_name: Any) -> str | None:
-    """Model category named by a Core label; None for missing/generic labels."""
 
     folded = fold_text(category_name)
     if not folded or folded in GENERIC_CATEGORY_LABELS:
@@ -288,16 +247,10 @@ def category_from_label(category_name: Any) -> str | None:
     return None
 
 
-# Place names and words that contain a type word: "Nhà Bè", "Nha Trang",
-# "đại lộ" (avenue, not "lô").
 NOT_A_TYPE = re.compile(r"(?:^| )(?:nha (?:be|trang)|dai lo)(?= |$)")
-# "xuống" and "xưởng" fold to the same "xuong".
 XUONG_FALSE_FRIEND = re.compile(r"(?:^| )xuong(?= |$)")
-# Whole service-apartment / mini-apartment buildings: the title names the
-# property type more precisely than a source label "Căn hộ" or "Nhà ở".
 SERVICE_BUILDING = re.compile(r"(?:^| )(?:chdv|can ho dich vu|ccmn)(?= |$)")
 
-# A property type named after a proximity word describes a nearby landmark.
 PROXIMITY_LANDMARK = re.compile(
     r"(?:^| )(?:gan|ngay|canh|ben canh|doi dien|sat|ke|view|nhin ra|huong ra|cach(?: \d+ ?(?:m|km|phut))?)"
     r" (?:khu |toa |du an )?(?:chung cu|can ho|cc|biet thu|villa|shop ?house)(?= |$)"
@@ -305,16 +258,10 @@ PROXIMITY_LANDMARK = re.compile(
 
 
 def category_from_title(title: Any) -> tuple[str | None, str | None]:
-    """(model_category, "STRONG"/"WEAK") read from a title, or (None, None).
-
-    Several strong types resolve by TITLE_PRECEDENCE. Weak signals are used only
-    without any strong signal and only when they all point to one type.
-    """
 
     folded = fold_text(title)
     if not folded:
         return None, None
-    # "gần chung cư SCREC", "đối diện căn hộ Masteri": a landmark, not the type.
     folded = PROXIMITY_LANDMARK.sub(" ", folded)
     folded = NOT_A_TYPE.sub(" ", folded)
     if "xưởng" not in accented_tokens_text(title):
@@ -331,18 +278,6 @@ def category_from_title(title: Any) -> tuple[str | None, str | None]:
 def map_model_category(
     category_name: Any, title: Any = None, category_evidence: Any = None
 ) -> tuple[str, str, bool]:
-    """Return (model_category, method, category_title_conflict).
-
-    - A title naming a whole service/mini-apartment building (CHDV, CCMN) is
-      phong_tro_khac whatever the label (TITLE_SERVICE_BUILDING).
-    - A specific Core label is kept unless a strong title signal of another
-      family (building / apartment / land) contradicts it; then the title wins
-      (TITLE_OVER_ENDPOINT for endpoint labels, TITLE_OVER_LABEL otherwise) and
-      the conflict flag is raised. Until v4 the label won; the labelled sample
-      (dev split) showed the title right in 6 of 9 such conflicts and the
-      other 3 were title-reading bugs fixed in v5.
-    - Missing/generic labels use the title (TITLE_FALLBACK), else khong_ro.
-    """
 
     label = category_from_label(category_name)
     title_category, strength = category_from_title(title)
@@ -377,7 +312,6 @@ def feature_completeness(flags: Mapping[str, bool]) -> float:
 
 
 def build_feature_record(record: Mapping[str, Any]) -> dict[str, Any]:
-    """Build one ``listing_feature`` row from Core + location + observation fields."""
 
     title = record.get("title")
     model_category, method, conflict = map_model_category(
@@ -407,7 +341,6 @@ def build_feature_record(record: Mapping[str, Any]) -> dict[str, Any]:
         "model_category_method": method,
         "title_model_category": category_from_title(title)[0],
         "category_title_conflict": conflict,
-        # TRUE = the title states the feature; FALSE = not stated or negated.
         **{f"title_has_{feature}": status == "POSITIVE" for feature, status in statuses.items()},
         "title_negated_features": [feature for feature, status in statuses.items() if status == "NEGATIVE"],
         **known,

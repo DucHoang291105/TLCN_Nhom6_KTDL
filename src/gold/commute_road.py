@@ -1,28 +1,3 @@
-"""BQ3 road distances: OpenStreetMap road network (OSRM) from listings to places of work/study.
-
-Straight-line distance from a district centre is hard to read and hides how
-large a district can be (Thành phố Thủ Đức is over 200 km²). BQ3 therefore
-measures the road distance from every listing to each named place of work or
-study.
-
-Listings are grouped on a grid of 0.01° (about 1.1 km): a listing at (lat, lon)
-belongs to cell (floor(lat * 100 + 0.5), floor(lon * 100 + 0.5)) and the route
-starts at the cell centre, so the offset inside a cell is below ~0.8 km.
-
-The network call is kept out of the pipeline. ``fetch`` is run by a person on
-the host while Trino is open (read window) and writes
-``config/commute_road_distance.csv``; the Gold job only reads that file, so a
-pipeline run never depends on an external service. Cells that appear in later
-batches have no road distance until ``fetch`` is run again; the Gold summary
-reports that coverage.
-
-Source: OSRM public server (router.project-osrm.org), profile ``driving``, map
-data © OpenStreetMap contributors (ODbL). Minutes are free-flow car times: a
-lower bound at rush hour, and motorbikes may use shorter alleys.
-
-Run (host, read window): python -m src.gold.commute_road fetch
-"""
-
 from __future__ import annotations
 
 import csv
@@ -39,26 +14,22 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-GRID = 100  # cells per degree (0.01°)
+GRID = 100
 ROAD_PATH = PROJECT_ROOT / "config/commute_road_distance.csv"
 FETCH_SUMMARY = PROJECT_ROOT / "docs/validation/commute_road_fetch.json"
 OSRM_URL = "https://router.project-osrm.org/table/v1/driving/"
 OSRM_SOURCE = "OSRM public server router.project-osrm.org, profile driving; map data © OpenStreetMap contributors (ODbL)"
-MAX_COORDINATES = 100  # sources + destinations per table request
+MAX_COORDINATES = 100
 USER_AGENT = "tlcn-lakehouse-bq3/1.0 (academic project)"
 
-# Road-distance rings (upper bound in km, label). Labels sort in reading order.
 RINGS: tuple[tuple[float | None, str], ...] = (
     (5, "1. Dưới 5 km"), (10, "2. 5–10 km"), (15, "3. 10–15 km"), (20, "4. 15–20 km"), (30, "5. 20–30 km"), (None, "6. Từ 30 km"),
 )
-FAR_COMPARISON_RING = "3. 10–15 km"  # "how much cheaper 10–15 km away than within 5 km"
-# A route starts at the cell centre (≤ ~0.8 km from the listing) and OSRM snaps to the nearest road,
-# so road_km may fall slightly below the listing's straight-line distance.
+FAR_COMPARISON_RING = "3. 10–15 km"
 ROAD_CELL_TOLERANCE_KM = 1.5
 
 
 def cell_index(value: float) -> int:
-    """Grid index of a latitude or longitude (round half up, same as the Spark/Trino expression)."""
 
     return math.floor(value * GRID + 0.5)
 
@@ -68,7 +39,6 @@ def cell_center(index: int) -> float:
 
 
 def cell_sql(column: str) -> str:
-    """SQL expression (Spark and Trino) of ``cell_index`` for a coordinate column."""
 
     return f"CAST(floor({column} * {GRID} + 0.5) AS INT)"
 
@@ -83,14 +53,12 @@ def ring_label(km: float | None) -> str | None:
 
 
 def ring_sql(column: str) -> str:
-    """SQL CASE expression of ``ring_label`` (NULL distance stays NULL)."""
 
     parts = [f"WHEN {column} < {upper} THEN '{label}'" for upper, label in RINGS if upper is not None]
     return f"CASE WHEN {column} IS NULL THEN NULL {' '.join(parts)} ELSE '{RINGS[-1][1]}' END"
 
 
 def load_road_distances(path: Path = ROAD_PATH) -> list[dict[str, Any]]:
-    """Rows of the precomputed file: destination_id, lat_idx, lon_idx, road_km, road_min."""
 
     if not path.exists():
         return []
@@ -105,7 +73,6 @@ def chunks(items: list[Any], size: int) -> Iterable[list[Any]]:
 
 
 def table_request(destinations: list[dict[str, Any]], cells: list[tuple[int, int]], get=None) -> list[list[tuple[float, float] | None]]:
-    """One OSRM table call: for each cell, (road_km, road_min) to each destination, or None when unroutable."""
 
     import requests
 
@@ -126,7 +93,6 @@ def table_request(destinations: list[dict[str, Any]], cells: list[tuple[int, int
 
 
 def listing_cells() -> dict[str, list[tuple[int, int]]]:
-    """Grid cells of representative sale listings with coordinates, by province (Trino, read window)."""
 
     import trino
 
@@ -170,7 +136,7 @@ def fetch() -> dict[str, Any]:
                     straight = haversine_km(cell_center(lat_idx), cell_center(lon_idx), dest["lat"], dest["lon"])
                     if straight >= 2:
                         ratios.setdefault(dest["destination_id"], []).append(road_km / straight)
-            time.sleep(1.1)  # public server: at most one request per second
+            time.sleep(1.1)
     rows.sort()
     with ROAD_PATH.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)

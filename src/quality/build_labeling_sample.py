@@ -1,19 +1,3 @@
-"""Draw the manual-labelling sample used to measure Silver feature accuracy.
-
-Stratified by source (SAMPLE_PER_SOURCE current sale listings each), ordered
-by a salted SHA-256 of ``source_id`` so the same Silver data always yields the
-same sample. Writes two files:
-
-- ``docs/validation/labeling/labeling_sheet.csv``: what the labeller sees
-  (title, price, area, address, URL) plus empty label columns. System
-  predictions are deliberately not shown, so they cannot bias the labeller.
-- ``docs/validation/labeling/labeling_predictions.csv``: the system's
-  model_category and title flags for the same rows, joined only at evaluation
-  (``src/quality/evaluate_labels.py``).
-
-Run: .\\scripts\\run_spark.ps1 "src\\quality\\build_labeling_sample.py"
-"""
-
 from __future__ import annotations
 
 import csv

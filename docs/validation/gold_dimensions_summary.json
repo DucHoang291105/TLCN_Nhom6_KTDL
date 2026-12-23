@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-18T13:27:19.432660+00:00",
-  "finished_at": "2026-12-18T13:27:35.705252+00:00",
+  "started_at": "2026-12-23T16:36:30.752930+00:00",
+  "finished_at": "2026-12-23T16:36:38.836469+00:00",
   "namespace": "lakehouse.gold",
   "table_counts": {
     "dim_source": 10,

@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-18T13:46:39.072045+00:00",
-  "demo_table": "lakehouse.smoke_test.features_20261218_134625",
-  "original_snapshot_id": "808910035392849986",
+  "generated_at": "2026-12-23T16:48:13.237236+00:00",
+  "demo_table": "lakehouse.smoke_test.features_20261223_164805",
+  "original_snapshot_id": "2816579123832728647",
   "checks": {
     "time_travel_old_price_and_row_count": true,
     "merge_update_and_insert": true,
@@ -56,17 +56,17 @@
     ],
     "snapshots": [
       {
-        "snapshot_id": 808910035392849986,
+        "snapshot_id": 2816579123832728647,
         "operation": "append",
         "summary": {
           "engine-version": "3.5.9",
           "added-data-files": "2",
           "total-equality-deletes": "0",
-          "app-id": "app-20261218134625-0081",
+          "app-id": "app-20261223164805-0167",
           "added-records": "2",
           "total-records": "2",
           "app-name": "DemoIcebergFeatures",
-          "spark.app.id": "app-20261218134625-0081",
+          "spark.app.id": "app-20261223164805-0167",
           "changed-partition-count": "2",
           "engine-name": "spark",
           "manifests-created": "1",
@@ -81,19 +81,19 @@
         }
       },
       {
-        "snapshot_id": 341953585008233196,
+        "snapshot_id": 9021212759236090658,
         "operation": "overwrite",
         "summary": {
           "engine-version": "3.5.9",
           "added-data-files": "2",
           "total-equality-deletes": "0",
-          "app-id": "app-20261218134625-0081",
+          "app-id": "app-20261223164805-0167",
           "added-records": "2",
           "deleted-data-files": "1",
           "deleted-records": "1",
           "total-records": "3",
           "app-name": "DemoIcebergFeatures",
-          "spark.app.id": "app-20261218134625-0081",
+          "spark.app.id": "app-20261223164805-0167",
           "removed-files-size": "930",
           "changed-partition-count": "2",
           "engine-name": "spark",

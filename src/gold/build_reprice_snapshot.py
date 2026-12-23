@@ -1,24 +1,3 @@
-"""BQ4 snapshots: one row per sale listing × crawl date, with what a buyer could know that day.
-
-``gold.fact_listing_snapshot`` is the input of the BQ4 model (will the asking price be cut within the next
-HORIZON_DAYS days?). Batdongsan and Guland are crawled every 3–4 days, and ``silver.listing_observation``
-keeps every crawl, so the price path of a listing can be followed.
-
-- Rows: Silver observations of the two sites (sale, price > 0, area > 0) of listings that are in
-  ``fact_listing``; one row per listing and crawl date. The keys point to the same dimensions as
-  ``fact_listing`` (date of the crawl, site, location, type, area band).
-- Features use only what was known on the crawl date: prices seen so far (cuts, raises, change since the
-  first crawl), the peers crawled the same day (price per m² against the median of the same site, type,
-  province and area band), cuts seen in the market over the last MOMENTUM_DAYS days, the search page,
-  the words of the title (claim flags; titles are not copied) and the listing number (both sites number
-  listings in the order they are posted, so the distance to the newest number estimates the posting date).
-- Label: a later crawl within HORIZON_DAYS shows an asking price 1–50% lower. It is known when the price was
-  cut or the listing is still seen HORIZON_DAYS later (a listing that disappears may be sold or withdrawn).
-
-The rules are in ``reprice_rules.py``. The table is also exported to outputs/exports/bq4_reprice_snapshot.csv
-for the model, which recomputes every feature in pandas from the raw columns and stops if they differ.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -37,12 +16,10 @@ from src.gold.gold_common import write_summary
 
 
 def snapshot_frame(spark, silver: str, gold: str, built_at: datetime):
-    """The rows of fact_listing_snapshot (not written), the cached crawl rows behind them, and the crawl date range."""
     from pyspark import StorageLevel
     from pyspark.sql import Window
     from pyspark.sql import functions as F
 
-    # What each crawl showed: one row per listing and crawl date (the title is reduced to claim flags).
     title = F.lower(F.col("title"))
     observations = (
         spark.table(f"{silver}.listing_observation")
@@ -68,7 +45,6 @@ def snapshot_frame(spark, silver: str, gold: str, built_at: datetime):
     )
     bounds = base.agg(F.min("snapshot_date").alias("first"), F.max("snapshot_date").alias("last")).first()
 
-    # Prices seen so far.
     listing = Window.partitionBy("source_id").orderBy("snapshot_date")
     so_far = listing.rowsBetween(Window.unboundedPreceding, Window.currentRow)
     whole = Window.partitionBy("source_id")
@@ -81,7 +57,6 @@ def snapshot_frame(spark, silver: str, gold: str, built_at: datetime):
         .withColumn("first_seen", F.min("snapshot_date").over(whole))
         .withColumn("last_seen", F.max("snapshot_date").over(whole))
         .withColumn("age_days", F.datediff("snapshot_date", "first_seen"))
-        # Listings already there on the first crawls: their true age on the site is unknown.
         .withColumn("left_censored", (F.col("first_seen") <= F.date_add(F.lit(bounds["first"]), R.LEFT_CENSOR_DAYS)).cast("int"))
         .withColumn("n_obs_so_far", F.row_number().over(listing))
         .withColumn("change_since_first", F.col("price") / F.first("price").over(so_far) - 1)
@@ -90,7 +65,6 @@ def snapshot_frame(spark, silver: str, gold: str, built_at: datetime):
         .withColumn("price_per_m2", F.col("price") / F.col("area"))
     )
 
-    # Peers crawled the same day: exact median price per m² of the same site, type, province and area band.
     peer_key = ["source", "snapshot_date", "category_label", "province_name", "area_band_key"]
     peers = base.groupBy(*peer_key).agg(F.expr("percentile(price / area, 0.5)").alias("peer_median_per_m2"), F.count("*").alias("peer_n"))
     low, high = R.PEER_GAP_CLIP
@@ -101,7 +75,6 @@ def snapshot_frame(spark, silver: str, gold: str, built_at: datetime):
                                                                                   F.lit(low)), F.lit(high))).otherwise(F.lit(0.0)))
     )
 
-    # Market momentum: share of the listings of the same site, type and province cut over the last MOMENTUM_DAYS days.
     market = ["source", "category_label", "province_name"]
     recent = Window.partitionBy(*market).orderBy("day").rangeBetween(-(R.MOMENTUM_DAYS - 1), 0)
     momentum = (
@@ -112,8 +85,6 @@ def snapshot_frame(spark, silver: str, gold: str, built_at: datetime):
     )
     frame = frame.join(momentum, [*market, "snapshot_date"], "left")
 
-    # Posting order: distance to the newest listing number seen so far, in days of numbers handed out
-    # (numbers per day from the crawls before the first test window of the model).
     suffix = F.regexp_extract("source_id", r"_([0-9]+)$", 1)
     frame = frame.withColumn("listing_number", F.when(suffix != "", suffix.cast("long")))
     newest = (
@@ -137,7 +108,6 @@ def snapshot_frame(spark, silver: str, gold: str, built_at: datetime):
                     .otherwise(F.least(F.greatest(days, F.lit(0.0)), F.lit(float(R.MAX_POSTED_DAYS)))))
     )
 
-    # Label: a cut of 1–50% on a later crawl within HORIZON_DAYS; known if cut, or still seen HORIZON_DAYS later.
     later = base.select("source_id", F.col("snapshot_date").alias("later_date"), F.col("price").alias("later_price"))
     cut = (
         base.select("source_id", "snapshot_date", "price").join(later, "source_id")
@@ -168,7 +138,6 @@ def snapshot_frame(spark, silver: str, gold: str, built_at: datetime):
 
 
 def export_csv(spark, gold: str, snapshots, output: Path) -> int:
-    """Write the raw columns (to recompute the features) and the features built here, for the model."""
     from pyspark.sql import functions as F
 
     sources = spark.table(f"{gold}.dim_source").select("source_key", "source")

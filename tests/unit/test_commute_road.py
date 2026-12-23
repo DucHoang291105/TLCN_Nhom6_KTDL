@@ -1,5 +1,3 @@
-"""BQ3 road distances: grid cells, road rings, OSRM table parsing (no network)."""
-
 import pytest
 
 from src.gold.commute_road import RINGS, cell_center, cell_index, cell_sql, ring_label, ring_sql, table_request
@@ -7,7 +5,7 @@ from src.gold.commute_road import RINGS, cell_center, cell_index, cell_sql, ring
 
 def test_cell_index_rounds_half_up_like_sql():
     assert cell_index(10.8414) == 1084
-    assert cell_index(10.845) == 1085          # half up, not banker's rounding
+    assert cell_index(10.845) == 1085
     assert cell_index(106.7979) == 10680
     assert cell_center(1084) == pytest.approx(10.84)
     assert cell_sql("l.lat") == "CAST(floor(l.lat * 100 + 0.5) AS INT)"
@@ -52,6 +50,5 @@ def test_table_request_parses_distances_and_unroutable_pairs():
     result = table_request(destinations, [(1080, 10668), (1078, 10670)], get=fake_get)
     assert result == [[(17.376, 18.8), None], [(16.285, 17.7), (0.9, 2.0)]]
     url, params = calls[0]
-    # destinations first, then cell centres; sources point at the cells only
     assert url.endswith("106.798000,10.841400;106.698000,10.772500;106.68,10.80;106.70,10.78")
     assert params["sources"] == "2;3" and params["destinations"] == "0;1"

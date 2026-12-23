@@ -1,16 +1,3 @@
-"""Build the 9 Gold dimensions from Silver and versioned configuration.
-
-Every dimension has an INT surrogate key and exactly one ``-1`` "Không rõ" row
-so fact foreign keys are never NULL. Keys are assigned deterministically from
-sorted natural keys, so rebuilding the same input yields the same keys.
-
-Limitation: keys are not stable across *different* inputs. A new location that
-sorts before existing ones shifts their ``location_key`` (same for dates).
-This is safe only because every run rebuilds all dimensions and facts
-together; nothing outside this pipeline may store Gold surrogate keys. Stable
-keys across incremental loads would need a persisted natural-key -> key map.
-"""
-
 from __future__ import annotations
 
 import json
@@ -61,7 +48,6 @@ def main() -> None:
     started_at = datetime.now(timezone.utc)
     counts: dict[str, int] = {}
 
-    # dim_source
     sources = read_sources_config(PROJECT_ROOT / "config/sources.yaml")
     source_rows = [(UNKNOWN_KEY, UNKNOWN_LABEL, None)] + [
         (key, source, "crawl" if branch == "snapshots" else "historical")
@@ -74,7 +60,6 @@ def main() -> None:
         f"{gold}.dim_source",
     )
 
-    # dim_property_category
     category_rows = [(UNKNOWN_KEY, "khong_ro", UNKNOWN_LABEL)] + [
         (key, code, label) for code, (key, label) in MODEL_CATEGORY_LABELS.items()
     ]
@@ -83,13 +68,11 @@ def main() -> None:
         f"{gold}.dim_property_category",
     )
 
-    # dim_dq_status (REJECT never reaches Gold)
     dq_rows = [(UNKNOWN_KEY, UNKNOWN_LABEL)] + [(key, status) for status, key in DQ_STATUS_KEYS.items()]
     counts["dim_dq_status"] = write_table(
         spark.createDataFrame(dq_rows, "dq_status_key INT, dq_status STRING"), f"{gold}.dim_dq_status"
     )
 
-    # Band dimensions from config/gold_bands.csv
     band_schema = T.StructType([
         T.StructField("band_key", T.IntegerType(), False),
         T.StructField("band_code", T.StringType(), False),
@@ -104,7 +87,6 @@ def main() -> None:
         table = BAND_TABLES[dimension]
         counts[table] = write_table(spark.createDataFrame(rows, band_schema), f"{gold}.{table}")
 
-    # dim_location: grain province x district from listing_location
     location = spark.table(f"{silver}.listing_location").filter(F.col("province_name_model").isNotNull())
     centers = location.groupBy("province_name_model").agg(
         F.first("center_name", ignorenulls=True).alias("center_name"),
@@ -125,7 +107,6 @@ def main() -> None:
     )
     counts["dim_location"] = write_table(unknown_location.unionByName(places), f"{gold}.dim_location")
 
-    # dim_date: every day between the earliest and latest posted/observed date
     current = spark.table(f"{silver}.silver_listings_current_27")
     bounds = current.select(
         F.least(F.min(F.to_date("scraped_at")), F.min(F.to_date("posted_at"))).alias("start"),

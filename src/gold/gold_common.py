@@ -1,5 +1,3 @@
-"""Small helpers shared by the Gold Business Question jobs."""
-
 from __future__ import annotations
 
 import json
@@ -21,13 +19,11 @@ def write_summary(file_name: str, summary: dict[str, Any]) -> None:
 
 
 def representatives(spark, gold: str):
-    """Sale listings counted once across sources (cross-source duplicates removed)."""
 
     return spark.table(f"{gold}.fact_listing").filter("is_dup_representative")
 
 
 def quartiles(column: str):
-    """Exact P25/P50/P75 (deterministic, unlike approximate percentiles)."""
 
     from pyspark.sql import functions as F
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T13:46:06.325497+00:00",
+  "generated_at": "2026-12-23T16:47:54.144126+00:00",
   "baseline_batch": "20261016",
   "observation_rows": 343465,
   "seed": {
@@ -12,9 +12,9 @@
     "history_rows": 148219,
     "history_table": "lakehouse.smoke_test.history_merge_benchmark",
     "state_table": "lakehouse.smoke_test.history_merge_benchmark_state",
-    "snapshot_before": "3943268301791226610",
-    "snapshot_after": "1188013530034854064",
-    "elapsed_seconds": 15.7159,
+    "snapshot_before": "6304840906533239809",
+    "snapshot_after": "7606614196451345250",
+    "elapsed_seconds": 9.4058,
     "partition_by": [
       "snapshot_date"
     ],
@@ -30,9 +30,9 @@
     "history_rows": 169991,
     "history_table": "lakehouse.smoke_test.history_merge_benchmark",
     "state_table": "lakehouse.smoke_test.history_merge_benchmark_state",
-    "snapshot_before": "1188013530034854064",
-    "snapshot_after": "4090292278276336504",
-    "elapsed_seconds": 16.5172,
+    "snapshot_before": "7606614196451345250",
+    "snapshot_after": "1917060790385849728",
+    "elapsed_seconds": 10.5146,
     "partition_by": [
       "snapshot_date"
     ],
@@ -48,9 +48,9 @@
     "history_rows": 169991,
     "history_table": "lakehouse.smoke_test.history_rebuild_benchmark",
     "state_table": "lakehouse.smoke_test.history_rebuild_benchmark_state",
-    "snapshot_before": "8387720904726873998",
-    "snapshot_after": "658305113249124556",
-    "elapsed_seconds": 10.1108,
+    "snapshot_before": "4413057016106370982",
+    "snapshot_after": "7955401012040849898",
+    "elapsed_seconds": 6.7572,
     "partition_by": [
       "snapshot_date"
     ],
@@ -59,11 +59,11 @@
   "comparison": {
     "merge": {
       "rows": 169991,
-      "sha256_sorted_row_hashes": "9da5c474c499e3d211c604c8a389cbc90300a060352c67574d49b67ce85a86dc"
+      "sha256_sorted_row_hashes": "7f0b62f2684123ef6292241f640967e0a224ea432baa251537d11503e42a1fdf"
     },
     "rebuild": {
       "rows": 169991,
-      "sha256_sorted_row_hashes": "9da5c474c499e3d211c604c8a389cbc90300a060352c67574d49b67ce85a86dc"
+      "sha256_sorted_row_hashes": "7f0b62f2684123ef6292241f640967e0a224ea432baa251537d11503e42a1fdf"
     },
     "merge_only_rows": 0,
     "rebuild_only_rows": 0,
@@ -79,9 +79,9 @@
     "history_rows": 169991,
     "history_table": "lakehouse.smoke_test.history_merge_benchmark",
     "state_table": "lakehouse.smoke_test.history_merge_benchmark_state",
-    "snapshot_before": "4090292278276336504",
-    "snapshot_after": "4090292278276336504",
-    "elapsed_seconds": 3.6798,
+    "snapshot_before": "1917060790385849728",
+    "snapshot_after": "1917060790385849728",
+    "elapsed_seconds": 2.5461,
     "partition_by": [
       "snapshot_date"
     ],
@@ -97,9 +97,9 @@
     "history_rows": 169991,
     "history_table": "lakehouse.silver.listing_history",
     "state_table": "lakehouse.silver.listing_history_state",
-    "snapshot_before": "2473559500416997277",
-    "snapshot_after": "2473559500416997277",
-    "elapsed_seconds": 3.4204,
+    "snapshot_before": "7523485670755611611",
+    "snapshot_after": "7523485670755611611",
+    "elapsed_seconds": 2.611,
     "partition_by": [
       "snapshot_date"
     ],

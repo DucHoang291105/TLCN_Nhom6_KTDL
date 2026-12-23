@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-18T13:29:30.669740+00:00",
-  "finished_at": "2026-12-18T13:30:37.460229+00:00",
+  "started_at": "2026-12-23T16:37:50.779757+00:00",
+  "finished_at": "2026-12-23T16:38:30.115332+00:00",
   "output_tables": [
     "lakehouse.gold.fact_listing_price_model",
     "lakehouse.gold.agg_price_model_coefficient"

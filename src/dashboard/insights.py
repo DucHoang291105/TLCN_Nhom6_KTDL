@@ -1,12 +1,3 @@
-"""Findings shown on the dashboards, computed from Gold on every run.
-
-Nothing here is typed by hand: each finding is filled from a Trino query, so
-it changes when the data changes. A finding becomes the *title* of the chart
-that shows it (``titles``); the page header keeps only the question and one
-line on scope. ``compute_insights(run)`` takes a function that executes SQL
-and returns rows.
-"""
-
 from __future__ import annotations
 
 import json
@@ -37,11 +28,6 @@ def signed(value: float) -> str:
 
 
 def header(question: str, scope: str) -> str:
-    """Markdown header: the question and one short line on scope.
-
-    The finding card and the charts follow the filters; charts marked
-    "(Cố định)" or "(Tất cả …)" compare fixed groups, which the header says.
-    """
 
     newline = chr(10)
     note = ("Thẻ kết luận và các biểu đồ đổi theo bộ lọc; biểu đồ ghi (Cố định), (Tất cả…) hoặc (Mọi…) thì không tự đổi theo bộ lọc đó. "
@@ -49,13 +35,11 @@ def header(question: str, scope: str) -> str:
     return newline.join([f"### {question}", f"<small style='color:#6b6b6b'>{scope} {note}</small>", ""])
 
 
-# The buyer's journey: every page links to the others, the page shown in bold.
 JOURNEY = (("tlcn-tong-quan", "0 · Thị trường"), ("tlcn-bq1", "1 · Ngân sách → căn đáng xem"),
            ("tlcn-bq3", "2 · Gần nơi làm/học, tiện ích"), ("tlcn-bq2", "3 · Giá tin này đắt hay rẻ"),
            ("tlcn-bq4", "4 · Trả giá ngay hay chờ"), ("tlcn-chat-luong", "Độ tin cậy dữ liệu"), ("tlcn-loi-rao", "Phụ lục: lời rao"))
 
 
-# One dashboard with every page above as a tab, in the order of JOURNEY.
 COMBINED_SLUG = "tlcn-tong-hop"
 PROBLEM = ("Bài toán: người mua có ngân sách và nơi làm/học cần lọc ra căn đáng đi xem, biết giá chào đắt hay rẻ "
            "và nên trả giá ngay hay chờ.")
@@ -63,19 +47,17 @@ PROBLEM = ("Bài toán: người mua có ngân sách và nơi làm/học cần l
 
 def journey(slug: str) -> str:
     steps = [f"<b>{label}</b>" if key == slug else f"<a href='/superset/dashboard/{key}/'>{label}</a>" for key, label in JOURNEY]
-    problem = "" if slug == "tlcn-bq4" else PROBLEM + " "  # BQ4 keeps its text to the minimum: the title already asks the question
+    problem = "" if slug == "tlcn-bq4" else PROBLEM + " "
     return (f"<small>{problem}Hành trình: " + " → ".join(steps[:5]) + " · " + " · ".join(steps[5:])
             + f" · <a href='/superset/dashboard/{COMBINED_SLUG}/'>Xem tất cả trong một dashboard</a></small>")
 
 
 def combined_header() -> str:
-    """Header of the combined dashboard: the problem, in one line (the tabs show the steps)."""
 
     return f"<small style='color:#6b6b6b'>{PROBLEM}</small>"
 
 
 def evidence_titles(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, str]]:
-    """Titles of the evidence charts, queried from the dashboards' own datasets."""
 
     from src.dashboard.provision_superset import DATASETS
 
@@ -84,7 +66,6 @@ def evidence_titles(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, st
 
     titles: dict[str, dict[str, str]] = {}
 
-    # overview: same distance ring, Hà Nội vs TP.HCM (fixed comparison chart)
     rings = run(f"""SELECT vanh_dai, approx_percentile(CASE WHEN thanh_pho = 'Hà Nội' THEN gia_m2_tr END, 0.5),
         approx_percentile(CASE WHEN thanh_pho = '{HCM}' THEN gia_m2_tr END, 0.5), COUNT_IF(thanh_pho = 'Hà Nội'), COUNT_IF(thanh_pho = '{HCM}')
         FROM {ds('city_compare')} WHERE vanh_dai <> '5. Trên 25 km' GROUP BY 1 ORDER BY 1""")
@@ -94,20 +75,17 @@ def evidence_titles(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, st
     titles["tlcn-tong-quan"] = {"ov_compare": f"(Cố định) Cùng cách trung tâm 5–10 km: nhà phố Hà Nội {vn(ring[1])} tr/m², TP.HCM {vn(ring[2])} tr/m² "
                                               f"– gấp {vn(ring[1] / ring[2], 1)} lần; {always}"}
 
-    # BQ3: road distance vs straight line, per named place (fixed check of the distance used)
     titles["tlcn-bq3"] = {}
     detour = run(f"""SELECT noi_den, APPROX_PERCENTILE(he_so_duong_vong, 0.5) FROM {ds('commute_detour')}
         WHERE he_so_duong_vong IS NOT NULL GROUP BY 1 ORDER BY 2""")
     if detour:
         titles["tlcn-bq3"]["bq3_detour_all"] = (f"(Cố định) Kiểm chứng: đường bộ dài hơn đường chim bay {vn(detour[0][1], 2)}–{vn(detour[-1][1], 2)} lần "
                                                 "tùy nơi làm/học, nên BQ3 đo bằng đường bộ")
-    # BQ3: share of listings near every amenity kind, by province (fixed check of the amenity flags)
     cover = run(f"SELECT province_name, AVG(du_ca_ba) FROM {ds('amenity_cover')} GROUP BY 1 ORDER BY 2 DESC")
     if cover:
         shares = ", ".join(f"{'TP.HCM' if name == HCM else name} {pct(share)}" for name, share in cover)
         titles["tlcn-bq3"]["bq3_cover"] = f"(Cố định) Kiểm chứng tiện ích OpenStreetMap: tin gần đủ chợ, trường, bệnh viện – {shares}"
 
-    # data quality: label accuracy before/after the rule fix
     titles["tlcn-chat-luong"] = {"dq_g4": g4_title()}
     return titles
 
@@ -116,7 +94,6 @@ G4_FLAG_LABELS = (("legal", "pháp lý"), ("frontage", "mặt tiền"), ("car_ac
 
 
 def g4_title(validation: Path = ROOT / "docs/validation") -> str:
-    """G4 chart title from the saved label metrics: test size, review status and how many positives each flag had."""
 
     def read(name: str) -> dict:
         path = validation / f"{name}.json"
@@ -150,7 +127,6 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         JOIN {G}.dim_property_category c ON c.property_category_key = f.property_category_key
         WHERE f.is_dup_representative AND f.price_per_m2 > 0 AND c.model_category = 'nha_pho'"""
 
-    # ---------------------------------------------------------------- overview
     total, hcm = run(f"SELECT SUM(n_listings), SUM(CASE WHEN province_name = '{HCM}' THEN n_listings ELSE 0 END) FROM {G}.agg_market_overview")[0]
     latest = run(f"""SELECT MAX(l.last_seen_date) FROM {G}.fact_listing_lifecycle l
         JOIN {G}.agg_dq_kpi k ON k.source = l.source WHERE k.source_type <> 'historical'""")[0][0]
@@ -186,7 +162,6 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         },
     }
 
-    # ---------------------------------------------------------------- BQ1
     province, budget = BQ1_DEFAULT["province_name"], BQ1_DEFAULT["ngan_sach"]
     scope = f"""FROM {G}.agg_budget_tradeoff t JOIN {G}.dim_location l ON l.location_key = t.location_key
         JOIN {G}.dim_property_category c ON c.property_category_key = t.property_category_key JOIN {G}.dim_price_band pb ON pb.band_key = t.price_band_key
@@ -213,7 +188,6 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         },
     }
 
-    # ---------------------------------------------------------------- BQ2
     category, bq2_province = BQ2_DEFAULT["category_label"], BQ2_DEFAULT["province_name"]
     model = f"""FROM {G}.fact_listing_price_model m JOIN {G}.fact_listing_price_assessment a ON a.source_id = m.source_id
         JOIN {G}.dim_property_category c ON c.property_category_key = a.property_category_key JOIN {G}.dim_location l ON l.location_key = a.location_key
@@ -231,7 +205,6 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
                     f"{signed(ranked[1][1][0])} giá/m²")
     if legal and legal[0] < 0 and legal[2] < 0:
         factor_title += f"; tiêu đề nêu \"sổ\" đi kèm giá thấp hơn {pct(-legal[0])} (tin phân khúc rẻ hay nhấn mạnh sổ – tương quan)"
-    # Channel 2: asking price against the HCMC 2026 land price table (street front), default scope of the page.
     from src.dashboard.provision_superset import LAND_MIN_WARD, LAND_PLACES
 
     land = f"FROM ({DATASETS['land_check']}) t WHERE category_label = '{category}' AND ty_le_gia_dat IS NOT NULL"
@@ -240,12 +213,9 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         AND muc_khop = 'Theo đường' GROUP BY 1""")}
     land_ward = run(f"""SELECT phuong_moi, approx_percentile(ty_le_gia_dat, 0.5) {land} AND phuong_moi IS NOT NULL
         GROUP BY 1 HAVING COUNT(*) >= {LAND_MIN_WARD} ORDER BY 2 DESC LIMIT 1""")[0]
-    both = {peer: below for peer, below in run(f"""SELECT kenh_1, AVG(CASE WHEN ty_le_gia_dat < 1 THEN 1e0 ELSE 0e0 END) {land} AND kenh_1 IS NOT NULL GROUP BY 1""")}
-    cheap, dear = both[min(both)], both[max(both)]
     out["tlcn-bq2"] = {
         "facts": {"scenario": BQ2_DEFAULT, "share_over_30": over, "share_under_30": under, "top_district": top_district, "factors": factors,
-                  "land_below_front": land_below, "land_twice_or_more": land_double, "land_below_by_place": land_place, "land_top_ward": land_ward,
-                  "land_below_by_peer_position": both},
+                  "land_below_front": land_below, "land_twice_or_more": land_double, "land_below_by_place": land_place, "land_top_ward": land_ward},
         "markdown": header("Tin này đắt hay rẻ so với căn tương đồng?",
                            "Giá ước tính từ mô hình hedonic + baseline nhóm tương đồng, học trên giá chào – là vùng tham khảo, không phải định giá. "
                            "Mặc định: nhà phố TP.HCM. Tab \"Công cụ\": gõ diện tích và giá chào của một căn bạn đang cân nhắc (tin ở sàn bất kỳ hoặc căn môi giới "
@@ -257,12 +227,10 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
             "land_hist": f"Cứ 100 tin nhà phố: {100 * land_below:.0f} tin rao dưới giá đất mặt tiền, {100 * land_double:.0f} tin rao từ 2 lần trở lên",
             "land_place": f"Dưới giá mặt tiền: {pct(land_place[LAND_PLACES[1]])} tin ghi “hẻm”, chỉ {pct(land_place[LAND_PLACES[0]])} tin ghi “mặt tiền”",
             "land_ward": f"{land_ward[0]}: giá chào gấp {vn(land_ward[1], 1)} lần giá đất Nhà nước, cao nhất (trung vị, phường ≥ {LAND_MIN_WARD} tin)",
-            "land_cross": f"Tin rẻ hơn nhóm: {pct(cheap)} cũng dưới giá đất mặt tiền; tin đắt hơn nhóm: {pct(dear)} (% theo hàng)",
             "bq2_factor": factor_title + " (KTC 95%, đã kiểm soát vị trí, diện tích, số phòng)",
         },
     }
 
-    # ---------------------------------------------------------------- BQ3
     d = BQ3_DEFAULT
     listings, worth, nearest_full = run(f"""SELECT COUNT(*), COUNT_IF(dang_xem), MIN(CASE WHEN so_tien_ich = 3 THEN road_km END)
         FROM ({DATASETS['commute_listing']}) t WHERE noi_den = '{d["noi_den"]}' AND category_label = '{d["category_label"]}'
@@ -282,8 +250,6 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         "titles": {},
     }
 
-    # ---------------------------------------------------------------- BQ4: price cut within 14 days
-    # Short titles: each says what its chart shows, when the numbers do say so.
     models = run(f"SELECT mo_hinh, AVG(auc), MIN(auc), MAX(auc) FROM ({DATASETS['reprice_models']}) t GROUP BY 1 ORDER BY 2 DESC")
     learned, rules = [r for r in models if not r[0].startswith("Luật")], [r for r in models if r[0].startswith("Luật")]
     deciles = run(f"SELECT nhom_diem, ty_le_ha FROM ({DATASETS['reprice_deciles']}) t WHERE nhom_diem <> '{REPRICE_ALL}' ORDER BY 1")
@@ -308,7 +274,6 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         },
     }
 
-    # ---------------------------------------------------------------- claims in titles ("Lời rao")
     claims = run(f"""SELECT loi_rao, COUNT(*), approx_percentile(re_hon_nhom_pct, 0.5), COUNT(DISTINCT source),
         COUNT(ha_gia_sau), AVG(ha_gia_sau) FROM ({DATASETS['claim_rows']}) t GROUP BY 1 ORDER BY 1""")
     out["tlcn-loi-rao"] = {
@@ -321,7 +286,6 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         "titles": {},
     }
 
-    # ---------------------------------------------------------------- data quality
     def evidence(name: str) -> dict:
         path = ROOT / "docs/validation" / f"{name}.json"
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -360,6 +324,6 @@ def compute_insights(run: Callable[[str], list[tuple]]) -> dict[str, dict[str, A
         out[slug]["titles"].update({key: title for key, title in extra.items() if title})
     for slug, entry in out.items():
         entry["titles"] = {key: title for key, title in entry["titles"].items() if title}
-        entry["body"] = entry["markdown"]  # the combined dashboard's tabs: the header without the journey line
+        entry["body"] = entry["markdown"]
         entry["markdown"] = journey(slug) + chr(10) + chr(10) + entry["markdown"]
     return out

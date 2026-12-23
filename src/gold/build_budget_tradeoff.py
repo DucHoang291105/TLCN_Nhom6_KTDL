@@ -1,21 +1,3 @@
-"""BQ1 – what a budget buys, and which listings are not dominated.
-
-``agg_budget_tradeoff``: grain (price_band, location, model_category) over
-representative listings with a known price band.
-
-``fact_budget_pareto``: one row per representative listing with known price
-and area; ``is_pareto_efficient`` is TRUE when no other listing in the same
-(price_band, location, model_category) is cheaper-or-equal and at least as
-good on area, rooms and every title flag, and strictly better on one.
-
-Scope (deliberate): Pareto is computed *within* one district, the place a
-buyer has already chosen; comparing districts is what agg_budget_tradeoff is
-for. Distance is not a criterion (most listings have no coordinates, so it
-is shown in agg_budget_tradeoff only). "Not dominated" is relative to the
-chosen criteria and the information extracted from titles; it does not mean
-the listing is good value in reality.
-"""
-
 from __future__ import annotations
 
 import sys

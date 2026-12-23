@@ -1,16 +1,3 @@
-"""Benchmark: answer each BQ from Gold vs. compute it from Silver, via Trino.
-
-For every question the Gold query reads the pre-aggregated table; the Silver
-query computes a comparable aggregate on the fly from silver_listings_current_27
-+ listing_feature + listing_location. Silver versions approximate the Gold
-logic (no cross-source dedup, no Pareto, approximate percentiles). Results are
-not equivalent; timing ratios are descriptive, not a controlled speedup. Each query runs once to warm
-up, then RUNS times; the median wall-clock time is reported.
-
-Requires Trino (docker compose --profile query up -d trino) and `pip install trino`.
-Run: python -m src.quality.query_benchmark
-"""
-
 from __future__ import annotations
 
 import json
@@ -112,7 +99,7 @@ def main() -> None:
     for name, spec in QUERIES.items():
         entry = {"question": spec["question"]}
         for layer in ("gold", "silver"):
-            timed(cursor, spec[layer])  # warm-up
+            timed(cursor, spec[layer])
             runs = [timed(cursor, spec[layer]) for _ in range(RUNS)]
             entry[layer] = {
                 "median_seconds": round(statistics.median(t for t, _ in runs), 3),

@@ -1,9 +1,3 @@
-"""Pure-Python rules shared by the Gold jobs.
-
-Band assignment and cross-source duplicate clustering live here so they can be
-unit tested without Spark; the Spark jobs apply the same functions.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -81,7 +75,6 @@ def load_bands(path: Path = BANDS_PATH) -> dict[str, list[Band]]:
 
 
 def validate_bands(dimension: str, bands: list[Band]) -> None:
-    """Bands must be half-open, contiguous, non-overlapping and end unbounded."""
 
     if not bands:
         raise RuntimeError(f"No bands configured for {dimension}")
@@ -124,7 +117,6 @@ def within(left: float, right: float, tolerance: float) -> bool:
 
 
 def is_cross_source_duplicate(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
-    """Reference implementation of the duplicate rule (Spark mirrors it)."""
 
     if left["source"] == right["source"]:
         return False
@@ -142,7 +134,6 @@ def is_cross_source_duplicate(left: Mapping[str, Any], right: Mapping[str, Any])
 
 
 def cluster_pairs(pairs: Iterable[tuple[str, str]]) -> dict[str, str]:
-    """Union-find over duplicate pairs; returns member -> smallest member id."""
 
     parent: dict[str, str] = {}
 
@@ -162,12 +153,6 @@ def cluster_pairs(pairs: Iterable[tuple[str, str]]) -> dict[str, str]:
 
 
 def mutual_best_pairs(pairs: Iterable[Mapping[str, Any]]) -> list[tuple[str, str]]:
-    """Keep a candidate pair only if each side is the other's best match in
-    that source (highest title Jaccard, then smallest price and area gap).
-
-    Without this, one generic listing can link several listings of another
-    source and union-find chains unrelated listings into one group.
-    """
 
     pairs = list(pairs)
     best: dict[tuple[str, str], tuple[tuple[Any, ...], str]] = {}
@@ -190,11 +175,6 @@ def mutual_best_pairs(pairs: Iterable[Mapping[str, Any]]) -> list[tuple[str, str
 
 
 def resolve_dup_groups(groups: Mapping[str, str], source_of: Mapping[str, str]) -> dict[str, str]:
-    """Group status: RESOLVED (one listing per source) or AMBIGUOUS.
-
-    A group holding two listings of the same source cannot be one property
-    seen on several sites; its members are kept (not collapsed).
-    """
 
     sources: dict[str, list[str]] = {}
     for member, group in groups.items():
@@ -206,7 +186,6 @@ def resolve_dup_groups(groups: Mapping[str, str], source_of: Mapping[str, str]) 
 
 
 def pick_representative(members: Iterable[Mapping[str, Any]]) -> str:
-    """Highest completeness, then most recent observation, then smallest id."""
 
     def sort_key(member: Mapping[str, Any]) -> tuple[float, float, str]:
         observed = member.get("scraped_at")
@@ -232,7 +211,6 @@ MAX_DISTANCE_DIFF_KM = 10.0
 
 
 def price_position(value: Any, p25: Any, p75: Any) -> str:
-    """Classify a listing's price per m² against its peer group's P25–P75."""
 
     if value is None or p25 is None or p75 is None:
         return "khong_du_du_lieu"
@@ -244,15 +222,6 @@ def price_position(value: Any, p25: Any, p75: Any) -> str:
 
 
 def legal_not_stated_by_position(rows: Iterable[tuple[Any, Any, int]]) -> dict[str, Any]:
-    """Share of listings whose title states no legal status, per price position.
-
-    ``rows`` are ``(price_position, legal_known, listing_count)``. The flag
-    ``is_low_price_missing_legal`` is only ever set for ``duoi_p25``, so it
-    cannot be compared with the other positions; this compares the underlying
-    ``legal_known`` instead. If the share is about the same below P25 and in the
-    priced listings elsewhere, "title states no legal status" says nothing about
-    price and must not be read as a risk signal.
-    """
 
     totals: dict[str, int] = {}
     unstated: dict[str, int] = {}
@@ -285,14 +254,6 @@ def legal_not_stated_by_position(rows: Iterable[tuple[Any, Any, int]]) -> dict[s
 
 
 def legal_not_stated_by_category(rows: Iterable[tuple[Any, Any, Any, int]]) -> dict[str, Any]:
-    """Same comparison as :func:`legal_not_stated_by_position`, inside each property category.
-
-    ``rows`` are ``(category, price_position, legal_known, listing_count)``.
-    ``standardized_difference_share`` averages the within-category differences
-    weighted by each category's below-P25 listing count, so it shows what the
-    difference would be if both groups had the same category mix. If it stays
-    close to the overall difference, the category mix does not explain it.
-    """
 
     grouped: dict[str, list[tuple[Any, Any, int]]] = {}
     for category, position, legal_known, count in rows:
@@ -319,7 +280,6 @@ def legal_not_stated_by_category(rows: Iterable[tuple[Any, Any, Any, int]]) -> d
 
 
 def _rooms_at_least(better: Any, worse: Any) -> bool:
-    """Unknown rooms are not comparable with known rooms (never 0)."""
 
     if better is None or worse is None:
         return better is None and worse is None
@@ -342,16 +302,6 @@ def _dominates(better: Mapping[str, Any], worse: Mapping[str, Any]) -> bool:
 
 
 def pareto_efficient_ids(items: Iterable[Mapping[str, Any]]) -> set[str]:
-    """Listings not dominated within one comparison group.
-
-    Criteria: lower price; larger area; more rooms; each title flag. A flag is
-    TRUE only when the title states it, so "not dominated" is relative to the
-    extracted information, not to the real property. Unknown rooms are
-    incomparable with known rooms, so a listing is never beaten on rooms it
-    does not state. Dominance is transitive and a dominator always sorts no
-    later than the listing it dominates, so comparing against the frontier is
-    sufficient.
-    """
 
     ordered = sorted(
         items,
@@ -368,7 +318,6 @@ def pareto_efficient_ids(items: Iterable[Mapping[str, Any]]) -> set[str]:
 
 
 def feature_similarity(left: Mapping[str, float], right: Mapping[str, float]) -> float:
-    """1 - mean absolute difference of the title-flag shares of two groups."""
 
     differences = [abs((left.get(flag) or 0.0) - (right.get(flag) or 0.0)) for flag in FEATURE_FLAGS]
     return round(1.0 - sum(differences) / len(differences), 6)
@@ -379,7 +328,6 @@ def max_flag_share_gap(left: Mapping[str, float], right: Mapping[str, float]) ->
 
 
 def distance_allowed(distance_diff_km: Any) -> bool:
-    """Alternative no more than MAX_DISTANCE_DIFF_KM farther from the centre."""
 
     if distance_diff_km is None:
         return False
@@ -391,11 +339,6 @@ def distance_allowed(distance_diff_km: Any) -> bool:
 
 
 def cost_at_target_area(median_price_per_m2: float, target_area: float) -> float:
-    """Estimated cost of ``target_area`` m² at a group's median price per m².
-
-    Comparing two groups at the *same* area avoids the trap of a lower price
-    per m² on a larger typical area meaning a larger total budget.
-    """
 
     return median_price_per_m2 * target_area
 
@@ -408,7 +351,6 @@ PROVINCE_CENTER_KIND = "Trung tâm tỉnh"
 
 
 def load_destinations(path: Path = DESTINATIONS_PATH, centers_path: Path = PROVINCE_CENTERS_PATH) -> list[dict[str, Any]]:
-    """Named places of work/study plus every province centre as a fallback."""
 
     destinations = []
     with path.open(encoding="utf-8", newline="") as handle:
@@ -429,7 +371,6 @@ def load_destinations(path: Path = DESTINATIONS_PATH, centers_path: Path = PROVI
 
 
 def commute_allowed(origin_km: Any, alternative_km: Any) -> bool:
-    """Alternative's commute at most COMMUTE_TOLERANCE_KM longer than the origin's."""
 
     if origin_km is None or alternative_km is None:
         return False
@@ -437,11 +378,6 @@ def commute_allowed(origin_km: Any, alternative_km: Any) -> bool:
 
 
 def commute_efficient_keys(items: Iterable[Mapping[str, Any]]) -> set[Any]:
-    """Keys of districts no other district beats on both commute and cost.
-
-    A district is dominated when another one is at most as far *and* at most as
-    expensive, and strictly better on one of the two.
-    """
 
     rows = list(items)
     efficient = set()

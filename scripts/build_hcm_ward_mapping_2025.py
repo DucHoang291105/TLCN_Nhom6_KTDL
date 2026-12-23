@@ -9,7 +9,6 @@ Nguồn:
 Ví dụ:
   python scripts/build_hcm_ward_mapping_2025.py --nq1685 nq1685.txt --units api79.json api74.json api77.json --votes votes.json
 """
-
 from __future__ import annotations
 
 import argparse
@@ -35,7 +34,6 @@ UNCHANGED = {"Phường Thới Hòa": "Thành phố Bến Cát", "Xã Long Sơn"
 MARKERS = (("TOAN_BO", r"toàn bộ diện tích tự nhiên, quy mô dân số của"),
            ("MOT_PHAN", r"một phần diện tích(?: tự nhiên)?(?:, quy mô dân(?: số)?)? của"),
            ("CON_LAI", r"phần còn lại của"))
-# (quận, phường đã bị nhập, các phường nhận) trước khi áp dụng NQ 1685.
 EARLIER = [
     (NQ1111, "Quận 3", ("6", "7", "8"), ("Võ Thị Sáu",)), (NQ1111, "Quận 4", ("5",), ("2",)), (NQ1111, "Quận 4", ("12",), ("13",)),
     (NQ1111, "Quận 5", ("15",), ("12",)), (NQ1111, "Quận 10", ("3",), ("2",)), (NQ1111, "Quận Phú Nhuận", ("12",), ("11",)),
@@ -54,7 +52,7 @@ EARLIER = [
     (NQ1278, "Quận Gò Vấp", ("4", "7"), ("1",)), (NQ1278, "Quận Gò Vấp", ("9",), ("8",)), (NQ1278, "Quận Gò Vấp", ("13",), ("14", "15")),
     (NQ1278, "Quận Phú Nhuận", ("3",), ("4",)), (NQ1278, "Quận Phú Nhuận", ("17",), ("15",)),
 ]
-SPELLING = [("Huyện Bình Chánh", "Xã Qui Đức", "Xã Quy Đức")]  # Nghị quyết viết "Qui", danh mục và tin rao viết "Quy".
+SPELLING = [("Huyện Bình Chánh", "Xã Qui Đức", "Xã Quy Đức")]
 SPELLING_KEYS = {normalize_vn_key(variant): normalize_vn_key(official) for _, variant, official in SPELLING}
 
 
@@ -63,7 +61,6 @@ def ward_label(name: str) -> str:
 
 
 def load_units(paths) -> dict[str, dict[str, str]]:
-    """{quận/huyện: {khóa phường: tên đầy đủ}}"""
     units = defaultdict(dict)
     for path in paths:
         for district in json.loads(Path(path).read_text(encoding="utf-8"))["districts"]:
@@ -74,7 +71,6 @@ def load_units(paths) -> dict[str, dict[str, str]]:
 
 
 def clause_items(body: str):
-    """Tách một khoản thành (mức phủ, loại đơn vị, tên đơn vị, quận ghi trong ngoặc)."""
     spots = sorted((m.start(), m.end(), code) for code, pattern in MARKERS for m in re.finditer(pattern, body, flags=re.IGNORECASE))
     for index, (_, end, code) in enumerate(spots):
         stop = spots[index + 1][0] if index + 1 < len(spots) else len(body)
@@ -93,7 +89,6 @@ def clause_items(body: str):
 
 
 def parse_clauses(text: str, units):
-    """Trả về [(khoản, quận cũ, khóa phường cũ, mức phủ, tên phường mới)]."""
     text = unicodedata.normalize("NFC", text)
     rows, seen = [], set()
     for line in text.splitlines():
@@ -113,7 +108,7 @@ def parse_clauses(text: str, units):
             hints = [hint] if hint else [h for _, _, n, h in items[index:] if h and n.isdigit() == name.isdigit()]
             if len(owners) > 1:
                 matched = [d for d in owners for h in hints[:1] if normalize_vn_key(d) == normalize_vn_key(h)]
-                if not matched:  # Tên trùng ở hai tỉnh cũ và khoản không ghi quận: lấy quận của các tên còn lại trong khoản.
+                if not matched:
                     peers = {d for _, _, n, _ in items for d in [x for x, w in units.items() if normalize_vn_key(n) in w]
                              if sum(normalize_vn_key(n) in w for w in units.values()) == 1}
                     matched = [d for d in owners if d in peers]
@@ -130,7 +125,7 @@ def parse_clauses(text: str, units):
 def build(nq_text: str, units, votes=None):
     votes = votes or {}
     parsed = parse_clauses(nq_text, units)
-    targets = defaultdict(list)  # (quận, khóa phường cũ) -> [(phường mới, mức phủ, khoản)]
+    targets = defaultdict(list)
     for clause, district, key, code, target in parsed:
         targets[district, key].append((target, code, clause))
     units.setdefault("Huyện Côn Đảo", {"con dao": "Huyện Côn Đảo"})
@@ -148,7 +143,6 @@ def build(nq_text: str, units, votes=None):
         for target, code, clause in options:
             merged.setdefault(target, (code, clause))
         tally = votes.get(key, {})
-        # Phường chính: đa số tin ghi cả hai địa chỉ; hòa hoặc không có tin thì ưu tiên phường cùng tên, rồi thứ tự khoản.
         ranked = sorted(merged, key=lambda t: (-tally.get(normalize_vn_key(t), 0), normalize_vn_key(t) != normalize_vn_key(ward), merged[t][1]))
         for target in merged:
             code, clause = merged[target]
@@ -170,7 +164,6 @@ def build(nq_text: str, units, votes=None):
         add(district, variant, targets[district, normalize_vn_key(official)], "Cách viết khác")
         targets[district, normalize_vn_key(variant)] = targets[district, normalize_vn_key(official)]
 
-    # Tin dùng thẳng tên phường mới, có hoặc không kèm quận cũ.
     new_names = {}
     for (district, _), options in list(targets.items()):
         for target, _, clause in options:
@@ -180,7 +173,6 @@ def build(nq_text: str, units, votes=None):
                 add(district, target, [(target, "TEN_MOI", clause)], NQ1685)
     for target, clause in sorted(new_names.items(), key=lambda item: item[1]):
         add("", target, [(target, "TEN_MOI", clause)], NQ1685)
-    # Không có quận: chỉ nhận tên cũ xuất hiện đúng một nơi và không trùng tên phường mới nào.
     owners = defaultdict(set)
     for district, key in targets:
         owners[key].add(district)

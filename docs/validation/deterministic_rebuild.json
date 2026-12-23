@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T13:43:48.631967+00:00",
+  "generated_at": "2026-12-23T16:46:24.695579+00:00",
   "method": "Compare two materialized Silver/Gold states: row count, distinct grain keys and multiset SHA256. Exclude build timestamps and the listing-check execution ID. Both files must use the same fingerprint version.",
   "fingerprint_version": "sha256_multiset_v2",
   "tables_compared": 48,

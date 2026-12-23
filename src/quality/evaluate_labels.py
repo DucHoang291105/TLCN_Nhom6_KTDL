@@ -1,17 +1,3 @@
-"""Measure listing_feature accuracy against the manual labels.
-
-Reads ``labeling_sheet.csv`` (filled by a person) and
-``labeling_predictions.csv`` (system output) and writes
-``docs/validation/label_accuracy.json``:
-
-- model_category: accuracy (overall and per source), per-class precision /
-  recall / F1 and the confusion matrix;
-- each title flag: precision, recall, F1 and support, where the truth is
-  "the title states the feature" (1) or not (0). Rows marked "?" are skipped.
-
-Pure Python, runs on the host: python -m src.quality.evaluate_labels
-"""
-
 from __future__ import annotations
 
 import csv
@@ -34,11 +20,10 @@ def parse_flag(value: str | None) -> bool | None:
         return True
     if text in FALSE_VALUES:
         return False
-    return None  # blank or "?" = not labelled
+    return None
 
 
 def binary_scores(pairs: Iterable[tuple[bool, bool]]) -> dict[str, float | int | None]:
-    """pairs = (truth, prediction)."""
 
     counts = Counter(pairs)
     tp, fp, fn, tn = counts[(True, True)], counts[(False, True)], counts[(True, False)], counts[(False, False)]
@@ -103,7 +88,6 @@ def index_predictions(rows):
 
 
 def review_complete(row, needs_review: bool = False):
-    """Labelled with a valid category and five flags; pre-labelled sheets also need two different named reviewers."""
 
     first, second = ((row.get(column) or "").strip() for column in ("review_1", "review_2"))
     reviewed = bool(first and second and first.casefold() != second.casefold()) if needs_review else True
@@ -113,7 +97,6 @@ def review_complete(row, needs_review: bool = False):
 
 
 def review_rounds(sheet: list[Mapping[str, str]]) -> dict:
-    """How many rows each review round covered, and by how many people (names are not repeated here)."""
 
     names = {column: [(row.get(column) or "").strip() for row in sheet] for column in ("review_1", "review_2")}
     return {
@@ -126,7 +109,6 @@ def review_rounds(sheet: list[Mapping[str, str]]) -> dict:
 
 
 def review_changes(prelabels: list[Mapping[str, str]], sheet: list[Mapping[str, str]]) -> dict:
-    """How many label cells the reviewers changed from the pre-labels, per column."""
 
     columns = ("true_category", *(f"true_{flag}" for flag in FLAGS))
     before = {row["sample_id"]: row for row in prelabels}
@@ -150,8 +132,6 @@ def main() -> None:
         predictions = index_predictions(list(csv.DictReader(handle)))
     result = evaluate(sheet, predictions)
     labelers = sorted({(row.get("labeler") or "").strip() for row in sheet if row.get("true_category")} - {""})
-    # Pre-labelled by an assistant, then reviewed twice by team members:
-    # the frozen pre-labels show how much the reviewers changed.
     prelabel_path = LABEL_DIR / "labeling_sheet_prelabel.csv"
     prelabels = None
     if prelabel_path.exists():

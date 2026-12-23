@@ -1,16 +1,3 @@
-"""BQ4 scores: the chance that the asking price of a listing on the last crawl is cut within HORIZON_DAYS days.
-
-``gold.fact_reprice_score``: one row per listing of the last crawl of each site (the grain of
-``fact_listing_snapshot`` on that date), with the model's probability, the rank among the scored listings
-(0–100), the level (1 = high: top 20%, 2 = medium: next 30%, 3 = low), the rank of a typical listing of the
-same site, and how far each group of inputs moves the rank (EXPLAIN in reprice_rules.py).
-
-The scores come from src/quality/bq4_reprice_model.py (scikit-learn, in the Airflow worker). Before loading,
-this job checks that they belong to this build: the model report is PASS, it read the export of the current
-``fact_listing_snapshot`` (same SHA-256 as recorded by build_reprice_snapshot.py, same rows, same last date), and
-the scores file has the SHA-256 the model recorded.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -43,7 +30,6 @@ def read_scores(path: Path) -> list[tuple]:
 
 
 def score_frame(spark, snapshots, rows: list[tuple], built_at: datetime):
-    """The rows of fact_reprice_score (not written): the scores with the keys of their snapshot."""
     from pyspark.sql import functions as F
     from pyspark.sql import types as T
 

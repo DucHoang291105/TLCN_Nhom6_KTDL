@@ -1,5 +1,3 @@
-"""BQ3 amenities: grid search, near flags, the listing choice frontier and the Overpass fetch (no network)."""
-
 import itertools
 import json
 import random
@@ -33,17 +31,16 @@ def test_cell_rounds_half_up_like_the_road_grid():
 
 def test_haversine_metres():
     assert haversine_m(10.8, 106.7, 10.8, 106.7) == 0
-    assert haversine_m(10.80, 106.7, 10.81, 106.7) == pytest.approx(1111.95, abs=0.1)  # 0.01 degree of latitude
-    # a degree of longitude shrinks with the latitude
+    assert haversine_m(10.80, 106.7, 10.81, 106.7) == pytest.approx(1111.95, abs=0.1)
     assert haversine_m(21.0, 105.80, 21.0, 105.81) < haversine_m(10.8, 106.70, 10.8, 106.71)
 
 
 def test_covered_needs_the_search_margin_inside_the_province_box():
     assert covered(10.78, 106.70, "Hồ Chí Minh")
-    assert not covered(10.21, 106.70, "Hồ Chí Minh")       # closer than the margin to the southern edge
-    assert not covered(21.02, 105.85, "Hồ Chí Minh")       # wrong box
+    assert not covered(10.21, 106.70, "Hồ Chí Minh")
+    assert not covered(21.02, 105.85, "Hồ Chí Minh")
     assert covered(21.02, 105.85, "Hà Nội")
-    assert not covered(10.78, 106.70, "Cần Thơ")           # no amenities fetched there
+    assert not covered(10.78, 106.70, "Cần Thơ")
 
 
 def brute_force(lat, lon, pois):
@@ -62,7 +59,6 @@ def brute_force(lat, lon, pois):
 def test_grid_search_equals_brute_force(centre):
     rng = random.Random(7)
     lat0, lon0 = centre
-    # places from 0 to ~6 km away, including many close to the 3 km search limit and the walking radii
     pois = [{"kind": rng.choice(KIND_ORDER), "lat": lat0 + rng.uniform(-0.055, 0.055), "lon": lon0 + rng.uniform(-0.055, 0.055)}
             for _ in range(1500)]
     index = build_index(pois)
@@ -75,15 +71,14 @@ def test_nearby_reports_none_beyond_the_search_radius():
     pois = [{"kind": "benh_vien", "lat": 10.80, "lon": 106.70}, {"kind": "cho", "lat": 10.80 + 0.004, "lon": 106.70}]
     result = nearby(10.80, 106.70, build_index(pois))
     assert result["benh_vien"] == (0, 1)
-    assert result["cho"] == (445, 1)        # 445 m, inside the 500 m walking radius
+    assert result["cho"] == (445, 1)
     assert result["truong"] == (None, 0)
     assert near_flags(result) == (True, False, True)
-    far = nearby(10.80 + 0.04, 106.70, build_index(pois))   # 4.0-4.4 km north, inside the searched cells
+    far = nearby(10.80 + 0.04, 106.70, build_index(pois))
     assert far == {"cho": (None, 0), "truong": (None, 0), "benh_vien": (None, 0)}
 
 
 def test_near_flag_follows_the_kind_radius():
-    # 700 m: too far for a market (500 m), near enough for a hospital (1 km)
     pois = [{"kind": "cho", "lat": 10.80 + 0.0063, "lon": 106.70}, {"kind": "benh_vien", "lat": 10.80 + 0.0063, "lon": 106.70}]
     result = nearby(10.80, 106.70, build_index(pois))
     assert result == {"cho": (701, 0), "truong": (None, 0), "benh_vien": (701, 1)}
@@ -109,7 +104,7 @@ def test_group_check_flags_a_wrong_label():
     good = [row(3.0, 60.0, 9.0, (1, 1, 1), True), row(3.5, 60.0, 9.0, (1, 1, 1), False), row(4.0, 60.0, 2.0, (0, 1, 0), True)]
     assert _group_mismatches((None, good)) == 0
     wrong = [dict(good[0]), dict(good[1], is_choice_frontier=True), dict(good[2], is_choice_frontier=False)]
-    assert _group_mismatches((None, wrong)) == 2   # a beaten listing labelled worth a look, an unbeaten one not
+    assert _group_mismatches((None, wrong)) == 2
     assert _group_mismatches((None, [dict(r, is_choice_frontier=False) for r in good])) == 3
 
 
@@ -129,7 +124,7 @@ def test_choice_frontier_equals_brute_force(seed):
     items = [{"id": f"l{i}", "price": rng.choice([3.1e9, 3.4e9, 3.8e9, 4.2e9, 4.9e9]), "area": rng.choice([52.0, 60.0, 68.0, 75.0]),
               "road_km": rng.choice([2.5, 6.0, 9.8, 14.0, 22.0]), "near": tuple(rng.randint(0, 1) for _ in KIND_ORDER)}
              for i in range(120)]
-    items += [dict(items[0], id="copy")]  # an identical listing: neither beats the other
+    items += [dict(items[0], id="copy")]
     expected = frontier_brute_force([dict(as_verify_row(i), id=i["id"]) for i in items])
     assert choice_frontier_ids(items) == expected
     assert {"l0", "copy"} <= expected or not ({"l0", "copy"} & expected)
@@ -138,11 +133,10 @@ def test_choice_frontier_equals_brute_force(seed):
 def test_choice_frontier_keeps_a_dearer_listing_only_for_something_better():
     cheap_far = {"id": "cheap_far", "price": 3.0e9, "area": 60.0, "road_km": 18.0, "near": (1, 1, 1)}
     dear_near = {"id": "dear_near", "price": 4.0e9, "area": 60.0, "road_km": 4.0, "near": (1, 1, 1)}
-    dear_same = {"id": "dear_same", "price": 4.0e9, "area": 60.0, "road_km": 18.0, "near": (1, 1, 1)}   # beaten by cheap_far
-    cheap_bare = {"id": "cheap_bare", "price": 3.0e9, "area": 60.0, "road_km": 18.0, "near": (0, 1, 0)}   # beaten by cheap_far
-    dear_amenity = {"id": "dear_amenity", "price": 3.5e9, "area": 60.0, "road_km": 18.0, "near": (1, 1, 1)}  # beaten by cheap_far
+    dear_same = {"id": "dear_same", "price": 4.0e9, "area": 60.0, "road_km": 18.0, "near": (1, 1, 1)}
+    cheap_bare = {"id": "cheap_bare", "price": 3.0e9, "area": 60.0, "road_km": 18.0, "near": (0, 1, 0)}
+    dear_amenity = {"id": "dear_amenity", "price": 3.5e9, "area": 60.0, "road_km": 18.0, "near": (1, 1, 1)}
     assert choice_frontier_ids([cheap_far, dear_near, dear_same, cheap_bare, dear_amenity]) == {"cheap_far", "dear_near"}
-    # without the cheap far listing, a listing near a market but dearer is worth seeing
     only_bare = {"id": "bare", "price": 3.0e9, "area": 60.0, "road_km": 18.0, "near": (0, 1, 0)}
     with_market = {"id": "market", "price": 3.2e9, "area": 60.0, "road_km": 18.0, "near": (1, 1, 0)}
     assert choice_frontier_ids([only_bare, with_market]) == {"bare", "market"}
@@ -160,8 +154,8 @@ def test_parse_elements_uses_way_centres_and_drops_duplicates():
     elements = [
         {"type": "node", "id": 1, "lat": 10.8000004, "lon": 106.7, "tags": {"amenity": "marketplace", "name": " Chợ Bến Thành "}},
         {"type": "way", "id": 2, "center": {"lat": 10.81, "lon": 106.71}, "tags": {"shop": "supermarket"}},
-        {"type": "relation", "id": 3, "tags": {"amenity": "marketplace"}},            # no centre: skipped
-        {"type": "node", "id": 1, "lat": 10.8, "lon": 106.7, "tags": {"amenity": "marketplace"}},  # returned twice
+        {"type": "relation", "id": 3, "tags": {"amenity": "marketplace"}},
+        {"type": "node", "id": 1, "lat": 10.8, "lon": 106.7, "tags": {"amenity": "marketplace"}},
         {"type": "node", "id": 4, "lat": 10.82, "lon": 106.72},
     ]
     rows = parse_elements(elements, "cho", "Hồ Chí Minh")
@@ -190,7 +184,7 @@ def test_fetch_retries_writes_the_csv_and_the_summary(tmp_path, monkeypatch):
         return {"elements": [{"type": "node", "id": len(calls), "lat": south + 0.5, "lon": 106.0, "tags": {"amenity": kind}}]}
 
     summary = amenities.fetch(post=fake_post)
-    assert calls[0] != calls[1]                       # the failed server is not asked again straight away
+    assert calls[0] != calls[1]
     assert summary["total"] == len(amenities.PROVINCE_BOXES) * len(KIND_ORDER) == 9
     assert summary["status"] == "PASS" and summary["output"] == "config/amenity_poi.csv"
     assert summary["kinds"]["cho"]["near_radius_m"] == KINDS["cho"]["radius_m"]
@@ -216,9 +210,8 @@ def test_fetch_writes_nothing_when_every_server_fails(tmp_path, monkeypatch):
 def test_stored_places_are_in_their_province_box():
     pois = load_pois()
     assert {p["kind"] for p in pois} == set(KIND_ORDER)
-    # Overpass returns ways that cross the box edge, so a centre may lie a few metres outside it
     edge = 0.01
     for p in pois:
         south, west, north, east = amenities.PROVINCE_BOXES[p["province_name"]]
         assert south - edge <= p["lat"] <= north + edge and west - edge <= p["lon"] <= east + edge
-    assert len({p["amenity_id"] for p in pois}) == len(pois)   # grain of gold.dim_amenity
+    assert len({p["amenity_id"] for p in pois}) == len(pois)

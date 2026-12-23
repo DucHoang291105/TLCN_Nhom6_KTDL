@@ -1,20 +1,3 @@
-"""Independent checks of the BQ3 amenity tables (called by verify_gold).
-
-- ``dim_amenity`` holds exactly the places in ``config/amenity_poi.csv``.
-- ``fact_listing_amenity`` covers every representative listing with
-  coordinates in the provinces with amenities; uncovered listings carry no
-  amenity values, covered ones carry all of them, and the flags agree with
-  the counts and the radii.
-- Nearest distances and counts are recomputed by brute force (every place of
-  the province, no grid) on a deterministic 5% sample of listings.
-- ``is_choice_frontier`` is re-derived with a separately written dominance
-  test: no frontier listing is beaten by another frontier listing, and every
-  other listing is beaten by one of them (dominance is transitive, so this is
-  equivalent to comparing with every listing of the group).
-- ``agg_amenity_premium`` groups have >= 5 listings on each side and the gap
-  matches the two medians.
-"""
-
 from __future__ import annotations
 
 from collections import defaultdict
@@ -30,18 +13,16 @@ from src.gold.amenities import (
 )
 from src.gold.gold_rules import MIN_PEER_GROUP_SIZE
 
-SAMPLE_MODULO = 20  # crc32(source_id) % 20 == 0: a 5% sample, the same on every run
+SAMPLE_MODULO = 20
 
 
 def _beats(a: dict[str, Any], b: dict[str, Any]) -> bool:
-    """a is at least as good as b on every criterion and strictly better on one."""
     pairs = [(b["price"], a["price"]), (a["area"], b["area"]), (b["road_km"], a["road_km"]),
              *[(a[f"gan_{k}"], b[f"gan_{k}"]) for k in KIND_ORDER]]
     return all(x >= y for x, y in pairs) and any(x > y for x, y in pairs)
 
 
 def _group_mismatches(entry) -> int:
-    """Wrong labels in one (place, category, area band, budget band) group."""
     _, rows = entry
     members = [{"price": r["price"], "area": r["area"], "road_km": r["road_km"], "frontier": r["is_choice_frontier"],
                 **{f"gan_{k}": int(r[f"gan_{k}"]) for k in KIND_ORDER}} for r in rows]
@@ -112,7 +93,6 @@ def verify_amenities(spark, silver: str, gold: str) -> tuple[dict[str, bool], di
     metrics["amenity_sample_mismatches"] = mismatches
     checks["amenity_nearest_recomputed_sample"] = len(sample) > 0 and mismatches == 0
 
-    # Checked group by group on the executors with _beats, written apart from amenities._dominates.
     commute = spark.table(f"{gold}.fact_listing_commute")
     flags = amenity.filter("is_covered").select("source_id", *[f"gan_{k}" for k in KIND_ORDER])
     rows = commute.join(flags, "source_id", "left").select(

@@ -11,7 +11,7 @@ flowchart TD
     Bronze --> Silver[Silver Iceberg: observation, current, history, location, feature]
     Silver --> Gold[Gold Iceberg: dimension, fact, lifecycle, BQ1-BQ3, mô hình giá]
     Gold --> Trino[Trino]
-    Trino --> Superset[Superset: 8 dashboard, 105 biểu đồ]
+    Trino --> Superset[Superset: 8 dashboard, 103 biểu đồ]
     Airflow[Airflow: manifest, Bronze, Silver, verify, Gold, verify] -. điều phối .-> Bronze
     Airflow -. điều phối .-> Silver
     Airflow -. điều phối .-> Gold
@@ -54,7 +54,7 @@ không phải kiểm chứng đọc/ghi đồng thời hoặc catalog nhiều wr
    lifecycle và demo Iceberg trong namespace sandbox riêng.
 6. Sau khi mọi Spark job kết thúc, bật Trino/Superset. Sao lưu dashboard trước
    khi chạy provisioning (script tái tạo các dashboard/dataset do nó quản lý).
-   Đối chiếu đủ 48 bảng, 105 chart và bộ lọc tỉnh; refresh nhận xét dashboard
+   Đối chiếu đủ 48 bảng, 103 chart và bộ lọc tỉnh; refresh nhận xét dashboard
    vì số cặp BQ3 đã thay đổi.
 7. Chạy pytest, compileall và kiểm tra diff; lưu kết quả thực tế trong
    `docs/validation/`, log đầy đủ và bản sao kết quả cũ trong `outputs/`.

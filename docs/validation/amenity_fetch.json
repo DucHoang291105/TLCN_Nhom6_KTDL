@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-11-27T16:36:29.959112+00:00",
+  "source": "OpenStreetMap via Overpass API; map data © OpenStreetMap contributors (ODbL)",
+  "kinds": {
+    "cho": {
+      "label": "Chợ / siêu thị",
+      "osm_tags": [
+        "[\"amenity\"=\"marketplace\"]",
+        "[\"shop\"=\"supermarket\"]"
+      ],
+      "near_radius_m": 500
+    },
+    "truong": {
+      "label": "Trường học",
+      "osm_tags": [
+        "[\"amenity\"=\"school\"]",
+        "[\"amenity\"=\"kindergarten\"]"
+      ],
+      "near_radius_m": 500
+    },
+    "benh_vien": {
+      "label": "Bệnh viện",
+      "osm_tags": [
+        "[\"amenity\"=\"hospital\"]"
+      ],
+      "near_radius_m": 1000
+    }
+  },
+  "province_boxes": {
+    "Hồ Chí Minh": [
+      10.2,
+      106.3,
+      11.6,
+      107.4
+    ],
+    "Hà Nội": [
+      20.55,
+      105.35,
+      21.4,
+      106.1
+    ],
+    "Đà Nẵng": [
+      15.5,
+      107.7,
+      16.35,
+      108.55
+    ]
+  },
+  "counts": {
+    "Hồ Chí Minh": {
+      "cho": 916,
+      "truong": 2594,
+      "benh_vien": 282
+    },
+    "Hà Nội": {
+      "cho": 593,
+      "truong": 2904,
+      "benh_vien": 330
+    },
+    "Đà Nẵng": {
+      "cho": 160,
+      "truong": 333,
+      "benh_vien": 70
+    }
+  },
+  "total": 8182,
+  "output": "config/amenity_poi.csv",
+  "status": "PASS"
+}

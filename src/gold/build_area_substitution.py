@@ -1,27 +1,3 @@
-"""BQ3 – cheaper districts for a comparable property in the same province.
-
-Built from ``agg_peer_group_benchmark`` at level LOC_CAT_AREA (published groups
-only, so both sides have >= MIN_PEER_GROUP_SIZE listings).
-
-Budget rule: both districts are priced for the *same* target area, the origin
-group's median area. ``estimated_cost_*_at_target_area`` = median price/m² ×
-target area, and the alternative must be cheaper on that basis. Comparing the
-two groups' median total prices instead is misleading: within one area band
-the alternative's typical listing can be larger, so a lower price/m² can still
-need a larger budget. ``median_total_price_diff`` is kept for reading only.
-
-Similarity rule: ``feature_similarity`` (1 - mean absolute difference of the
-five title-flag shares) >= MIN_SUBSTITUTION_SIMILARITY and no single flag
-share differs by more than MAX_FLAG_SHARE_GAP. It compares how often titles
-mention features, not the properties themselves. Rooms are not a condition.
-
-Distance rule: the alternative's median distance to the province centre may
-exceed the origin's by at most MAX_DISTANCE_DIFF_KM; pairs with unknown
-distance are dropped. Without it the top suggestion was often a far suburb
-(cheaper mainly because it is remote). Distance to the centre is a remoteness
-proxy, not the distance between the two districts.
-"""
-
 from __future__ import annotations
 
 import sys

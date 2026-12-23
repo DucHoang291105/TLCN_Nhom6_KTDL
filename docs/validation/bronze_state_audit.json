@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T13:20:50.950484+00:00",
+  "generated_at": "2026-12-23T16:32:47.100320+00:00",
   "bronze_root": "s3a://lakehouse-bronze/real_estate",
   "expected_sources": {
     "historical": [

@@ -1,16 +1,3 @@
-"""Compare the shipped feature rules with the current ones on the labelled sample.
-
-The labelled sample is split once, by hash, into a dev part (rules may be
-changed by looking at its errors) and a test part (only used to report). The
-"before" predictions are ``labeling_predictions.csv`` (the rules that built the
-current Silver); the "after" predictions are recomputed here with the current
-``src.silver.feature_rules`` from the same title, category name and evidence,
-which is what ``build_listing_feature`` does.
-
-Writes docs/validation/label_accuracy_rules_compare.json.
-Run on the host: python -m src.quality.compare_feature_rules
-"""
-
 from __future__ import annotations
 
 import csv
@@ -25,7 +12,6 @@ SPLIT_SALT = "labeling-split-v1"
 
 
 def split_of(sample_id: str) -> str:
-    """About one third of the sample is held out as test, fixed by hash."""
 
     digest = int(hashlib.sha1(f"{SPLIT_SALT}:{sample_id}".encode()).hexdigest(), 16)
     return "test" if digest % 3 == 0 else "dev"
@@ -41,7 +27,6 @@ def recompute(label_row: dict, prediction: dict) -> dict:
 
 
 def headline(result: dict) -> dict:
-    """Accuracy, per-flag precision/recall, and the counts behind them (true positives in the labels, rows labelled)."""
 
     return {"category_accuracy": result["category_accuracy"], "category_labelled": result["labelled_rows"],
             **{f"{flag}_{k}": result["flags"][flag][k] for flag in FLAGS for k in ("precision", "recall")},

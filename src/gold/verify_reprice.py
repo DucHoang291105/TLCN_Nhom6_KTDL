@@ -1,14 +1,3 @@
-"""Checks of the BQ4 tables (``fact_listing_snapshot``, ``fact_reprice_score``), called by verify_gold.py.
-
-Grain, foreign keys and table locations are checked there with the other Gold tables (BQ_GRAINS). Here:
-- coverage: one snapshot for every Silver crawl row of a sale listing in fact_listing (two sites, price and area > 0),
-  with the same asking price;
-- the label recomputed another way (the price path of each listing as an array) and the known-outcome rule;
-- the ranges of the features;
-- the scores: every listing of the last crawl of each site, probabilities in [0, 1], ranks recomputed from the
-  probabilities, levels consistent with the ranks, and the model report linked to this snapshot table.
-"""
-
 from __future__ import annotations
 
 import json
@@ -29,7 +18,6 @@ def verify_reprice(spark, silver: str, gold: str) -> tuple[dict, dict]:
     score = spark.table(f"{gold}.fact_reprice_score").cache()
     sources = spark.table(f"{gold}.dim_source").select("source_key", "source")
 
-    # Coverage and prices against Silver.
     expected = (
         spark.table(f"{silver}.listing_observation")
         .filter(F.col("source").isin(*R.SOURCES) & (F.col("price") > 0) & (F.col("area") > 0) & ~F.coalesce(F.col("is_rent"), F.lit(False)))
@@ -43,7 +31,6 @@ def verify_reprice(spark, silver: str, gold: str) -> tuple[dict, dict]:
     checks["reprice_snapshot_matches_silver"] = metrics["reprice_snapshot_missing"] == 0 and metrics["reprice_snapshot_unexpected"] == 0
     checks["reprice_snapshot_sources"] = {r["source"] for r in snapshot.join(sources, "source_key").select("source").distinct().collect()} == set(R.SOURCES)
 
-    # The label, recomputed from the price path of each listing.
     last_date = snapshot.agg(F.max("snapshot_date")).first()[0]
     paths = snapshot.groupBy("source_id").agg(F.collect_list(F.struct("snapshot_date", "price")).alias("path"),
                                               F.max("snapshot_date").alias("seen_last"))
@@ -60,7 +47,6 @@ def verify_reprice(spark, silver: str, gold: str) -> tuple[dict, dict]:
     metrics["reprice_cut_rate_labelled"] = round(labelled.agg(F.avg(F.col("cut_within_14d").cast("double"))).first()[0] or 0.0, 6)
     checks["reprice_has_labelled_rows"] = metrics["reprice_labelled_rows"] > 0
 
-    # Ranges of the features.
     low, high = R.PEER_GAP_CLIP
     bad = snapshot.filter(
         (F.col("n_obs_so_far") < 1) | (F.col("prior_cuts") + F.col("prior_raises") > F.col("n_obs_so_far") - 1)
@@ -74,7 +60,6 @@ def verify_reprice(spark, silver: str, gold: str) -> tuple[dict, dict]:
     metrics["reprice_snapshot_out_of_range"] = bad.count()
     checks["reprice_snapshot_ranges"] = metrics["reprice_snapshot_out_of_range"] == 0
 
-    # Scores: the listings of the last crawl of each site.
     latest = (snapshot.withColumn("site_last", F.max("snapshot_date").over(Window.partitionBy("source_key")))
               .filter(F.col("snapshot_date") == F.col("site_last")).select("source_id", "snapshot_date"))
     scored = score.select("source_id", "snapshot_date")
@@ -85,7 +70,6 @@ def verify_reprice(spark, silver: str, gold: str) -> tuple[dict, dict]:
     keys = ["source_id", "snapshot_date", "date_key", "source_key", "location_key", "property_category_key", "area_band_key"]
     checks["reprice_score_keys_match_snapshot"] = score.select(*keys).exceptAll(snapshot.select(*keys)).count() == 0
     checks["reprice_score_probability_range"] = score.filter(~F.col("cut_probability").between(0, 1) | ~F.col("rank_pct").between(0, 100)).count() == 0
-    # Ranks recomputed from the probabilities (ties share their mean rank), and the levels from the ranks.
     n = metrics["reprice_score_rows"]
     ranked = (score.withColumn("first_rank", F.rank().over(Window.orderBy("cut_probability")))
               .withColumn("ties", F.count("*").over(Window.partitionBy("cut_probability")))
@@ -99,7 +83,6 @@ def verify_reprice(spark, silver: str, gold: str) -> tuple[dict, dict]:
     checks["reprice_level_matches_rank"] = metrics["reprice_level_mismatch"] == 0
     metrics["reprice_score_by_level"] = {str(r["level_label"]): int(r["count"]) for r in score.groupBy("level_label").count().collect()}
 
-    # The model report belongs to this snapshot table.
     report = json.loads((PROJECT_ROOT / R.MODEL_REPORT).read_text(encoding="utf-8"))
     checks["reprice_model_report_pass"] = report.get("status") == "PASS"
     checks["reprice_model_read_this_snapshot"] = (report.get("input", {}).get("rows") == metrics["reprice_snapshot_rows"]

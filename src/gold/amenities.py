@@ -1,29 +1,3 @@
-"""BQ3 amenities: markets, schools and hospitals near each listing (OpenStreetMap).
-
-A buyer who works or studies at a place also lives somewhere: a market, a
-school for the children and a hospital nearby matter as much as the commute.
-The positions come from OpenStreetMap through the Overpass API, fetched once
-with ``python -m src.gold.amenities fetch`` and stored in
-``config/amenity_poi.csv`` so pipeline runs are offline and reproducible.
-
-Kinds and "near" radii (straight line from the listing coordinate):
-
-- ``cho``       market or supermarket (amenity=marketplace, shop=supermarket), 500 m
-- ``truong``    school or kindergarten (amenity=school, amenity=kindergarten), 500 m
-- ``benh_vien`` hospital (amenity=hospital), 1 km
-
-500 m is a 6-7 minute walk. With 1 km for markets and schools (2 km for
-hospitals) 72% of the Hồ Chí Minh listings with coordinates were "near" all
-three and 89% in Hà Nội, so the flags told buyers nothing; with these radii
-the shares are 36% and 57%.
-
-Nearest distances are searched up to SEARCH_RADIUS_M; farther means "none
-within 3 km". Listings outside a fetched province box (minus the search
-margin) are not covered, so their amenities stay unknown instead of "none".
-
-The pure functions below run inside Spark (mapPartitions) and in unit tests.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -50,15 +24,13 @@ KINDS: dict[str, dict[str, Any]] = {
     "benh_vien": {"label": "Bệnh viện", "radius_m": 1000, "tags": ('["amenity"="hospital"]',)},
 }
 KIND_ORDER = ("cho", "truong", "benh_vien")
-# Provinces with named places of work/study; (south, west, north, east) covers every listing coordinate but outliers.
 PROVINCE_BOXES: dict[str, tuple[float, float, float, float]] = {
     "Hồ Chí Minh": (10.20, 106.30, 11.60, 107.40),
     "Hà Nội": (20.55, 105.35, 21.40, 106.10),
     "Đà Nẵng": (15.50, 107.70, 16.35, 108.55),
 }
 SEARCH_RADIUS_M = 3000
-GRID = 100  # 0.01 degree cells, as the road-distance grid
-# 0.01 degree of longitude is ~1.04 km at 21 °N; 4 cells each side covers 3 km plus the rounding of the cell index.
+GRID = 100
 SEARCH_CELLS = 4
 COVER_MARGIN_DEG = 0.03
 EARTH_RADIUS_M = 6_371_008.8
@@ -76,7 +48,6 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def covered(lat: float, lon: float, province_name: str) -> bool:
-    """True when every point within the search radius lies inside the fetched box."""
     box = PROVINCE_BOXES.get(province_name)
     if box is None:
         return False
@@ -93,7 +64,6 @@ def build_index(pois: Iterable[Mapping[str, Any]]) -> dict[tuple[int, int], list
 
 
 def nearby(lat: float, lon: float, index: Mapping[tuple[int, int], list[tuple[str, float, float]]]) -> dict[str, tuple[int | None, int]]:
-    """Per kind: (nearest distance in metres within SEARCH_RADIUS_M or None, count within the kind's radius)."""
     nearest: dict[str, float | None] = {k: None for k in KIND_ORDER}
     counts = {k: 0 for k in KIND_ORDER}
     ci, cj = cell(lat), cell(lon)
@@ -111,7 +81,6 @@ def nearby(lat: float, lon: float, index: Mapping[tuple[int, int], list[tuple[st
 
 
 def near_flags(result: Mapping[str, tuple[int | None, int]]) -> tuple[bool, bool, bool]:
-    """(near market, near school, near hospital) from nearby(): a kind is near when one lies within its radius."""
     return tuple(result[k][1] > 0 for k in KIND_ORDER)  # type: ignore[return-value]
 
 
@@ -124,13 +93,6 @@ def _dominates(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
 
 
 def choice_frontier_ids(items: Iterable[Mapping[str, Any]]) -> set[str]:
-    """Listings no other listing beats on price, area, road distance and every nearby amenity.
-
-    Criteria: lower price, larger area, shorter road distance to the place of
-    work/study, and near (within the radius) at least the same amenities. A
-    dominator sorts no later than the listing it dominates and dominance is
-    transitive, so comparing against the current frontier is enough.
-    """
     ordered = sorted(items, key=lambda x: (x["price"], -x["area"], x["road_km"], -sum(x["near"]), x["id"]))
     frontier: list[Mapping[str, Any]] = []
     for item in ordered:
@@ -144,7 +106,6 @@ def load_pois(path: Path = POI_PATH) -> list[dict[str, Any]]:
         return [{**r, "lat": float(r["lat"]), "lon": float(r["lon"])} for r in csv.DictReader(handle)]
 
 
-# ----------------------------------------------------------------------------- fetch (run by hand, not in the pipeline)
 def overpass_query(kind: str, box: tuple[float, float, float, float]) -> str:
     bbox = ",".join(str(v) for v in box)
     parts = "".join(f"nwr{tag}({bbox});" for tag in KINDS[kind]["tags"])
@@ -152,7 +113,6 @@ def overpass_query(kind: str, box: tuple[float, float, float, float]) -> str:
 
 
 def parse_elements(elements: Iterable[Mapping[str, Any]], kind: str, province_name: str) -> list[dict[str, Any]]:
-    """Overpass elements -> POI rows; ways and relations use their centre."""
     rows, seen = [], set()
     for e in elements:
         point = e if "lat" in e else e.get("center")
@@ -183,11 +143,11 @@ def fetch(post=None) -> dict[str, Any]:
     for province_name, box in PROVINCE_BOXES.items():
         for kind in KIND_ORDER:
             query, data = overpass_query(kind, box), None
-            for attempt in range(9):  # public servers are often at capacity: rotate and back off
+            for attempt in range(9):
                 try:
                     data = post(OVERPASS_URLS[attempt % len(OVERPASS_URLS)], query)
                     break
-                except Exception:  # noqa: BLE001 - any HTTP/timeout error is retried
+                except Exception:  # noqa: BLE001
                     time.sleep(5 * (attempt + 1))
             if data is None:
                 raise RuntimeError(f"Overpass unavailable for {province_name}/{kind}; nothing written")

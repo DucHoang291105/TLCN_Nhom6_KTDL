@@ -1,52 +1,3 @@
-"""BQ3 by place of work or study – which listing to choose: price, commute, amenities.
-
-A buyer who works or studies at a place chooses a listing, not a district:
-within budget and size, as close as possible by road, and near a market, a
-school and a hospital. This job measures, for every representative sale
-listing with coordinates:
-
-- the road distance and free-flow minutes to each named place of work/study
-  in its province (OSRM, ``config/commute_road_distance.csv``);
-- the nearest market/supermarket, school/kindergarten and hospital
-  (OpenStreetMap, ``config/amenity_poi.csv``, rules in ``amenities.py``).
-
-Outputs (BQ3):
-
-- ``dim_amenity``: the OpenStreetMap places used (one row per OSM object).
-- ``fact_listing_amenity``: per listing, nearest distance of each kind (within
-  3 km), how many lie within the walking radius, the "near" flags and their sum.
-- ``fact_listing_commute``: listing × place, road km/minutes, ring and
-  ``is_choice_frontier``: no other listing for the same place, category, area
-  band and budget band is cheaper-or-equal, at least as large, no farther by
-  road and near at least the same amenities (strictly better on one).
-- ``agg_amenity_premium``: district × category × area band × amenity kind,
-  median price per m² of listings near vs not near (>= 5 listings each side).
-
-Earlier BQ3 versions, kept as supporting tables (BQ1 maps use the centroids):
-
-- ``agg_commute_district``: destination × district × property category × area
-  band, with the commute distance, the estimated cost at a common target area
-  (median of the districts' median areas in that comparison), and
-  ``is_commute_efficient`` – no other district is both no farther and no more
-  expensive.
-- ``agg_commute_substitution``: for a buyer heading to a destination who looks
-  at an origin district, the cheaper districts whose commute is at most
-  COMMUTE_TOLERANCE_KM longer. Cost, similarity and group-size rules are the
-  ones of ``agg_area_substitution`` (same target area = origin median area).
-- ``fact_listing_commute`` (road network): one row per representative sale
-  listing with coordinates × named place of work/study in its province, with
-  the OpenStreetMap road distance and free-flow minutes of its 0.01° grid cell
-  (``config/commute_road_distance.csv``, see ``commute_road.py``), the
-  straight-line distance and the road ring (<5, 5–10, 10–15, 15–20, 20–30,
-  ≥30 km). Cells without a precomputed route are left out and counted.
-- ``agg_commute_district`` also carries ``road_km`` / ``road_min`` (median over
-  the district's listings for that place, needs MIN_CENTROID_LISTINGS) and
-  ``is_road_frontier``: no other district is both no farther by road and no
-  more expensive at the same target area.
-
-The computation runs on the driver: a few thousand groups.
-"""
-
 from __future__ import annotations
 
 import statistics
@@ -75,7 +26,6 @@ CHOICE_KEYS = ["destination_id", "property_category_key", "area_band_key", "pric
 
 
 def amenity_tables(spark, gold: str, coords):
-    """``dim_amenity`` and ``fact_listing_amenity`` for representative listings with coordinates."""
 
     from pyspark.sql import functions as F
     from pyspark.sql import types as T
@@ -117,7 +67,6 @@ def amenity_tables(spark, gold: str, coords):
 
 
 def choice_group(entry):
-    """Choice frontier of one (place, category, area band, budget band) group."""
 
     key, rows = entry
     items = [{"id": r["source_id"], "price": r["price"], "area": r["area"], "road_km": r["road_km"],
@@ -127,7 +76,6 @@ def choice_group(entry):
 
 
 def amenity_premium(spark, gold: str, amenity):
-    """Median price per m² near vs not near each amenity kind, inside district × category × area band."""
 
     from functools import reduce
 
@@ -160,7 +108,6 @@ def amenity_premium(spark, gold: str, amenity):
 
 
 def road_commute(spark, gold: str, coords, named: list[dict]):
-    """Listings × named destinations in the same province, with the precomputed road distance of their grid cell."""
 
     from pyspark.sql import functions as F
     from pyspark.sql import types as T
@@ -232,8 +179,6 @@ def main() -> None:
     destinations = load_destinations()
     named = [d for d in destinations if not d["destination_id"].startswith("center_")]
 
-    # Amenities around every listing with coordinates (OpenStreetMap), then the
-    # road distance to each place of work/study and the listing-level choice frontier.
     dim_amenity, listing_amenity = amenity_tables(spark, gold, coords)
     write_iceberg_table(dim_amenity, f"{gold}.dim_amenity")
     write_iceberg_table(listing_amenity, f"{gold}.fact_listing_amenity")

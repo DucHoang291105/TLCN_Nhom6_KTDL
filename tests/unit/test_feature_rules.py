@@ -74,27 +74,24 @@ def test_build_feature_record():
     assert row["model_category"]=="nha_pho" and row["title_has_frontage"] and row["title_has_legal"]
     assert not row["rooms_known"] and row["location_known"] and row["feature_completeness_score"]==0.8
 
-# --- Regression: review 2026-10-09 ------------------------------------------
 from src.silver.feature_rules import category_from_title
 
 @pytest.mark.parametrize("title,expected",[
     ("Hẻm ô tô Nguyễn Đình Chính, Phú Nhuận- nhà đẹp xây mới 5 tầng, thang máy 43,3m2","nha_pho"),
     ("Bán nhà 3 tầng 73m2. 78/60/7 Nguyễn Văn Khối, Gò Vấp","nha_pho"),
-    ("Căn hộ Đất Xanh 2PN","can_ho"),            # project name must not mean land
-    ("Bán nhà chính chủ CC, hẻm 4m, 3 tầng","nha_pho"),  # CC = chính chủ here
-    ("Nhà phân lô 4 tầng 50m2","nha_pho"),       # "lô" alone is not land
+    ("Căn hộ Đất Xanh 2PN","can_ho"),
+    ("Bán nhà chính chủ CC, hẻm 4m, 3 tầng","nha_pho"),
+    ("Nhà phân lô 4 tầng 50m2","nha_pho"),
     ("Bán lô đất 100m2 thổ cư","dat"),
 ])
 def test_title_category_regressions(title,expected):
     assert map_model_category("Bất động sản khác",title)[:2]==(expected,"TITLE_FALLBACK")
 
 def test_weak_signals_need_agreement():
-    # "CC" (apartment?) and "lô" (land?) disagree: not enough evidence.
     assert category_from_title("Bán CC lô góc")==(None,None)
     assert map_model_category(None,"Bán CC lô góc")==("khong_ro","UNMAPPED",False)
 
 def test_structured_label_yields_to_strong_title_of_other_family():
-    # v5: the labelled sample showed the title right in most such conflicts.
     assert map_model_category("Căn hộ chung cư","Bán nhà 3 tầng 73m2 Gò Vấp","SOURCE_STRUCTURED")==("nha_pho","TITLE_OVER_LABEL",True)
 
 def test_structured_label_kept_within_same_family():
@@ -112,7 +109,6 @@ def test_frontage_width_or_alley_is_not_street_frontage(title): assert feature_s
 
 @pytest.mark.parametrize("title",["Nhà mặt tiền Lê Lợi 4x20m","Bán nhà 2 mặt tiền đường","Nhà mặt tiền 5m đường Nguyễn Trãi"])
 def test_street_frontage_positive(title):
-    # "mặt tiền 5m đường …" states width first, so it is conservatively not counted.
     expected=None if "5m" in title else "POSITIVE"
     assert feature_status("frontage",title)==expected
 
@@ -122,8 +118,8 @@ def test_negated_features_listed():
     assert row["title_has_elevator"] is False
 
 @pytest.mark.parametrize("category,title",[
-    ("Biệt thự","Bán nhà liền kề 4 tầng KĐT Văn Phú"),       # villa family title "nhà"
-    ("Nhà ở","Nhà mặt tiền cho thuê làm văn phòng 5 tầng"),  # house used as office
+    ("Biệt thự","Bán nhà liền kề 4 tầng KĐT Văn Phú"),
+    ("Nhà ở","Nhà mặt tiền cho thuê làm văn phòng 5 tầng"),
     ("Shophouse","Bán nhà phố thương mại 5 tầng"),
 ])
 def test_same_family_is_not_conflict(category,title):
@@ -140,7 +136,7 @@ def test_land_label_with_house_title_is_conflict():
     ("BÁN NHÀ 6 TẦNG – ĐƯỜNG 10M CÓ VỈA HÈ – GẦN CHUNG CƯ SCREC TRƯỜNG SA – 15 TỶ", "nha_pho"),
     ("ĐƯỜNG 10M CÓ VỈA HÈ – NGAY CHUNG CƯ SCREC TRƯỜNG SA – 6 TẦNG", "nha_pho"),
     ("Nhà phố đối diện căn hộ Masteri", "nha_pho"),
-    ("Bán căn hộ chung cư 2PN ngay trung tâm", "can_ho"),   # proximity word after the type
+    ("Bán căn hộ chung cư 2PN ngay trung tâm", "can_ho"),
 ])
 def test_landmark_after_proximity_word_is_not_the_type(title, expected):
     assert category_from_title(title)[0] == expected
@@ -151,7 +147,6 @@ def test_endpoint_house_not_overridden_by_nearby_apartment():
     assert map_model_category("Nhà ở", title, "ENDPOINT_CONTEXT") == ("nha_pho", "ENDPOINT_CONTEXT", False)
 
 
-# --- v5: cases from the dev split of the labelled sample -----------------------
 @pytest.mark.parametrize("title", [
     "Lô đất bán 6tỷ2 CÒN THƯƠNG LƯỢNG + THỔ CƯ TOÀN PHẦN",
     "Nhà phố LK 126m2 gần trường học sẵn sổ giá bán nhanh",
@@ -172,7 +167,7 @@ def test_v5_furnished_with_intensifier():
 
 @pytest.mark.parametrize("title,expected", [
     ("Bán nhà khu Tên Lửa, góc 2MT đường Số 11A, DT 6 x 24.5m", "POSITIVE"),
-    ("Bán cặp nhà khu Tên Lửa gần Aeon, MT đường Số 13B, DT 10 x 20m", "POSITIVE"),   # "gần" belongs to Aeon
+    ("Bán cặp nhà khu Tên Lửa gần Aeon, MT đường Số 13B, DT 10 x 20m", "POSITIVE"),
     ("BÁN 232M2 ĐẤT MẶT TIỀN BỜ SÔNG SÀI GÒN", None),
     ("60m2 có dòng tiền cho thuê xưởng, đường oto thông mặt phố", None),
     ("Nhà hẻm 5m cách mặt tiền 20m", None),

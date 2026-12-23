@@ -1,17 +1,3 @@
-"""Build ``lakehouse.gold.fact_listing``: one row per current sale listing.
-
-Filters: ``is_rent = FALSE`` (rent and unknown intent are excluded) and
-``dq_status <> 'REJECT'``. Every FK resolves to a dimension row; unmapped
-values point to ``-1``. Cross-source duplicates are *suspected* by a
-heuristic and flagged, never deleted: aggregates use
-``is_dup_representative = TRUE`` (one representative per resolved group).
-This does not guarantee one row per real property.
-
-Location: a listing whose text province contradicts its coordinates (LQ05)
-gets ``location_key = -1`` and no distance, so it is not counted as a
-confirmed location in any aggregate.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -147,7 +133,6 @@ def main() -> None:
         fact = fact.join(known_dates, F.col(column) == F.col(f"_{column}"), "left").withColumn(
             column, F.coalesce(F.col(f"_{column}"), F.lit(UNKNOWN_KEY))
         ).drop(f"_{column}")
-    # A contradicted province is not a confirmed location.
     fact = fact.withColumn(
         "location_key", F.when(F.coalesce(F.col("is_location_conflict"), F.lit(False)), F.lit(None)).otherwise(F.col("location_key"))
     )
@@ -157,9 +142,6 @@ def main() -> None:
         fact = fact.withColumn(column, F.coalesce(F.col(column), F.lit(UNKNOWN_KEY)).cast("int"))
     enriched = fact.persist(StorageLevel.MEMORY_AND_DISK)
 
-    # Cross-source duplicate candidates under the *loosest* sensitivity
-    # setting, blocked by location, category and a log-area bin (neighbour
-    # bins included). Each setting is then applied in Python.
     log_step = math.log1p(LOOSE_AREA)
     candidates = enriched.filter(
         (F.col("location_key") != UNKNOWN_KEY) & (F.col("property_category_key") != UNKNOWN_KEY)
@@ -240,7 +222,6 @@ def main() -> None:
             members_by_group[groups[row["source_id"]]].append(row.asDict())
         for group_id, members in members_by_group.items():
             status = group_status[group_id]
-            # Ambiguous groups are not collapsed: every member stays counted.
             representative = pick_representative(members) if status == "RESOLVED" else None
             dup_rows.extend(
                 (m["source_id"], group_id, status, representative is None or m["source_id"] == representative)
@@ -248,7 +229,6 @@ def main() -> None:
             )
     duplicates = spark.createDataFrame(dup_rows, dup_schema)
 
-    # Deterministic sample of accepted pairs for manual review.
     sample_keys = sorted(accepted_default, key=lambda pair: hashlib.sha256("|".join(pair).encode()).hexdigest())[:DUP_SAMPLE_SIZE]
     if sample_keys:
         sample_ids = spark.createDataFrame([(i,) for pair in sample_keys for i in pair], "source_id STRING").distinct()
@@ -291,7 +271,6 @@ def main() -> None:
         ).groupBy("source").count().collect()
     }
     suspect_rows = written.filter("is_cross_source_dup_suspect").count()
-    # How much the dedup heuristic moves a headline aggregate.
     categories = spark.table(f"{gold}.dim_property_category").select("property_category_key", "model_category")
     median_effect = {
         str(r["model_category"]): {"all_rows": r["all_rows"], "representatives": r["reps"]}

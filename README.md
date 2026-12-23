@@ -116,7 +116,7 @@ Dữ liệu historical đặt trong `data/incoming/historical/<nguồn>/`, theo 
 
 ## Kết quả kiểm định hiện hành
 
-Bản có bảng giá đất TP.HCM 2026 đã nghiệm thu ngày 18/12/2026 với run `official_land_price_20261218_r3`, batch `20261120`. Kết quả đạt **104/104 điều kiện PASS**, **721/721 unit test PASS** và DAG **31/31 SUCCESS**. Dữ liệu nghiệm thu chốt ở đợt 20/11, khai báo bằng `--as-of 20261120`.
+Bản đã dọn ghi chú trong code và bỏ biểu đồ phân tán BQ4 đã nghiệm thu ngày 23/12/2026 với run `defense_20261223_kiet_r2`, batch `20261120`. Kết quả đạt **104/104 điều kiện PASS**, **724/724 unit test PASS** và DAG **31/31 SUCCESS**. Dữ liệu nghiệm thu chốt ở đợt 20/11, khai báo bằng `--as-of 20261120`.
 Các tệp JSON trong `docs/validation` trên nhánh này vẫn là của lượt nghiệm thu 08/12 (`official_listing_check_20261208_r1`); chạy lại bộ nghiệm thu để sinh bằng chứng cho mã hiện tại.
 
 Mỗi lượt nghiệm thu ghi kết quả vào [defense_verification.json](docs/validation/defense_verification.json):
@@ -133,7 +133,7 @@ và 6 historical CSV (30.317 dòng). Số dòng đầu ra phải đọc từ lư
 hiện hành, vì còn phụ thuộc DQ và dedup.
 
 Suite chạy DAG 31 task; hai rebuild so schema, grain và multiset SHA256 trên
-48 bảng, kiểm tra SCD2, lifecycle, Iceberg, truy vấn Trino, 105 biểu đồ trên 8 dashboard và bộ lọc.
+48 bảng, kiểm tra SCD2, lifecycle, Iceberg, truy vấn Trino, 103 biểu đồ trên 8 dashboard và bộ lọc.
 Backtest, tái tạo mô hình và kiểm tra repost dùng Gold vừa dựng. Đề xuất chọn
 trọng số trên dữ liệu mới được lưu riêng, không tự đổi cấu hình mô hình.
 Kết quả kỹ thuật không thay thế nghiệm thu BQ hoặc nhãn thủ công G4.
@@ -392,7 +392,6 @@ python -m pytest -q
 ```
 
 - JSON audit và kiểm định: [docs/validation](docs/validation/).
-- Hình minh chứng xuất từ JSON/API: [docs/evidence](docs/evidence/).
 - Hợp đồng dữ liệu và DQ Rules: [docs/data](docs/data/).
 - SQL xem lifecycle bằng Trino: [lifecycle_demo.sql](docs/operations/lifecycle_demo.sql).
 
@@ -408,7 +407,6 @@ src/silver/            Chuẩn hóa, DQ, history, location và feature
 src/gold/              Dimension, fact, các bảng BQ và lifecycle
 src/orchestration/     Chuẩn bị batch, gọi Spark và lưu kết quả Airflow
 src/quality/           Kiểm thử Spark cho lifecycle/SCD2 và demo Iceberg
-src/report/            Xuất dữ liệu, biểu đồ và báo cáo
 dags/                  DAG Airflow
 scripts/               Lệnh vận hành PowerShell
 docker/                Cấu hình và Dockerfile cho các dịch vụ

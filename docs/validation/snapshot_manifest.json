@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T12:31:40.535121+00:00",
+  "generated_at": "2026-12-23T16:03:24.576897+00:00",
   "expected_batch_id": "20261120",
   "snapshots": [
     {
@@ -521,6 +521,6 @@
     "csv_profiles_parsed": 0,
     "force_rescan": false,
     "workers": 4,
-    "elapsed_seconds": 2.6929
+    "elapsed_seconds": 1.7004
   }
 }

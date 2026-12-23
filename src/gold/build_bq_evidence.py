@@ -1,35 +1,3 @@
-"""Evidence tables behind the BQ1-BQ3 findings shown on the dashboards.
-
-Each finding on a dashboard is backed by a chart, real listings and a check.
-The heavier ones are computed here, once per pipeline run, instead of inside
-Superset virtual datasets on every page load (a single 2 GB Trino node could
-not serve ten such charts at once).
-
-- ``ev_budget_curve``   BQ1 – listing area by budget band and distance zone
-                        of the district (centre < 5 km, 5-10 km, farther).
-- ``ev_budget_pairs``   BQ1 – one real pair per district and budget: listing B
-                        is >= 10% cheaper, 20-100% larger, has as many rooms
-                        and the same frontage / car access as listing A; both
-                        priced per m2 within the district's P25-P75.
-- ``ev_reprice``        BQ2 – position of each listing at its FIRST observed
-                        price (the current price is already cut) and whether it
-                        later made a genuine cut (1-30%; larger drops are
-                        mostly typo fixes such as 114 tỷ -> 11,4 tỷ). Same
-                        cohort and first price as src/quality/bq2_backtest.py:
-                        crawl sources, observed in >= 2 batches, first price =
-                        price of history version 1, so the dashboard and the
-                        backtest report the same counts.
-- ``ev_reprice_examples`` BQ2 – listings above P75 when first seen that cut.
-  Net change first → current price is a 1–30% drop, no single drop above
-  30%, at least one genuine cut; ``ngay_ha_gia`` is the date (Asia/Ho_Chi_Minh)
-  of the LAST genuine cut, not of the last price change (which may be a rise).
-- ``ev_flag_check``     BQ2 – raw check of the model: median price/m2 with vs
-                        without each title flag inside the same district and
-                        area band (>= 5 listings each side), next to the model.
-- ``ev_calibration``    BQ2 – test-split listings with the decile of their
-                        estimate inside their province and category.
-"""
-
 from __future__ import annotations
 
 import math
@@ -147,7 +115,6 @@ def evidence_sql(gold: str, silver: str) -> dict[str, str]:
 
 
 def two_proportion_z(events_a: float, n_a: float, events_b: float, n_b: float) -> tuple[float | None, float | None]:
-    """(z, two-sided p) for the difference of two proportions."""
 
     if n_a <= 0 or n_b <= 0:
         return None, None
