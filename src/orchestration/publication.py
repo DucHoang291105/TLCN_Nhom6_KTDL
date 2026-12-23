@@ -196,10 +196,6 @@ def run_job(app, args=(), owner='manual', root=ROOT):
 
 
 def run_local_job(app, owner='manual', root=ROOT):
-    """A pipeline step that runs in this Python (the Airflow image has scikit-learn; the Spark image has no numpy).
-
-    It does not touch the catalog, but it is one of STAGES: the same identity check, completion record and
-    invalidation of the later stages apply as for a Spark job, so a build cannot publish without it."""
     from src.orchestration.pipeline import LOCAL_JOBS
     if app not in LOCAL_JOBS:
         raise ValueError(f'Not a local pipeline step: {app}')

@@ -1,10 +1,3 @@
-"""Extract HCM City 2026 Land Price Tables (NQ 87/2025/NQ-HĐND) from 12 Công báo PDFs to CSV.
-
-Uses exact pixel gridline detection on each rendered PDF page combined with the
-embedded OCR word bounding boxes so multi-line cells, vertically centered text,
-and page-break continuations are assigned to the exact (row, column) cell.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -58,9 +51,7 @@ def group_runs(indices: np.ndarray, max_gap: int = 2) -> list[float]:
 
 
 def detect_table_blocks(dark: np.ndarray) -> list[tuple[list[float], list[float]]]:
-    """Return list of (h_lines_px, v_lines_px) for each bordered table on the page."""
     h, w = dark.shape
-    # Ignore page header above y=72pt (header rule sits around y=65-67pt)
     y_min_px = int(72.0 / PT_PER_PX)
     row_frac = dark[y_min_px:, :].mean(axis=1)
     h_idx = np.where(row_frac > 0.58)[0] + y_min_px
@@ -68,7 +59,6 @@ def detect_table_blocks(dark: np.ndarray) -> list[tuple[list[float], list[float]
     if len(h_lines) < 2:
         return []
 
-    # Split horizontal lines into contiguous table blocks based on vertical border presence
     blocks_h: list[list[float]] = [[h_lines[0]]]
     for y_next in h_lines[1:]:
         y_prev = blocks_h[-1][-1]
@@ -78,7 +68,6 @@ def detect_table_blocks(dark: np.ndarray) -> list[tuple[list[float], list[float]
             blocks_h[-1].append(y_next)
             continue
         strip = dark[y0:y1, :]
-        # Check if left and right outer vertical borders exist across this band
         col_frac = strip.mean(axis=0)
         n_v = len(group_runs(np.where(col_frac > 0.70)[0], max_gap=3))
         if n_v >= 2:
@@ -95,10 +84,8 @@ def detect_table_blocks(dark: np.ndarray) -> list[tuple[list[float], list[float]
         if y_bot - y_top < 20:
             continue
         col_frac = dark[y_top:y_bot, :].mean(axis=0)
-        # Keep vertical lines that span at least 45% of the table height
         v_idx = np.where(col_frac > 0.45)[0]
         v_lines = group_runs(v_idx, max_gap=3)
-        # Filter out spurious border noise near page edges
         v_lines = [x for x in v_lines if 20 < x * PT_PER_PX < 575]
         if len(v_lines) >= 3:
             tables.append((bh, v_lines))
@@ -108,7 +95,6 @@ def detect_table_blocks(dark: np.ndarray) -> list[tuple[list[float], list[float]
 def join_cell_words(words: list[tuple[float, float, float, float, str]]) -> str:
     if not words:
         return ""
-    # Sort into visual lines (y tolerance ~6pt), then left-to-right
     words_sorted = sorted(words, key=lambda w: (w[1], w[0]))
     lines: list[list[tuple[float, float, float, float, str]]] = []
     for w in words_sorted:
@@ -126,24 +112,17 @@ def join_cell_words(words: list[tuple[float, float, float, float, str]]) -> str:
 
 
 def parse_price_thousand_vnd(raw: str) -> tuple[int | None, bool]:
-    """Parse Vietnamese thousand-separated integer (unit: 1,000 VND/m2).
-
-    Returns (value_in_vnd, is_error).
-    """
     s = raw.strip()
     if not s or s in {"-", "—", "–", "_"}:
         return None, False
-    # Clean common OCR glitches inside numeric cells
     cleaned = s.replace(" ", "").replace(",", ".")
     cleaned = cleaned.replace("O", "0").replace("o", "0").replace("l", "1").replace("I", "1")
     cleaned = re.sub(r"^\.+|\.+$", "", cleaned)
     if re.fullmatch(r"\d{1,3}(\.\d{3})*", cleaned):
         val_k = int(cleaned.replace(".", ""))
         return val_k * 1000, False
-    # Sometimes OCR omits the dot on 3-6 digit numbers
     if re.fullmatch(r"\d{3,6}", cleaned):
         return int(cleaned) * 1000, False
-    # Fallback: extract unambiguous Vietnamese thousand-separated price surrounded by OCR noise
     m = re.search(r"\b(\d{1,3}(?:\.\d{3})+)\b", s.replace(",", "."))
     if m:
         return int(m.group(1).replace(".", "")) * 1000, False
@@ -163,7 +142,6 @@ def is_header_row(cells: list[str]) -> bool:
     joined = " ".join(cells).lower()
     if any(tok in joined for tok in ("tên đường", "đoạn đường", "giá đất", "đất ở", "thương mại")):
         return True
-    # Row containing column numbers (1) (2) (3) (4)...
     if "(1)" in cells[0] or (len(cells) > 1 and "(2)" in cells[1]):
         return True
     return False
@@ -174,7 +152,6 @@ def scan_heading_in_band(
     y_min_pt: float,
     y_max_pt: float,
 ) -> tuple[str | None, str | None]:
-    """Scan text band above a table for Phụ lục II/III/IV/V and BẢNG GIÁ ĐẤT ..."""
     band = [w for w in words if y_min_pt <= (w[1] + w[3]) / 2.0 <= y_max_pt]
     if not band:
         return None, None
@@ -194,7 +171,6 @@ def scan_heading_in_band(
         if m_app:
             appendix = f"Phụ lục {m_app.group(1).upper()}"
         if "BẢNG GIÁ ĐẤT" in line.upper():
-            # Sometimes ward title wraps onto next line before "(Ban hành kèm theo..."
             title = line.strip()
             if idx + 1 < len(text_lines) and not text_lines[idx + 1].strip().startswith("("):
                 nxt = text_lines[idx + 1].strip()
@@ -226,7 +202,6 @@ def extract_all(pdf_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
             pages_processed += 1
             p_num = p_idx + 1
             raw_words = page.get_text("words")
-            # Deduplicate identical OCR words rendered twice at the same coordinates
             seen_words: set[tuple[float, float, str]] = set()
             words: list[tuple[float, float, float, float, str]] = []
             for w in raw_words:
@@ -235,7 +210,6 @@ def extract_all(pdf_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                     seen_words.add(key)
                     words.append((w[0], w[1], w[2], w[3], w[4]))
 
-            # Quick check before Phu luc II starts
             if not started:
                 app, ward = scan_heading_in_band(words, 65.0, 840.0)
                 if app == "Phụ lục II" and ward:
@@ -254,7 +228,6 @@ def extract_all(pdf_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                 h_pt = [y * PT_PER_PX for y in h_px]
                 v_pt = [x * PT_PER_PX for x in v_px]
 
-                # Check heading above this table block
                 app, ward = scan_heading_in_band(words, prev_band_y, h_pt[0] + 2.0)
                 if app:
                     current_appendix = app
@@ -272,7 +245,6 @@ def extract_all(pdf_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                 if not current_appendix or not current_ward:
                     continue
 
-                # Assign words inside this table to (row, col)
                 n_rows = len(h_pt) - 1
                 grid: list[list[list[tuple[float, float, float, float, str]]]] = [
                     [[] for _ in range(n_cols)] for _ in range(n_rows)
@@ -285,13 +257,11 @@ def extract_all(pdf_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                     cy = (w[1] + w[3]) / 2.0
                     if not (y_top - 1.0 <= cy <= y_bot + 1.0 and x_left - 2.0 <= cx <= x_right + 2.0):
                         continue
-                    # Find row index
                     r_idx = -1
                     for r in range(n_rows):
                         if h_pt[r] - 1.0 <= cy <= h_pt[r + 1] + 1.0:
                             r_idx = r
                             break
-                    # Find col index
                     c_idx = -1
                     for c in range(n_cols):
                         if v_pt[c] - 2.0 <= cx <= v_pt[c + 1] + 2.0:
@@ -310,7 +280,6 @@ def extract_all(pdf_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                     if n_cols == 7:
                         raw_stt, street, seg_from, seg_to, raw_res, raw_com, raw_ind = cells
                     else:
-                        # Phụ lục V (Khu Công nghệ cao): 6 columns (no residential column)
                         raw_stt, street, seg_from, seg_to, raw_com, raw_ind = cells
                         raw_res = ""
 
@@ -319,7 +288,6 @@ def extract_all(pdf_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                     com_vnd, com_err = parse_price_thousand_vnd(raw_com)
                     ind_vnd, ind_err = parse_price_thousand_vnd(raw_ind)
 
-                    # Continuation of previous row across page break
                     if (
                         stt_val is None
                         and res_vnd is None
@@ -338,7 +306,6 @@ def extract_all(pdf_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                             prev["segment_to"] = f"{prev['segment_to']} {seg_to}".strip()
                         continue
 
-                    # Ignore stray footer / note rows without stt and without prices
                     if stt_val is None and res_vnd is None and com_vnd is None and ind_vnd is None:
                         continue
 
@@ -354,7 +321,6 @@ def extract_all(pdf_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
                             }
                         )
 
-                    # Carry forward street_name when PDF leaves it blank for multi-segment street
                     if not street and rows_out and rows_out[-1]["ward_name"] == current_ward:
                         street = rows_out[-1]["street_name"]
 
@@ -380,7 +346,6 @@ def extract_all(pdf_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
 
     elapsed = round(time.perf_counter() - t0, 2)
 
-    # Compute QA summary
     by_ward: dict[str, list[dict[str, Any]]] = defaultdict(list)
     by_appendix: dict[str, int] = defaultdict(int)
     res_prices: list[int] = []

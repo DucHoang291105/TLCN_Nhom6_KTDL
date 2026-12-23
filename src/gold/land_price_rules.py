@@ -1,5 +1,3 @@
-"""Pure-Python rules and normalization helpers for HCM 2026 Land Price Reference (NQ 87/2025/NQ-HĐND)."""
-
 from __future__ import annotations
 
 import csv
@@ -24,7 +22,6 @@ _ADMIN_PREFIX_RE = re.compile(
     flags=re.IGNORECASE,
 )
 
-# Hai tên phường bị sai khi trích PDF Công báo, đối chiếu NQ 1685/NQ-UBTVQH15 (khoản 129 và 132).
 PRICE_WARD_ALIASES = {"xã phú bình mỹ": "Xã Bình Mỹ", "xã xuân thái sơn": "Xã Xuân Thới Sơn"}
 STREET_ALIASES = {
     "bathanghai": "3thang2",
@@ -52,7 +49,6 @@ def strip_accents(text: str) -> str:
 
 
 def normalize_vn_key(text: str | None) -> str:
-    """Normalize Vietnamese administrative or street names for deterministic joining."""
     if not text:
         return ""
     cleaned = strip_accents(unicodedata.normalize("NFC", str(text))).lower()
@@ -69,7 +65,6 @@ def normalize_vn_key(text: str | None) -> str:
 
 
 def street_key(name: str | None) -> str:
-    """Compact street key. Spaces are dropped because the gazette PDF glues words ("ĐẶNGCÔNG BỈNH")."""
     text = re.sub(r"^\s*(?:đường\s+)?(\d{1,2})\s*/\s*(\d{1,2})\s*$", r"\1 tháng \2", str(name or ""), flags=re.IGNORECASE)  # "Đường 26/3"
     key = normalize_vn_key(text).replace(" ", "")
     key = re.sub(r"^(?:duong)+(?=.)", "", key)
@@ -79,7 +74,6 @@ def street_key(name: str | None) -> str:
 
 
 def listing_street_keys(address: str | None) -> list[str]:
-    """Street candidates before the first administrative unit in a listing address, named streets first."""
     keys: list[str] = []
     for segment in re.split(r"[,;|]|\s[-–]\s", unicodedata.normalize("NFC", str(address or ""))):
         segment = segment.strip()
@@ -96,13 +90,11 @@ def listing_street_keys(address: str | None) -> list[str]:
 
 
 def stated_new_ward(address: str | None) -> str:
-    """Ward written just before "TP. Hồ Chí Minh (Mới)" in listings that give both the new and the old address."""
     match = _STATED_NEW_WARD_RE.search(unicodedata.normalize("NFC", str(address or "")))
     return match.group(1).strip() if match else ""
 
 
 def price_street_entry(street_name: str) -> tuple[list[str], list[str]]:
-    """Return (street keys, old-ward qualifiers) of one land-price row."""
     text = unicodedata.normalize("NFC", street_name)
     wards = [normalize_vn_key(re.sub(r"\bcũ\b", "", ward or commune, flags=re.IGNORECASE)) for ward, commune in _WARD_QUALIFIER_RE.findall(text)]
     main = re.split(r"[,(]", text, maxsplit=1)[0]
@@ -117,7 +109,6 @@ def classify_land_price_ratio(
     p5: float | None,
     p95: float | None,
 ) -> str | None:
-    """Classify asking-price / state-land-price ratio: below P5 first, then below 1.0x, then above P95."""
     if not positive(ratio):
         return None
     assert ratio is not None
@@ -131,7 +122,6 @@ def classify_land_price_ratio(
 
 
 def load_ward_mapping(path: Path) -> list[dict[str, str]]:
-    """Load optional old-to-new HCM ward mapping CSV (config/hcm_ward_mapping_2025.csv)."""
     if not path.is_file():
         return []
     rows: list[dict[str, str]] = []
@@ -174,7 +164,6 @@ def load_ward_mapping(path: Path) -> list[dict[str, str]]:
 
 
 def load_land_price_thresholds(path: Path) -> dict[str, dict[str, float]]:
-    """Load optional finalized P5/P95 thresholds JSON (config/land_price_thresholds.json)."""
     if not path.is_file():
         return {}
     payload: Any = json.loads(path.read_text(encoding="utf-8"))
@@ -190,13 +179,6 @@ def load_land_price_thresholds(path: Path) -> dict[str, dict[str, float]]:
 
 
 class LandPriceLookup:
-    """Look up the reference residential price: street inside the ward, then ward, then old district.
-
-    An old ward split between several new wards keeps every candidate. The new ward stated in the address wins when
-    the resolution allows it, then the candidate that contains the street, then the main ward of the mapping file.
-    Without a district, a name that is both a new ward and another district's old ward ("Phường Tân Thành" of Phú Mỹ
-    and of Tân Phú) is not guessed.
-    """
 
     def __init__(self, mapping_rows: list[dict[str, Any]], price_rows):
         names = {row["new_ward_name"] for row in mapping_rows}

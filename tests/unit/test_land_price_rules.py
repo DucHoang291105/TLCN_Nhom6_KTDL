@@ -1,5 +1,3 @@
-"""Unit tests for HCM 2026 Land Price Reference (NQ 87/2025/NQ-HĐND) CSV, manifest, and rules."""
-
 from __future__ import annotations
 
 import hashlib

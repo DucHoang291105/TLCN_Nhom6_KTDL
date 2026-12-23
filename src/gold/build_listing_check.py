@@ -164,7 +164,6 @@ def dup_summary(links):
 def land_price_projection(spark, fact, location, dim_category, land_ref, current_listings,
                           mapping_path: Path = WARD_MAPPING_PATH,
                           thresholds_path: Path = LAND_THRESHOLDS_PATH):
-    """Attach Channel 2 HCM 2026 land-price reference, ratio, and outlier flag per listing."""
     from pyspark.sql import functions as F
 
     base = (
@@ -184,7 +183,6 @@ def land_price_projection(spark, fact, location, dim_category, land_ref, current
         )
 
     addr_col = current_listings.select("source_id", "address") if "address" in current_listings.columns else fact.select("source_id", F.lit(None).cast("string").alias("address"))
-    # The gazette has about 11,000 rows, so the whole lookup fits in the UDF.
     price_rows = [tuple(row) for row in land_ref.select("ward_name", "street_name", "residential_price_vnd_m2").collect()]
     lookup = LandPriceLookup(mapping_rows, price_rows)
 
@@ -279,7 +277,6 @@ def main():
             check = check.join(evidence, "source_id", "left")
         check = check.fillna(0, subset=["price_change_count", "dup_link_count", "price_discrepancy_count"])
         check = check.withColumn("commute_destinations", F.coalesce("commute_destinations", F.array().cast(COMMUTE_TYPE)))
-        # Spark sees LAKEHOUSE_RUN_ID on Airflow jobs. The manual runner supplies its own operation owner.
         check = (with_rules(check).withColumn("check_rule_version", F.lit(RULE_VERSION))
                  .withColumn("check_run_id", F.lit(os.environ.get("LAKEHOUSE_RUN_ID", "manual")))
                  .withColumn("check_built_at", F.current_timestamp()))

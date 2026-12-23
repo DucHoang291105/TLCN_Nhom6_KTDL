@@ -197,10 +197,6 @@ for file_path in csv_files:
     print()
 
 
-# ==================================================
-# Schema comparison
-# ==================================================
-
 all_columns = sorted(
     set(
         col
@@ -229,10 +225,6 @@ for column in all_columns:
 
 schema_df = pd.DataFrame(schema_rows)
 
-
-# ==================================================
-# Export CSV
-# ==================================================
 
 inventory_df = pd.DataFrame(inventory)
 
@@ -271,10 +263,6 @@ schema_df.to_csv(
     encoding="utf-8-sig"
 )
 
-
-# ==================================================
-# Create Markdown inventory
-# ==================================================
 
 md_path = (
     DOCS_DIR /

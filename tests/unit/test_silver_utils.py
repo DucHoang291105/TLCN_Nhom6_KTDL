@@ -46,7 +46,6 @@ def test_nhadatvui_transformer():
 def test_haversine_zero(): assert haversine_km(10.0,106.0,10.0,106.0)==0.0
 
 
-# --- Regression: category evidence in Silver Core (review 2026-10-09) -------
 from src.silver.build_listing_core import (
     build_batdongsan_observation, compose_nhadatvui_address, map_batdongsan_category,
     map_guland_category, map_nhadatvui_category, _map_general_category,

@@ -1,5 +1,3 @@
-"""Build Gold Iceberg reference table for HCM City 2026 Land Price Table (NQ 87/2025/NQ-HĐND)."""
-
 from __future__ import annotations
 
 import csv

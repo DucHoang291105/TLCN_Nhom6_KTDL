@@ -1,4 +1,3 @@
-"""Verify final Silver Iceberg tables and emit machine-readable evidence."""
 from __future__ import annotations
 import json, sys
 from datetime import datetime, timezone
@@ -29,12 +28,10 @@ def main() -> None:
     location_duplicates=location.groupBy("source_id").count().filter("count>1").count(); location_orphans=location.join(current.select("source_id"),"source_id","left_anti").count()
     feature_duplicates=feature.groupBy("source_id").count().filter("count>1").count(); feature_null_ids=feature.filter(F.col("source_id").isNull()).count(); feature_orphans=feature.join(current.select("source_id"),"source_id","left_anti").count()
     current_ids=current.select("source_id")
-    # Equal counts do not prove equal key sets: compare both directions.
     feature_missing=current_ids.join(feature.select("source_id"),"source_id","left_anti").count()
     location_missing=current_ids.join(location.select("source_id"),"source_id","left_anti").count()
     evidence_values={"SOURCE_STRUCTURED","SOURCE_LABEL","ENDPOINT_CONTEXT","NONE"}
     bad_evidence=observation.filter(F.col("category_evidence").isNull()|~F.col("category_evidence").isin(*evidence_values)).count()
-    # Evidence NONE must mean no category, and a category must have evidence.
     evidence_mismatch=observation.filter((F.col("category_evidence")=="NONE")!=F.col("category_name").isNull()).count()
     feature_bad_scores=feature.filter(F.col("feature_completeness_score").isNull()|(F.col("feature_completeness_score")<0)|(F.col("feature_completeness_score")>1)).count()
     flag_columns=["title_has_legal","title_has_furnished","title_has_frontage","title_has_elevator","title_has_car_access"]
