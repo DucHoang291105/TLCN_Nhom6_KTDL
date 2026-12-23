@@ -1,9 +1,3 @@
-"""Distribution of asking price / HCM 2026 state land price and proposed Channel 2 thresholds.
-
-Run: .\scripts\run_spark.ps1 src\quality\land_price_ratio_study.py
-Write the threshold file: .\scripts\run_spark.ps1 src\quality\land_price_ratio_study.py --write-thresholds
-"""
-
 from __future__ import annotations
 
 import argparse

@@ -1,33 +1,3 @@
-"""BQ2 – hedonic price model: what explains a listing's price per m².
-
-One OLS model per property category on ``log(price_per_m2)`` with district,
-area band, room band, the five title flags and distance-to-centre
-band, district x size-group interaction and ward (rules and solver in
-``price_model_rules.py``). Fitted on a deterministic 80% train split and
-compared on the 20% test split with a baseline that predicts the median
-price/m² of the listing's peer group (same three levels as BQ2, computed on
-train rows only, then the category median).
-
-``fact_listing_price_model``: one row per listing in scope with its split,
-final prediction (log-space blend of the model and the baseline, weights in
-``config/price_model_blend.json``), pure model prediction, residual and baseline. A large positive ``residual_pct`` means the
-asking price/m² is above what district, size, rooms and title flags predict;
-it is the input for the BQ2 backtest.
-
-``agg_price_model_coefficient``: one row per model term, reference levels
-included with coefficient 0. ``premium_pct`` = exp(coefficient) - 1.
-
-Scope: representative sale listings with a known district OR a known province
-only (B1: province-only listings use their own ``prov:`` location level, so
-they are modelled instead of dropped), in categories nha_pho, can_ho, biet_thu,
-dat, with price/m² > 0 and a known area band. A province-level term is a
-province-wide average of listings without a district; it is less precise than a
-district term, so metrics are also reported per location level.
-Limits: asking prices, not transactions; flags record what titles mention;
-coefficients are associations, not causal effects; project, floor, alley width
-and legal status beyond the title are not observed.
-"""
-
 from __future__ import annotations
 
 import math
@@ -78,8 +48,6 @@ def hash_bucket():
 
 
 def split_expression():
-    """train/test by a seeded hash of source_id: stable across runs and machines."""
-
     from pyspark.sql import functions as F
 
     bucket = F.pmod(F.xxhash64(F.lit(SPLIT_SEED), F.col("source_id")), F.lit(100))

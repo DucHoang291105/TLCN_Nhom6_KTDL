@@ -1,11 +1,3 @@
-"""Small, dependency-free statistical tests for the BQ2 backtest.
-
-The Spark image has no numpy/scipy, so the tests are written out here and unit
-tested against hand-computed values. All p-values are two-sided and use the
-normal approximation, which is adequate for the group sizes in the backtest
-(hundreds to tens of thousands of listings).
-"""
-
 from __future__ import annotations
 
 import math
@@ -22,12 +14,6 @@ def chi2_1df_p(statistic: float) -> float:
 
 
 def two_proportion_test(events_a: int, n_a: int, events_b: int, n_b: int) -> dict[str, float | int | None]:
-    """Compare event rates of group A and group B.
-
-    z uses the pooled rate (test of equal rates); the 95% interval of the
-    difference uses the unpooled standard error.
-    """
-
     if n_a == 0 or n_b == 0:
         return {"n_a": n_a, "n_b": n_b, "rate_a": None, "rate_b": None, "difference": None,
                 "ci95_difference": None, "relative_risk": None, "z": None, "p_value": None}
@@ -68,13 +54,6 @@ def median_from_counts(counts: Mapping[int, int]) -> float | None:
 
 
 def mann_whitney_from_counts(counts_a: Mapping[int, int], counts_b: Mapping[int, int]) -> dict[str, float | int | None]:
-    """Mann–Whitney U test for integer data given as value -> frequency.
-
-    Mid-ranks for ties and the tie-corrected variance; no continuity
-    correction. ``prob_a_greater`` = U_a / (n_a n_b): the chance a random
-    listing of A has a larger value than one of B (ties count half).
-    """
-
     n_a, n_b = sum(counts_a.values()), sum(counts_b.values())
     if n_a == 0 or n_b == 0:
         return {"n_a": n_a, "n_b": n_b, "u_a": None, "z": None, "p_value": None, "prob_a_greater": None}
@@ -102,13 +81,6 @@ def mann_whitney_from_counts(counts_a: Mapping[int, int], counts_b: Mapping[int,
 
 
 def cmh_test(strata: Iterable[Sequence[int]]) -> dict[str, float | int | None]:
-    """Cochran–Mantel–Haenszel test over 2x2 strata (a, b, c, d).
-
-    a = group A with event, b = group A without, c = group B with event,
-    d = group B without. Tests whether the A-vs-B association holds after
-    stratification (here: by source, whose crawl rhythm differs).
-    """
-
     numerator = denominator = 0.0
     observed_minus_expected = variance = 0.0
     used = 0
@@ -134,8 +106,6 @@ def cmh_test(strata: Iterable[Sequence[int]]) -> dict[str, float | int | None]:
 
 
 def quantile_edges(values: Sequence[float], parts: int) -> list[float]:
-    """Cut points that split ``values`` into ``parts`` groups of near-equal size."""
-
     ordered = sorted(values)
     if not ordered:
         return []
@@ -143,8 +113,6 @@ def quantile_edges(values: Sequence[float], parts: int) -> list[float]:
 
 
 def bucket(value: float, edges: Sequence[float]) -> int:
-    """1-based group of ``value`` given ``quantile_edges`` (upper edge exclusive)."""
-
     for index, edge in enumerate(edges):
         if value < edge:
             return index + 1

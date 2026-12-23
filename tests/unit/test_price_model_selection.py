@@ -1,5 +1,3 @@
-"""Pure-Python tests for the price-model selection script (no Spark)."""
-
 import math
 import random
 

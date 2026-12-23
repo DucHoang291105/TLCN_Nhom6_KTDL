@@ -1,5 +1,3 @@
-"""Pure-Python tests for the repost leakage check (no Spark)."""
-
 from src.quality import repost_leakage_check as leak
 
 TOKENS = ["nha", "mat", "tien", "quan", "binh", "thanh", "5", "tang", "so", "hong"]

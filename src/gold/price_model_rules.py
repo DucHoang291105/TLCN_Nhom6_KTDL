@@ -1,23 +1,3 @@
-"""Pure-Python rules for the BQ2 hedonic price model (no Spark, no numpy).
-
-The model is ordinary least squares on ``log(price_per_m2)`` with a small ridge
-penalty, fitted separately for each property category:
-
-    log(price_per_m2) = intercept + district + area band + room band + 5 title flags
-                        + distance-to-centre band + district x size group + ward
-
-Every regressor is a 0/1 indicator, so the normal equations X'X are plain
-co-occurrence counts. Spark sums X'X and X'y over the training rows; the small
-system (a few hundred terms per category) is solved here with a Cholesky
-factorisation. This keeps the job free of numpy (the Spark image does not ship
-it, and ``pyspark.ml`` needs it), deterministic, and testable without Spark.
-
-Interpretation: ``exp(beta) - 1`` is the price/m² difference associated with a
-term, holding the other terms fixed. Flags only record that a *title mentions*
-a feature, so a flag coefficient is an association with that wording, not the
-causal value of the feature itself.
-"""
-
 from __future__ import annotations
 
 import json
@@ -72,15 +52,11 @@ BLEND_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "price_mode
 
 @dataclass(frozen=True)
 class BlendRule:
-    """How one category's final prediction mixes the model and the baseline."""
-
     weight: float
     pooled_to_baseline: bool
 
 
 def load_blend_config(path: Path = BLEND_CONFIG_PATH) -> dict[int, BlendRule]:
-    """Per-category blend rules from config/price_model_blend.json (validated)."""
-
     raw = json.loads(path.read_text(encoding="utf-8"))["categories"]
     rules: dict[int, BlendRule] = {}
     for key, item in raw.items():
@@ -97,15 +73,10 @@ def load_blend_config(path: Path = BLEND_CONFIG_PATH) -> dict[int, BlendRule]:
 
 
 def is_pooled_location_term(term: str) -> bool:
-    """True for a pooled-province (``p:``) or ``other`` location level."""
-
     return term.startswith("p:") or term == OTHER_LOCATION
 
 
 def blend_prediction(model: float, baseline: float, rule: BlendRule, location_term: str) -> float:
-    """Final price/m2: baseline alone for pooled locations when the rule says so,
-    else the geometric (log-space) mix of model and baseline."""
-
     if rule.pooled_to_baseline and is_pooled_location_term(location_term):
         return baseline
     return math.exp(rule.weight * math.log(model) + (1 - rule.weight) * math.log(baseline))
@@ -114,14 +85,6 @@ def blend_prediction(model: float, baseline: float, rule: BlendRule, location_te
 def location_level(district_train_rows: int, pooled_province_train_rows: int,
                    location_key: int, province_name: str | None,
                    province_only: bool = False) -> str:
-    """Own level if it has enough training rows, else pooled province, else other.
-
-    ``province_only`` marks listings whose location is known down to the
-    province but not the district (dim_location level PROVINCE). They get their
-    own ``prov:`` level, kept apart from ``d:`` so a district coefficient is
-    never mixed with a province-wide average of listings without a district.
-    """
-
     if district_train_rows >= MIN_LEVEL_TRAIN_ROWS:
         return f"prov:{location_key}" if province_only else f"d:{location_key}"
     if province_name and pooled_province_train_rows >= MIN_LEVEL_TRAIN_ROWS:
@@ -130,8 +93,6 @@ def location_level(district_train_rows: int, pooled_province_train_rows: int,
 
 
 def distance_band(distance_km: float | None) -> str:
-    """Band of the distance to the province centre; ``na`` when unknown."""
-
     if distance_km is None:
         return "na"
     for index, edge in enumerate(DISTANCE_EDGES_KM):
@@ -143,14 +104,6 @@ def distance_band(distance_km: float | None) -> str:
 def listing_terms(location: str, area_band_key: int, room_band_key: int,
                   flags: Mapping[str, bool], distance_km: float | None = None,
                   ward: str | None = None, extras: bool = False) -> list[str]:
-    """Terms present for one listing. Unknown room band (-1) is its own level.
-
-    With ``extras`` the distance band, the district x size-group
-    interaction and the ward are added. A ward name repeats across districts
-    ("Phường 1"), so it is keyed by the district. Province-level and pooled
-    locations get no ward; pooled locations get no interaction either.
-    """
-
     terms = [f"location={location}", f"area_band={area_band_key}", f"room_band={room_band_key}"]
     terms += [f"flag={name}" for name, value in sorted(flags.items()) if value]
     if extras:
@@ -174,8 +127,6 @@ def term_level(term: str) -> str:
 
 @dataclass(frozen=True)
 class Vocabulary:
-    """Model columns of one category. Index 0 is the intercept."""
-
     terms: tuple[str, ...]
     references: tuple[str, ...]
     train_rows: tuple[tuple[str, int], ...]
@@ -194,13 +145,6 @@ class Vocabulary:
 
 
 def build_vocabulary(term_counts: Mapping[str, int]) -> Vocabulary:
-    """Drop one reference level per factor (the most frequent, ties by name).
-
-    Flags have no reference: absence is 0. A flag never set in training gets
-    no column. Extra terms (district x size, ward) are kept only with
-    MIN_EXTRA_TERM_TRAIN_ROWS training rows.
-    """
-
     references = []
     kept = []
     for factor in FACTORS:
@@ -223,9 +167,6 @@ def build_vocabulary(term_counts: Mapping[str, int]) -> Vocabulary:
 
 
 def design_indices(terms: Iterable[str], vocabulary: Vocabulary) -> tuple[list[int], int]:
-    """Column indices of a listing (always with the intercept) and the number
-    of factor levels never seen in training (they fall back to the reference)."""
-
     index = vocabulary.index
     references = vocabulary.reference_set
     columns = {0}
@@ -239,8 +180,6 @@ def design_indices(terms: Iterable[str], vocabulary: Vocabulary) -> tuple[list[i
 
 
 def normal_equation_entries(columns: Sequence[int], y: float) -> Iterator[tuple[tuple[int, int], float]]:
-    """Contributions of one row to X'X (upper triangle, i <= j) and X'y (j = -1)."""
-
     for position, i in enumerate(columns):
         for j in columns[position:]:
             yield (i, j), 1.0
@@ -277,12 +216,6 @@ def cholesky_solve(lower: list[list[float]], rhs: Sequence[float]) -> list[float
 
 def fit_ridge(entries: Mapping[tuple[int, int], float], size: int,
               ridge: float = RIDGE_LAMBDA) -> tuple[list[float], list[list[float]]]:
-    """Solve (X'X + ridge*I) beta = X'y, intercept not penalised.
-
-    ``entries`` holds the summed output of :func:`normal_equation_entries`.
-    Returns the coefficients and the Cholesky factor (for standard errors).
-    """
-
     matrix = [[0.0] * size for _ in range(size)]
     rhs = [0.0] * size
     for (i, j), value in entries.items():
@@ -299,8 +232,6 @@ def fit_ridge(entries: Mapping[tuple[int, int], float], size: int,
 
 
 def inverse_diagonal(lower: list[list[float]], columns: Iterable[int]) -> dict[int, float]:
-    """Selected diagonal entries of (X'X + ridge*I)^-1 from its Cholesky factor."""
-
     size = len(lower)
     result = {}
     for column in columns:
@@ -315,8 +246,6 @@ def predict_log(columns: Iterable[int], beta: Sequence[float]) -> float:
 
 
 def premium_pct(coefficient: float) -> float:
-    """Approximate % difference in price per m² for a 0/1 term."""
-
     return math.exp(coefficient) - 1.0
 
 
@@ -329,20 +258,10 @@ def median(values: Sequence[float]) -> float | None:
 
 
 def log_residual_sse(pairs: Iterable[tuple[float, float]]) -> float:
-    """Sum of squared log residuals of ``(actual, pure model prediction)`` pairs.
-
-    The coefficient standard errors describe the hedonic model, so the residuals
-    must come from the model prediction, not from the blend with the baseline.
-    """
     return sum((math.log(actual) - math.log(predicted)) ** 2 for actual, predicted in pairs)
 
 
 def regression_metrics(pairs: Iterable[tuple[float, float]]) -> dict[str, float | int | None]:
-    """MAE and MAPE on price per m²; R² on the log scale the model is fitted on.
-
-    ``pairs`` are (actual, predicted) price per m², both > 0.
-    """
-
     pairs = [(actual, predicted) for actual, predicted in pairs if actual and predicted and actual > 0 and predicted > 0]
     n = len(pairs)
     if n == 0:
@@ -373,19 +292,11 @@ def quantile(values: Sequence[float], q: float) -> float | None:
 
 
 def interval_bounds(predicted: float, lower_log: float, upper_log: float) -> tuple[float, float]:
-    """80% interval of price/m2: the prediction scaled by calibration quantiles of the log residual."""
-
     low, high = sorted((lower_log, upper_log))
     return round(predicted * math.exp(low), 2), round(predicted * math.exp(high), 2)
 
 
 def reliability_label(calibration_rows: int | None, median_ape: float | None, comparison_level: str | None = None) -> str:
-    """HIGH/MEDIUM/LOW from the measured median absolute percentage error of a segment.
-
-    A listing whose peer group is only the category or the location + category
-    is LOW whatever its segment, because those groups measured far larger errors.
-    """
-
     if comparison_level in WEAK_COMPARISON_LEVELS:
         return "LOW"
     if not calibration_rows or calibration_rows < RELIABILITY_MIN_ROWS or median_ape is None:
@@ -398,8 +309,6 @@ def reliability_label(calibration_rows: int | None, median_ape: float | None, co
 
 
 def column_means(entries: Mapping[tuple[int, int], float], size: int) -> list[float]:
-    """Mean of every 0/1 model column over the training rows, from the summed X'X (row 0 is the intercept)."""
-
     rows = entries[(0, 0)]
     return [1.0] + [entries.get((0, column), 0.0) / rows for column in range(1, size)]
 
@@ -410,8 +319,6 @@ def shap_feature(term: str) -> str:
 
 @dataclass(frozen=True)
 class ShapModel:
-    """Per-category constants for additive explanations of the linear log model."""
-
     beta: tuple[float, ...]
     feature_of: tuple[str, ...]
     offsets: tuple[tuple[str, float], ...]
@@ -432,15 +339,6 @@ def build_shap_model(vocabulary: Vocabulary, beta: Sequence[float], means: Seque
 
 def shap_explain(model: ShapModel, columns: Iterable[int], weight: float, baseline_price: float,
                  predicted: float, baseline_only: bool) -> tuple[float, list[tuple[str, float]]]:
-    """Additive explanation on the price/m2 scale: base + sum(contributions) == predicted.
-
-    In log space the model is intercept + sum of present columns. Each factor's
-    effect is its present columns minus their training mean, scaled by the
-    blend weight. The baseline part goes into the base value. The price/m2 gap
-    between prediction and base is shared by log-share: E * effect * expm1(S)/S
-    with E = exp(base) and S the summed log effect.
-    """
-
     if baseline_only:
         return round(predicted, SHAP_DECIMALS), [(BASELINE_FEATURE, 0.0)]
     effects = dict(model.offsets)
