@@ -1,5 +1,3 @@
-"""Independent checks of the BQ2 hedonic price model tables (called by verify_gold)."""
-
 import json
 from pathlib import Path
 

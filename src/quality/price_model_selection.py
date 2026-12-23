@@ -1,34 +1,3 @@
-"""BQ2 – how the hedonic price model was built and checked against its baseline.
-
-One script, three steps, all on the published ``fact_listing_price_model`` rows
-(same deterministic train/test split and same baseline throughout; the test
-split is never changed). Nothing is written to Gold; the result is
-``docs/validation/price_model_selection.json``.
-
-1. ``term_comparison``: the model with the base terms (district, area band, room
-   band, 5 title flags) against the same model plus each extra term group
-   (distance to the province centre, district x size group, ward) and all of
-   them. The term groups were fixed in advance; this step only measures them.
-2. ``blend_selection``: the final price mixes the model and the peer-group
-   baseline in log space,
-
-       prediction = exp(w * log(model) + (1 - w) * log(baseline)).
-
-   Per category, w (0..1), the ridge penalty and whether pooled-province /
-   "other" locations use the baseline alone are chosen by 5-fold
-   cross-validation on the TRAIN split (out-of-fold MAE; the plain model is kept
-   unless a choice beats it by 0.1%). The test split is used once, afterwards.
-3. ``significance``: paired bootstrap of the per-listing absolute-error
-   difference between the baseline and the chosen blend on the test split. If
-   the 95% interval contains 0, the blend is not distinguishable from the
-   baseline for that category and must be reported as equal, not better.
-
-Self-check: refitting the extended model with the default ridge must reproduce
-the pure-model predictions stored in Gold.
-
-Run: .\\scripts\\run_spark.ps1 src\\quality\\price_model_selection.py
-"""
-
 from __future__ import annotations
 
 import math
@@ -79,15 +48,10 @@ MIN_AGREEMENT_SHARE = 0.999
 
 
 def model_price_column(table: Any) -> str:
-    """Column with the pure model prediction: ``model_price_per_m2`` once Gold
-    publishes a blend, else ``predicted_price_per_m2`` (then it is the pure model)."""
-
     return "model_price_per_m2" if "model_price_per_m2" in table.columns else "predicted_price_per_m2"
 
 
 def row_terms(row: dict[str, Any], groups: tuple[str, ...]) -> list[str]:
-    """Model terms of one listing: the base terms plus the selected extra groups."""
-
     full = listing_terms(
         row["model_location_term"], row["area_band_key"], row["room_band_key"],
         {column: bool(row[column]) for column in FLAG_COLUMNS},
@@ -100,8 +64,6 @@ def row_terms(row: dict[str, Any], groups: tuple[str, ...]) -> list[str]:
 
 
 def fit_terms(train: list[dict[str, Any]], groups: tuple[str, ...], ridge: float = RIDGE_LAMBDA) -> dict[int, Any]:
-    """Fit one model per category; returns {category: (vocabulary, beta)}."""
-
     by_category: dict[int, list[dict[str, Any]]] = defaultdict(list)
     for row in train:
         by_category[row["property_category_key"]].append(row)
@@ -130,8 +92,6 @@ def predict_price(models: dict[int, Any], row: dict[str, Any], groups: tuple[str
 
 
 def compare_against_baseline(test: list[dict[str, Any]], predictions: list[float | None]) -> dict[str, Any]:
-    """Model vs baseline metrics overall, per category and per location level."""
-
     def metrics(selected: list[tuple[dict[str, Any], float | None]]) -> dict[str, Any]:
         model = regression_metrics((row["price_per_m2"], pred) for row, pred in selected if pred)
         baseline = regression_metrics((row["price_per_m2"], row["baseline_price_per_m2"]) for row, pred in selected if pred)
@@ -153,15 +113,6 @@ def error_ratio_summary(
     quantiles: tuple[float, ...] = (0.1, 0.25, 0.5, 0.75, 0.9),
     bands: tuple[float, ...] = (0.25, 0.5),
 ) -> dict[str, Any]:
-    """Empirical spread of actual / predicted price per m² on the test split.
-
-    A point prediction is only useful with its error: the 10th and 90th
-    quantiles of ``actual / predicted`` give a range that held for 80% of the
-    test listings, and ``share_within`` is the share whose actual price was
-    within ±band of the prediction. These are empirical, in-sample-to-test
-    figures, not a guarantee for new listings.
-    """
-
     ratios = sorted(actual / predicted for actual, predicted in pairs if predicted and predicted > 0 and actual and actual > 0)
     n = len(ratios)
     if not n:
@@ -194,12 +145,6 @@ def term_comparison(train: list[dict[str, Any]], test: list[dict[str, Any]]) -> 
 
 
 def prediction_agreement(pairs: Iterable[tuple[float | None, float]], tolerance: float = 0.01) -> dict[str, Any]:
-    """How closely the refit predictions match the published ones, listing by listing.
-
-    ``pairs`` holds ``(refit prediction, published prediction)``. Matching R² alone
-    does not show that every listing gets the same prediction.
-    """
-
     differences = [abs(math.log(refit) - math.log(published)) for refit, published in pairs if refit and published]
     within = sum(1 for value in differences if value <= math.log1p(tolerance))
     return {
@@ -216,8 +161,6 @@ def fold_of(source_id: str) -> int:
 
 
 def baseline_tables(train: list[dict[str, Any]]) -> list[dict[tuple, float]]:
-    """Peer-group medians per level (groups < MIN_PEER_GROUP_SIZE dropped; the category level is always kept)."""
-
     tables = []
     for level, keys in BASELINE_LEVELS:
         groups: dict[tuple, list[float]] = {}
@@ -247,8 +190,6 @@ def mean_abs_error(rows: list[dict[str, Any]], predictions: list[float]) -> floa
 
 
 def out_of_fold(train: list[dict[str, Any]], ridge: float) -> list[tuple[dict[str, Any], float, float]]:
-    """(row, model, baseline) for every train row, each predicted from the other folds."""
-
     result = []
     for fold in range(FOLDS):
         fit = [row for row in train if fold_of(row["source_id"]) != fold]
@@ -263,8 +204,6 @@ def out_of_fold(train: list[dict[str, Any]], ridge: float) -> list[tuple[dict[st
 
 
 def choose_configuration(oof_by_ridge: dict[float, list[tuple[dict[str, Any], float, float]]]) -> dict[str, Any]:
-    """Lowest out-of-fold MAE; the plain model wins unless beaten by MIN_GAIN."""
-
     scores: list[dict[str, Any]] = []
     for ridge, triples in oof_by_ridge.items():
         rows = [row for row, _, _ in triples]
@@ -281,8 +220,6 @@ def choose_configuration(oof_by_ridge: dict[float, list[tuple[dict[str, Any], fl
 
 
 def abs_error_differences(actuals: list[float], baselines: list[float], blends: list[float]) -> list[float]:
-    """|actual - baseline| - |actual - blend|; positive when the blend is closer."""
-
     return [abs(a - b) - abs(a - c) for a, b, c in zip(actuals, baselines, blends)]
 
 

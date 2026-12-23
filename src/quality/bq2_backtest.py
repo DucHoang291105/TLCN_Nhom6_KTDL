@@ -1,34 +1,3 @@
-"""BQ2 backtest: does being priced above peers when first seen relate to what
-happens to the listing afterwards?
-
-Population: representative sale listings from the crawl sources (Batdongsan,
-Guland, Nhadatvui) observed in at least two batches, so a later price change
-could have been seen.
-
-Exposure is measured on the **first observed price** (version 1 of
-``listing_history``), not the current price: the current BQ2 position is
-computed after any price cut, which would move a listing that dropped its
-price towards the cheap side and bias the comparison.
-
-- Position at first sight against the listing's BQ2 peer group P25/P75.
-- Hedonic residual at first sight: log(first price/m²) - log(model prediction).
-
-Outcomes: at least one genuine price cut (``fact_listing_price_change``, the
-same definition as the dashboard evidence tables: a cut of 1% to 30%, because
-larger drops are mostly corrected typing errors), days between first and last
-observation, and absence from the source's two latest batches. Tests:
-two-proportion z-test, Cochran–Mantel–Haenszel by source, Mann–Whitney U
-(``backtest_stats.py``). Sensitivity: the same test counting every drop, the
-test stratified by province and source, the result within the largest
-provinces, and the result within listings first seen at constant crawl depth.
-
-Limits: a few weeks of twice-weekly crawls; listed_days is an observation
-window, not time to sale; absence is not a sale; peer groups use current
-prices. Results are associations and preliminary.
-
-Run: .\\scripts\\run_spark.ps1 src\\quality\\bq2_backtest.py
-"""
-
 from __future__ import annotations
 
 import sys
@@ -74,12 +43,6 @@ def is_stable_crawl_depth(row: tuple) -> bool:
 
 
 def split_by_crawl_depth(rows: list[tuple]) -> tuple[list[tuple], list[tuple]]:
-    """(stable, early): rows first seen once the source's crawl depth had stopped changing, and the rest.
-
-    Re-observation depends on how deep the later batches reach (a listing outside the crawled pages cannot show a
-    price change), so the stable cohort removes the depth differences between early and late listings.
-    """
-
     stable = [row for row in rows if is_stable_crawl_depth(row)]
     early = [row for row in rows if not is_stable_crawl_depth(row)]
     return stable, early
@@ -99,8 +62,6 @@ def describe(rows: list[tuple]) -> dict[str, Any]:
 
 
 def compare(group_a: list[tuple], group_b: list[tuple]) -> dict[str, Any]:
-    """Group A vs group B on the three outcomes, with the source-stratified test."""
-
     drop_a, drop_b = sum(1 for r in group_a if r[HAS_DROP]), sum(1 for r in group_b if r[HAS_DROP])
     strata = []
     for source in CRAWL_SOURCES:
@@ -129,8 +90,6 @@ def compare(group_a: list[tuple], group_b: list[tuple]) -> dict[str, Any]:
 
 
 def supported_after_multiple_testing(comparison: dict[str, Any]) -> bool:
-    """Same rule as ``price_drop_higher_and_significant`` but both p-values must pass 0.05 / 3."""
-
     drop, stratified = comparison["price_drop"], comparison["price_drop_by_source_cmh"]
     return bool(
         drop["p_value"] is not None and drop["difference"] > 0 and drop["p_value"] < BONFERRONI_ALPHA
@@ -143,14 +102,10 @@ def province_group(province: str | None) -> str:
 
 
 def with_outcome(rows: list[tuple], column: int) -> list[tuple]:
-    """Rows whose price-drop outcome is taken from another column (sensitivity analysis)."""
-
     return [row[:HAS_DROP] + (row[column],) + row[HAS_DROP + 1:] for row in rows]
 
 
 def province_source_cmh(group_a: list[tuple], group_b: list[tuple]) -> dict[str, Any]:
-    """Price-drop odds ratio controlling for province group x source."""
-
     strata = []
     for province in (*PROVINCE_GROUPS, OTHER_PROVINCES):
         for source in CRAWL_SOURCES:
@@ -163,8 +118,6 @@ def province_source_cmh(group_a: list[tuple], group_b: list[tuple]) -> dict[str,
 
 
 def by_province(group_a: list[tuple], group_b: list[tuple]) -> dict[str, Any]:
-    """The price-drop comparison inside each province group (controlling for source)."""
-
     result = {}
     for province in (*PROVINCE_GROUPS, OTHER_PROVINCES):
         a = [r for r in group_a if province_group(r[PROVINCE]) == province]

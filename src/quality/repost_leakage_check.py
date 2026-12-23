@@ -1,27 +1,3 @@
-"""BQ2 – does a reposted listing leak from the train split into the test split?
-
-The price model is fitted on a train split and judged on a test split, both
-chosen by a hash of ``source_id``. Duplicates are only removed *between*
-sources, so the same property reposted inside one source (a new ``source_id``)
-can land in train while its repost lands in test. The model would then be
-scored on a listing it has effectively seen, and the test error would look
-better than it is.
-
-This check reuses the published duplicate rule (same location, same category,
-area and price within a tolerance, similar title tokens) but, unlike the rule
-in ``fact_listing``, applies it between a TEST listing and a TRAIN listing
-whatever their source. It then recomputes the test error with the test
-listings that have a near-duplicate in train removed. If the error barely
-moves, repost leakage does not explain the result; if it rises clearly, the
-original figures are optimistic by that much.
-
-Nothing is written to Gold. The result is
-``docs/validation/repost_leakage_check.json``. The check is run under the
-three duplicate sensitivity settings (strict, default, loose).
-
-Run: .\\scripts\\run_spark.ps1 src\\quality\\repost_leakage_check.py
-"""
-
 from __future__ import annotations
 
 import math
@@ -44,8 +20,6 @@ WITHIN_BAND = 0.25
 
 
 def is_near_duplicate(left: Mapping[str, Any], right: Mapping[str, Any], area_tol: float, price_tol: float, min_jaccard: float) -> bool:
-    """The published duplicate rule without the "different source" condition."""
-
     for key in ("location_key", "property_category_key"):
         if left[key] == UNKNOWN_KEY or left[key] != right[key]:
             return False
@@ -66,13 +40,6 @@ def usable(row: Mapping[str, Any]) -> bool:
 
 
 def find_leaks(rows: Iterable[Mapping[str, Any]], area_tol: float, price_tol: float, min_jaccard: float) -> dict[str, bool]:
-    """Test listings with a near-duplicate in train.
-
-    Returns ``{test source_id: True if at least one such train listing comes from the
-    same source}``. Candidates are blocked by location, category and a log-area bin
-    (neighbouring bins included), so the area tolerance is never missed at a bin edge.
-    """
-
     step = math.log1p(area_tol)
     index: dict[tuple[Any, Any, int], list[Mapping[str, Any]]] = defaultdict(list)
     test: list[Mapping[str, Any]] = []
@@ -94,8 +61,6 @@ def find_leaks(rows: Iterable[Mapping[str, Any]], area_tol: float, price_tol: fl
 
 
 def error_summary(pairs: list[tuple[float, float]]) -> dict[str, Any]:
-    """Standard error metrics plus the share of listings within 25% of the prediction."""
-
     valid = [(a, p) for a, p in pairs if a and p and a > 0 and p > 0]
     out = regression_metrics(valid)
     out["share_within_25pct"] = round(sum(1 for a, p in valid if abs(a / p - 1) <= WITHIN_BAND) / len(valid), 4) if valid else None
@@ -103,8 +68,6 @@ def error_summary(pairs: list[tuple[float, float]]) -> dict[str, Any]:
 
 
 def leakage_effect(test_rows: list[Mapping[str, Any]], leaks: Mapping[str, bool]) -> dict[str, Any]:
-    """Test error on all rows, on rows without a near-duplicate in train, and on the leaked rows."""
-
     def pairs(selected: Iterable[Mapping[str, Any]]) -> list[tuple[float, float]]:
         return [(row["price_per_m2"], row["predicted_price_per_m2"]) for row in selected]
 
@@ -129,8 +92,6 @@ def leakage_effect(test_rows: list[Mapping[str, Any]], leaks: Mapping[str, bool]
 
 
 def main() -> None:
-    from pyspark.sql import functions as F
-
     from src.common.spark_session import build_spark_session, ensure_gold_namespace
 
     spark = build_spark_session("GoldRepostLeakageCheck")
