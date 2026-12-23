@@ -1,20 +1,3 @@
-"""BQ2 – price benchmark against comparable listings.
-
-``agg_peer_group_benchmark``: published peer groups (>= MIN_PEER_GROUP_SIZE
-representative listings) at three levels, most specific first:
-LOC_CAT_AREA_ROOM -> LOC_CAT_AREA -> LOC_CAT. A NULL band key in a coarser
-level means "all bands".
-
-``fact_listing_price_assessment``: one row per representative listing with
-the most specific published peer group, its price ratio and P25–P75 position.
-
-Scope: a descriptive benchmark. ``p25_p75`` only means "inside the peer
-group's middle half", not a fair price; peers can still differ in project,
-quality or legal status. ``feature_count_vs_peer`` counts title flags against
-the group's expectation; it does not measure how much of a price gap the
-features explain (that needs a hedonic model, not built in this phase).
-"""
-
 from __future__ import annotations
 
 import sys

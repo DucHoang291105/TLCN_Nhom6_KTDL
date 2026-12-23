@@ -1,18 +1,3 @@
-"""Build nationwide Silver location features from Silver Core on MinIO.
-
-Province names are normalized against a versioned 34-province reference.
-Distance is measured to the matched province's reference administrative
-centre; no nationwide record defaults to Ho Chi Minh City.
-
-Province evidence is ranked: an address component naming a province, a
-Ho Chi Minh City district, a name with an administrative prefix ("Tỉnh",
-"Thành phố", "TP"), and only then a bare name in free text. Bare names are
-matched with diacritics and skipped after street/ward words, because many
-street, ward and person names equal a (former) province name: "Xa lộ Hà Nội",
-"Phường Phú Thọ Hòa", "Hồ Văn Huê", "Vĩnh Lộc". When coordinates disagree with
-the text province (LQ05) the distance is left NULL.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -199,7 +184,6 @@ _TONE_MOVES = {
 
 
 def accented_text(value: Any) -> str:
-    """Lowercase NFC text, punctuation -> space, tone mark placement unified."""
 
     if value is None:
         return ""
@@ -237,7 +221,6 @@ def _segments(*values: Any) -> list[str]:
 
 
 def _province_of_segment(segment: str) -> dict[str, Any] | None:
-    """Province named by a whole address component, e.g. "Thành phố Hà Nội"."""
 
     candidates = [match_text(re.sub(r"\s*\(.*\)\s*$", "", segment))]
     for candidate in candidates:
@@ -248,7 +231,6 @@ def _province_of_segment(segment: str) -> dict[str, Any] | None:
 
 
 def _bare_alias_candidates(value: Any) -> list[dict[str, Any]]:
-    """Bare province names in free text, in reading order (accent-aware)."""
 
     raw = clean_optional_text(value)
     if not raw:
@@ -283,7 +265,6 @@ def resolve_province(
     lat: float | None = None,
     lon: float | None = None,
 ) -> tuple[str | None, dict[str, Any] | None, str]:
-    """Return (raw text, province reference row, method) by ranked evidence."""
 
     for value in (address, district_name):
         segments = _segments(value)
@@ -317,7 +298,6 @@ def resolve_province(
 
 
 def province_from_text(*values: Any) -> tuple[str | None, dict[str, Any] | None]:
-    """Backward-compatible wrapper: (address, district, url, ward, title)."""
 
     address, district, url, ward, title = (list(values) + [None] * 5)[:5]
     raw, row, _ = resolve_province(address, district, ward, title, url)
@@ -365,13 +345,6 @@ HCMC_BARE_DISTRICTS = _bare_hcmc_district_index()
 
 
 def normalize_district_field(value: Any, province_name_model: str | None) -> tuple[str | None, str]:
-    """Clean a source district field before inference.
-
-    Returns (district or None, method). Placeholders ("Unknown") and text
-    fragments become None so that address/title rules can still run. In Ho Chi
-    Minh City a bare name ("Bình Tân"), a 2025 ward named after its former
-    district ("Phường Gò Vấp") or a trailing "cũ" maps to the analysis district.
-    """
 
     current = clean_optional_text(value)
     if not current:

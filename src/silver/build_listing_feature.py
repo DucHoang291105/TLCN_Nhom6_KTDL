@@ -1,11 +1,3 @@
-"""Build Silver listing features used by the Gold Business Questions.
-
-Input is Silver only: ``silver_listings_current_27`` (grain), ``listing_location``
-and the ``listing_observation`` row that produced each current row (for
-``dq_status`` and ``record_hash``). Rules live in ``feature_rules.py`` and are
-applied through ``mapPartitions`` so Spark output matches the unit tests.
-"""
-
 from __future__ import annotations
 
 import json
@@ -60,8 +52,6 @@ def main() -> None:
     location = spark.table(location_table).select(
         "source_id", "province_name_model", "district_name_model"
     )
-    # Same ordering as current_from() in build_listing_core_spark.py, so the
-    # selected observation is the one that produced the current row.
     latest = Window.partitionBy("source_id").orderBy(
         F.col("snapshot_date").desc_nulls_last(), F.col("scraped_at").desc_nulls_last(),
         F.col("completeness_score").desc_nulls_last(), F.col("record_hash").asc_nulls_last(),

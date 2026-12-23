@@ -1,11 +1,3 @@
-"""Observed price changes from ``listing_history`` (back-check for BQ2).
-
-``fact_listing_price_change``: one row per history version whose price differs
-from the previous version of the same sale listing. Only listings present in
-``fact_listing`` are kept. The summary cross-tabulates repricing with the
-current BQ2 price position; this is an association, not a forecast.
-"""
-
 from __future__ import annotations
 
 import sys

@@ -206,7 +206,7 @@ def run_local_job(app, owner='manual', root=ROOT):
             process = subprocess.Popen([sys.executable, '-m', module], cwd=root, env={**os.environ, 'PYTHONPATH': str(root)},
                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8',
                                        errors='replace')
-            for line in process.stdout:  # into the caller's log (Airflow task log)
+            for line in process.stdout:
                 print(line, end='', flush=True)
             code = process.wait()
             finish_job(state, app, code == 0, root)

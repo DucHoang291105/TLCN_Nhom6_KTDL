@@ -38,10 +38,10 @@ def test_land_price_csv_and_manifest_integrity():
     assert manifest["pdf_count"] == 12
     assert manifest["unique_wards"] == 169
     assert len(rows) == manifest["total_priced_rows"] == 11043
-    assert len({r[0] for r in rows}) == len(rows)  # unique land_price_row_id
+    assert len({r[0] for r in rows}) == len(rows)
     assert len({r[3] for r in rows}) == 169
-    assert all(r[3] and r[6] for r in rows)  # non-empty ward_name & street_name
-    assert all(r[10] is None or r[10] > 0 for r in rows)  # positive residential price
+    assert all(r[3] and r[6] for r in rows)
+    assert all(r[10] is None or r[10] > 0 for r in rows)
 
     actual_sha = hashlib.sha256(CSV_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     assert actual_sha == manifest["output_csv_sha256"]
@@ -76,7 +76,7 @@ def test_normalize_vn_key(raw, expected):
         ("Số 5, Đường số 12, Phường Bình Trị Đông B", ["so12"]),
         ("Đường 3/2, Phường 12, Quận 10", ["3thang2"]),
         ("3 Tháng 2, Phường 12, Quận 10", ["3thang2"]),
-        ("Phường Bình Thới, TP. Hồ Chí Minh (Mới), Phường 10, Quận 11", []),  # tên phường không phải tên đường
+        ("Phường Bình Thới, TP. Hồ Chí Minh (Mới), Phường 10, Quận 11", []),
         ("Hồ Chí Minh", []),
         ("", []),
         (None, []),
@@ -152,8 +152,8 @@ def test_numbered_streets_stay_in_their_old_ward_and_place_names_are_not_streets
               ("PHƯỜNG BÌNH HƯNG HÒA", "BÌNH LONG", 70)]
     level = lambda ward, street: LandPriceLookup(mapping, prices).resolve("Quận Bình Tân", ward, f"{street}, {ward}, Quận Bình Tân")["level"]
     assert level("Phường Bình Hưng Hòa A", "Đường số 9") == "DUONG"
-    assert level("Phường Bình Hưng Hòa", "Đường số 9") == "PHUONG"  # another old ward's "Đường số 9"
-    assert level("Phường Bình Hưng Hòa", "Hương lộ 13") == "DUONG"  # a named road crosses wards
+    assert level("Phường Bình Hưng Hòa", "Đường số 9") == "PHUONG"
+    assert level("Phường Bình Hưng Hòa", "Hương lộ 13") == "DUONG"
 
 
 def test_ward_mapping_file_covers_all_168_new_wards_and_the_price_table():
@@ -163,13 +163,13 @@ def test_ward_mapping_file_covers_all_168_new_wards_and_the_price_table():
     for row in rows:
         key = (row["old_district"], row["old_ward"])
         mains[key] = mains.get(key, 0) + row["is_main"]
-    assert set(mains.values()) == {1}  # mỗi phường cũ có đúng một phường mới chính
+    assert set(mains.values()) == {1}
     lookup = LandPriceLookup(rows, [(row[3], row[6], row[10]) for row in load_land_price_rows(CSV_PATH)])
     assert len(lookup.ward_price) == 168
     assert lookup.candidates("Quận 1", "Phường Bến Nghé", "") == ["Phường Sài Gòn"]
     assert lookup.candidates("Quận 3", "Phường 6 (Phường Võ Thị Sáu)", "") == ["Phường Xuân Hòa"]
     assert lookup.candidates("Quận Bình Thạnh", "Phường 24", "") == ["Phường Bình Thạnh"]
-    assert lookup.candidates("", "Phường 12", "") == []  # số phường không kèm quận thì không đoán
+    assert lookup.candidates("", "Phường 12", "") == []
     assert lookup.candidates("Huyện Củ Chi", "Thị trấn Củ Chi", "") == ["Xã Tân An Hội"]
 
 

@@ -35,7 +35,7 @@ def test_missing_fields_are_explicit_and_small_group_cannot_raise_low_price_flag
 
 
 def test_flags_have_evidence_and_questions_and_are_repeatable(listing):
-    assert evaluate_check(listing) == ([], [], [])  # Exactly 50% is outside the flag threshold.
+    assert evaluate_check(listing) == ([], [], [])
     listing.update(price_per_m2=19_000_000, dup_link_count=2, price_discrepancy_count=1, title_has_legal=False,
                    title="CẮT LỖ bán gấp", dq_reasons=["DQ16", "DQ08", "DQ14", "DQ15"], price_change_count=2)
     result = evaluate_check(listing)

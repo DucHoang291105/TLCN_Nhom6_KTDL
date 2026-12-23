@@ -1,10 +1,3 @@
-"""Market overview: asking-price level per province and model_category.
-
-``agg_market_overview``: grain (province, property_category_key) over
-representative sale listings; listings without a province fall under the
-dim_location unknown row (``location_key = -1``, province "Không rõ").
-"""
-
 from __future__ import annotations
 
 import sys

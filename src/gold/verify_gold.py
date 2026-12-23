@@ -1,4 +1,3 @@
-"""Verify Gold Iceberg tables directly and emit machine-readable evidence."""
 from __future__ import annotations
 import json, sys
 from datetime import datetime, timezone

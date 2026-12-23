@@ -35,8 +35,8 @@ _ADMIN_SEGMENT_RE = re.compile(
 _STREET_NOISE_RE = re.compile(r"^(?:(?:hẻm|ngõ|hxh|mặt tiền|mặt phố|mt)\s+)+", flags=re.IGNORECASE)
 _STATED_NEW_WARD_RE = re.compile(r"((?:phường|xã)\s[^,]+?)\s*,\s*tp\.?\s*hồ chí minh\s*\(mới\)", flags=re.IGNORECASE)
 _WARD_QUALIFIER_RE = re.compile(r"(?:phường|\bp\.)\s*([^,()\-]+)|(?:xã|thị trấn)\s+([^,()\-]+?)\s+cũ\b", flags=re.IGNORECASE)
-_PLACE_ALIAS_RE = re.compile(r"\s*(?:phuong|p\.|xa|thi tran|thi xa|quan|huyen|khu pho)\b")  # on accent-free text: "(THỊ TRẤN NHÀ BÈ CŨ)" is a place
-_NUMBERED_STREET_RE = re.compile(r"so\d|(?!(?:dt|dh|tl|hl|ql)\d)[a-z]{1,3}\d+[a-z]?$")  # "Đường số 9", "Đường D2": the same name exists in many old wards
+_PLACE_ALIAS_RE = re.compile(r"\s*(?:phuong|p\.|xa|thi tran|thi xa|quan|huyen|khu pho)\b")
+_NUMBERED_STREET_RE = re.compile(r"so\d|(?!(?:dt|dh|tl|hl|ql)\d)[a-z]{1,3}\d+[a-z]?$")
 
 
 def positive(value: float | None) -> bool:
@@ -54,7 +54,7 @@ def normalize_vn_key(text: str | None) -> str:
     cleaned = strip_accents(unicodedata.normalize("NFC", str(text))).lower()
     cleaned = re.sub(r"\([^)]*\)", " ", cleaned)
     cleaned = re.sub(r"[^a-z0-9\s]", " ", cleaned)
-    cleaned = re.sub(r"\b0+(?=\d)", "", cleaned)  # "Phường 04" và "Phường 4" là một
+    cleaned = re.sub(r"\b0+(?=\d)", "", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
     while True:
         updated = _ADMIN_PREFIX_RE.sub("", cleaned).strip()
@@ -65,11 +65,11 @@ def normalize_vn_key(text: str | None) -> str:
 
 
 def street_key(name: str | None) -> str:
-    text = re.sub(r"^\s*(?:đường\s+)?(\d{1,2})\s*/\s*(\d{1,2})\s*$", r"\1 tháng \2", str(name or ""), flags=re.IGNORECASE)  # "Đường 26/3"
+    text = re.sub(r"^\s*(?:đường\s+)?(\d{1,2})\s*/\s*(\d{1,2})\s*$", r"\1 tháng \2", str(name or ""), flags=re.IGNORECASE)
     key = normalize_vn_key(text).replace(" ", "")
     key = re.sub(r"^(?:duong)+(?=.)", "", key)
     if re.fullmatch(r"\d+[a-z]{0,2}\d*", key):
-        key = f"so{key}"  # "Đường 10C" và "Đường số 10C"
+        key = f"so{key}"
     return STREET_ALIASES.get(key, key)
 
 
@@ -82,7 +82,7 @@ def listing_street_keys(address: str | None) -> list[str]:
         text = _STREET_NOISE_RE.sub("", segment).strip()
         text = re.sub(r"^(?:số\s+)?\d[\w/.\-]*\s+(?!tháng\b)(?=\S)", "", text, flags=re.IGNORECASE)
         if re.fullmatch(r"(?:số\s+)?\d+\w?", text, flags=re.IGNORECASE):
-            continue  # "09, Phường Bình Trưng": a house number, not "Đường số 9"
+            continue
         key = street_key(_STREET_NOISE_RE.sub("", text))
         if key and key not in keys:
             keys.append(key)
@@ -198,7 +198,7 @@ class LandPriceLookup:
         for row in mapping_rows:
             (elsewhere if row["old_district_norm"] else new_names)[row["old_ward"].casefold()].add(row["new_ward_name"])
         self.ambiguous = {label for label, wards in new_names.items() if elsewhere[label] - wards}
-        for key, labels in origins.items():  # "Xã Thanh An" và "Xã Thạnh An" trùng khóa khi bỏ dấu
+        for key, labels in origins.items():
             if not key[0] and len(labels) > 1 and len(self.wards[key]) > 1:
                 del self.wards[key]
         prices, streets = defaultdict(list), defaultdict(list)
@@ -212,7 +212,7 @@ class LandPriceLookup:
             prices[ward].append(float(price))
             keys, old_wards = price_street_entry(street_name)
             for key in keys:
-                if not (old_wards and _NUMBERED_STREET_RE.match(key)):  # "ĐƯỜNG SỐ 9, PHƯỜNG BÌNH HƯNG HÒA A" is for that old ward only
+                if not (old_wards and _NUMBERED_STREET_RE.match(key)):
                     streets[ward, key, ""].append(float(price))
                 for old_ward in old_wards:
                     streets[ward, key, old_ward].append(float(price))

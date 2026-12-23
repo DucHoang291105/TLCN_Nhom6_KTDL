@@ -1,10 +1,3 @@
-"""Data Quality KPI per source, tracing every row from Bronze to Gold.
-
-``agg_dq_kpi``: one row per source. Funnel Bronze -> normalized -> accepted ->
-observation -> current -> fact_listing -> representative, DQ status counts,
-top WARN reasons, cross-source duplicate rate and feature coverage.
-"""
-
 from __future__ import annotations
 
 import sys
@@ -72,8 +65,6 @@ def main() -> None:
         F.round(F.avg(F.col("province_name_model").isNotNull().cast("double")), 6).alias("coverage_province"),
     )
 
-    # Quarantined rows are mostly CSV rows broken by multi-line HTML, so their
-    # ``source`` column holds garbage; attribute them through Bronze lineage.
     rejects = (
         spark.table(f"{silver}.listing_dq_quarantine")
         .withColumn("source", F.regexp_extract("bronze_path", r"/(?:historical|snapshots)/([^/]+)/", 1))
